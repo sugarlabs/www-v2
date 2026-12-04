@@ -23,6 +23,14 @@ import {
 import PostCard from '@/components/PostCard';
 import Pagination from '@/components/Pagination';
 
+const toCategorySlug = (category: string): string =>
+  category === 'All' ? 'all' : category.toLowerCase().replace(/\s+/g, '-');
+
+const buildNewsUrl = (category: string, query = ''): string => {
+  const basePath = `/news/${toCategorySlug(category)}`;
+  return query ? `${basePath}?q=${encodeURIComponent(query)}` : basePath;
+};
+
 const getSavedViewPreference = (): 'grid' | 'list' | 'magazine' => {
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
@@ -100,6 +108,7 @@ const NewsPage: React.FC = () => {
       const match = categories.find((cat) => cat.toLowerCase() === formatted);
       if (match) {
         setActiveCategory(match);
+        setCurrentPage(1);
         return;
       }
     }
@@ -167,8 +176,25 @@ const NewsPage: React.FC = () => {
   }, [filteredPosts, currentPage]);
 
   const handleCategoryClick = (cat: string) => {
+    const nextSlug = toCategorySlug(cat);
+    if (cat === activeCategory && categoryParam?.toLowerCase() === nextSlug) {
+      return;
+    }
+
     setActiveCategory(cat);
     setCurrentPage(1);
+    navigate(buildNewsUrl(cat, searchTerm));
+  };
+
+  const handleClearSearch = () => {
+    setSearchTerm('');
+    navigate(buildNewsUrl(activeCategory), { replace: true });
+  };
+
+  const handleResetCategory = () => {
+    setActiveCategory('All');
+    setCurrentPage(1);
+    navigate(buildNewsUrl('All', searchTerm));
   };
 
   const handlePageChange = (page: number) => {
@@ -182,12 +208,10 @@ const NewsPage: React.FC = () => {
   };
 
   const handlePostClick = (slug: string) => {
-    const catPath =
-      activeCategory === 'All'
-        ? 'all'
-        : activeCategory.toLowerCase().replace(/\s+/g, '-');
     const query = searchTerm ? `?q=${encodeURIComponent(searchTerm)}` : '';
-    navigate(`/news/${catPath}/${slug}${query}`);
+    navigate(`/news/${toCategorySlug(activeCategory)}/${slug}${query}`, {
+      state: { from: `${location.pathname}${location.search}` },
+    });
   };
 
   const handleShareClick = (post: PostMetaData, e: React.MouseEvent) => {
@@ -306,29 +330,15 @@ const NewsPage: React.FC = () => {
                       onChange={(e) => {
                         const value = e.target.value;
                         setSearchTerm(value);
-                        const catPath =
-                          activeCategory === 'All'
-                            ? 'all'
-                            : activeCategory.toLowerCase().replace(/\s+/g, '-');
-                        const query = value
-                          ? `?q=${encodeURIComponent(value)}`
-                          : '';
-                        navigate(`/news/${catPath}${query}`, { replace: true });
+                        navigate(buildNewsUrl(activeCategory, value), {
+                          replace: true,
+                        });
                       }}
                       className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:bg-gray-700 dark:border-gray-600 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
                     />
                     {searchTerm && (
                       <button
-                        onClick={() => {
-                          setSearchTerm('');
-                          const catPath =
-                            activeCategory === 'All'
-                              ? 'all'
-                              : activeCategory
-                                  .toLowerCase()
-                                  .replace(/\s+/g, '-');
-                          navigate(`/news/${catPath}`, { replace: true });
-                        }}
+                        onClick={handleClearSearch}
                         className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
                         aria-label="Clear search"
                       >
@@ -448,14 +458,7 @@ const NewsPage: React.FC = () => {
                 <span>{filteredPosts.length} articles found</span>
                 {searchTerm && (
                   <button
-                    onClick={() => {
-                      setSearchTerm('');
-                      const catPath =
-                        activeCategory === 'All'
-                          ? 'all'
-                          : activeCategory.toLowerCase().replace(/\s+/g, '-');
-                      navigate(`/news/${catPath}`, { replace: true });
-                    }}
+                    onClick={handleClearSearch}
                     className="text-blue-600 hover:text-blue-700 underline text-sm"
                   >
                     Clear search
@@ -463,14 +466,7 @@ const NewsPage: React.FC = () => {
                 )}
                 {activeCategory !== 'All' && (
                   <button
-                    onClick={() => {
-                      setActiveCategory('All');
-                      setCurrentPage(1);
-                      const query = searchTerm
-                        ? `?q=${encodeURIComponent(searchTerm)}`
-                        : '';
-                      navigate(`/news/all${query}`, { replace: true });
-                    }}
+                    onClick={handleResetCategory}
                     className="text-blue-600 hover:text-blue-700 underline text-sm"
                   >
                     Remove filters
@@ -519,16 +515,7 @@ const NewsPage: React.FC = () => {
                       <div className="flex flex-wrap items-center justify-center gap-3">
                         {searchTerm && (
                           <button
-                            onClick={() => {
-                              setSearchTerm('');
-                              const catPath =
-                                activeCategory === 'All'
-                                  ? 'all'
-                                  : activeCategory
-                                      .toLowerCase()
-                                      .replace(/\s+/g, '-');
-                              navigate(`/news/${catPath}`, { replace: true });
-                            }}
+                            onClick={handleClearSearch}
                             className="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors"
                           >
                             Clear Search
@@ -536,14 +523,7 @@ const NewsPage: React.FC = () => {
                         )}
                         {activeCategory !== 'All' && (
                           <button
-                            onClick={() => {
-                              setActiveCategory('All');
-                              setCurrentPage(1);
-                              const query = searchTerm
-                                ? `?q=${encodeURIComponent(searchTerm)}`
-                                : '';
-                              navigate(`/news/all${query}`, { replace: true });
-                            }}
+                            onClick={handleResetCategory}
                             className="px-6 py-3 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                           >
                             Remove filters
@@ -580,7 +560,7 @@ const NewsPage: React.FC = () => {
         onClose={() => setShareModalOpen(false)}
         url={
           sharePostData
-            ? `${window.location.origin}/news/${activeCategory === 'All' ? 'all' : activeCategory.toLowerCase().replace(/\s+/g, '-')}/${sharePostData.slug}`
+            ? `${window.location.origin}${buildNewsUrl(activeCategory)}/${sharePostData.slug}`
             : ''
         }
         title={sharePostData?.title || ''}

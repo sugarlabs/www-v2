@@ -87,15 +87,20 @@ const NewsDetailPage: React.FC = () => {
   });
 
   const handleGoBack = useCallback(() => {
-    const search = location.search || '';
-    // Prefer the category in the URL. If absent, derive from the post's category; fallback to 'all'.
-    const derivedCategory = category
-      ? category
-      : post?.category
-        ? post.category.toLowerCase().replace(/\s+/g, '-')
-        : 'all';
-    navigate(`/news/${derivedCategory}${search}`);
-  }, [navigate, category, location.search, post?.category]);
+    const state = location.state as { from?: string } | null;
+    const hasInternalHistory =
+      typeof window !== 'undefined' &&
+      typeof window.history.state?.idx === 'number' &&
+      window.history.state.idx > 0;
+
+    if (hasInternalHistory) {
+      navigate(-1);
+    } else if (state?.from) {
+      navigate(state.from);
+    } else {
+      navigate('/news/all');
+    }
+  }, [navigate, location.state]);
 
   const closeImageModal = useCallback(() => {
     setModalImage(null);
