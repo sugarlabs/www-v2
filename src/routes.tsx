@@ -1,62 +1,71 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import RootLayout from '@/layouts/RootLayout';
 import { redirectRoutes } from '@/redirects';
 import MainPage from '@/pages/MainPage';
-import AboutUs from '@/pages/About/AboutUs';
-import Leadership from '@/pages/About/Leadership';
-import ContactUs from '@/pages/About/ContactUs';
-import FAQs from '@/pages/About/FAQs';
-import TrySugar from '@/pages/TrySugar';
-import JoinDevelopment from '@/pages/JoinDevelopment';
-import Volunteer from '@/pages/Volunteer';
-import Donate from '@/pages/Donate';
-import Products from '@/pages/Products';
-import NewsPage from '@/pages/News/NewsPage';
-import NewsDetailPage from '@/pages/News/NewsDetailPage';
-import AuthorPage from '@/pages/News/AuthorPage';
-import TagPage from '@/pages/News/TagPage';
-import MorePage from '@/pages/More';
-import TurtleBlocksPage from '@/pages/TryNow/TurtleBlocks';
-import SugarizerPage from '@/pages/TryNow/Sugarizer';
-import BootableSoasPage from '@/pages/TryNow/BootableSoas';
-import TrisquelPage from '@/pages/TryNow/Trisquel';
-import RaspberryPiPage from '@/pages/TryNow/Raspberry';
-import MusicBlocksPage from '@/pages/TryNow/MusicBlocks';
-import FlatHubPage from '@/pages/TryNow/FlatHub';
-import Matrix from '@/pages/Matrix';
-import NotFoundPage from '@/pages/NotFoundPage';
-import Contributors from '@/pages/Contributors';
-import AuthorsPage from '@/pages/News/AuthorsPage';
+
+/** Lazily load a page module so each route ships in its own chunk. */
+const page =
+  (load: () => Promise<{ default: React.ComponentType }>) => async () => ({
+    Component: (await load()).default,
+  });
+
+const pages: RouteObject[] = [
+  { path: '/', element: <MainPage /> },
+  { path: '/about-us', lazy: page(() => import('@/pages/About/AboutUs')) },
+  { path: '/leadership', lazy: page(() => import('@/pages/About/Leadership')) },
+  { path: '/contact-us', lazy: page(() => import('@/pages/About/ContactUs')) },
+  { path: '/faqs', lazy: page(() => import('@/pages/About/FAQs')) },
+  { path: '/news', lazy: page(() => import('@/pages/News/NewsPage')) },
+  {
+    path: '/news/:category',
+    lazy: page(() => import('@/pages/News/NewsPage')),
+  },
+  {
+    path: '/news/:category/:slug',
+    lazy: page(() => import('@/pages/News/NewsDetailPage')),
+  },
+  {
+    path: '/authors/:slug',
+    lazy: page(() => import('@/pages/News/AuthorPage')),
+  },
+  { path: '/authors', lazy: page(() => import('@/pages/News/AuthorsPage')) },
+  { path: '/tags/:tag', lazy: page(() => import('@/pages/News/TagPage')) },
+  { path: '/more', lazy: page(() => import('@/pages/More')) },
+  { path: '/more/:slug', lazy: page(() => import('@/pages/More')) },
+  { path: '/try-sugar', lazy: page(() => import('@/pages/TrySugar')) },
+  {
+    path: '/join-development',
+    lazy: page(() => import('@/pages/JoinDevelopment')),
+  },
+  { path: '/volunteer', lazy: page(() => import('@/pages/Volunteer')) },
+  { path: '/donate', lazy: page(() => import('@/pages/Donate')) },
+  { path: '/products', lazy: page(() => import('@/pages/Products')) },
+  {
+    path: '/turtleblocks',
+    lazy: page(() => import('@/pages/TryNow/TurtleBlocks')),
+  },
+  { path: '/sugarizer', lazy: page(() => import('@/pages/TryNow/Sugarizer')) },
+  {
+    path: '/bootablesoas',
+    lazy: page(() => import('@/pages/TryNow/BootableSoas')),
+  },
+  { path: '/trisquel', lazy: page(() => import('@/pages/TryNow/Trisquel')) },
+  { path: '/raspberry', lazy: page(() => import('@/pages/TryNow/Raspberry')) },
+  {
+    path: '/musicblocks',
+    lazy: page(() => import('@/pages/TryNow/MusicBlocks')),
+  },
+  { path: '/flathub', lazy: page(() => import('@/pages/TryNow/FlatHub')) },
+  { path: '/contact-us/:matrix', lazy: page(() => import('@/pages/Matrix')) },
+  { path: '/profiles', lazy: page(() => import('@/pages/Contributors')) },
+  { path: '*', lazy: page(() => import('@/pages/NotFoundPage')) },
+];
 
 const router = createBrowserRouter([
-  ...redirectRoutes,
-  { path: '/', element: <MainPage /> },
-  { path: '/about-us', element: <AboutUs /> },
-  { path: '/leadership', element: <Leadership /> },
-  { path: '/contact-us', element: <ContactUs /> },
-  { path: '/faqs', element: <FAQs /> },
-  { path: '/news', element: <NewsPage /> },
-  { path: '/news/:category', element: <NewsPage /> },
-  { path: '/news/:category/:slug', element: <NewsDetailPage /> },
-  { path: '/authors/:slug', element: <AuthorPage /> },
-  { path: '/authors', element: <AuthorsPage /> },
-  { path: '/tags/:tag', element: <TagPage /> },
-  { path: '/more', element: <MorePage /> },
-  { path: '/more/:slug', element: <MorePage /> },
-  { path: '/try-sugar', element: <TrySugar /> },
-  { path: '/join-development', element: <JoinDevelopment /> },
-  { path: '/volunteer', element: <Volunteer /> },
-  { path: '/donate', element: <Donate /> },
-  { path: '/products', element: <Products /> },
-  { path: '/turtleblocks', element: <TurtleBlocksPage /> },
-  { path: '/sugarizer', element: <SugarizerPage /> },
-  { path: '/bootablesoas', element: <BootableSoasPage /> },
-  { path: '/trisquel', element: <TrisquelPage /> },
-  { path: '/raspberry', element: <RaspberryPiPage /> },
-  { path: '/musicblocks', element: <MusicBlocksPage /> },
-  { path: '/flathub', element: <FlatHubPage /> },
-  { path: '/contact-us/:matrix', element: <Matrix /> },
-  { path: '/profiles', element: <Contributors /> },
-  { path: '*', element: <NotFoundPage /> },
+  {
+    Component: RootLayout,
+    children: [...redirectRoutes, ...pages],
+  },
 ]);
 
 export default router;

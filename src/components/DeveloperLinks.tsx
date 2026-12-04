@@ -1,122 +1,48 @@
+import type { CSSProperties } from 'react';
 import { developerLinks } from '@/constants/VolunteerAndDev/Links';
-import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 
-const DeveloperLinks = () => {
-  const container = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.1,
-      },
-    },
-  };
-
-  const item = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: { type: 'spring' as const, stiffness: 300, damping: 24 },
-    },
-  };
-
-  return (
-    <section className="container mx-auto px-6 py-10">
-      <motion.div
-        className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full max-w-6xl mx-auto"
-        variants={container}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
-      >
-        {developerLinks.map((link, index) => (
-          <motion.a
-            key={index}
+const DeveloperLinks = () => (
+  <div className="py-10">
+    <ul className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-5 md:grid-cols-2">
+      {developerLinks.map((link, index) => (
+        <li
+          key={link.name}
+          data-reveal
+          style={{ '--i': index } as CSSProperties}
+        >
+          <a
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="
-    relative flex items-center justify-between px-6 py-5 rounded-xl
-    border-2 border-gray-200 dark:border-gray-700
-    bg-white dark:bg-[#303848]
-    hover:!border-red-600 dark:hover:!border-orange-500
-    shadow-sm hover:shadow-lg
-    overflow-hidden transition-all duration-300 group h-full
-  "
-            variants={item}
-            whileHover={{
-              scale: 1.02,
-            }}
-            whileTap={{ scale: 0.98 }}
+            className="group flex h-full items-center justify-between gap-4 rounded-md border border-gray-200 bg-white px-5 py-4 transition-colors duration-150 hover:border-red-300 focus-visible:border-red-300 md:px-6 md:py-5 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-red-400/60 dark:focus-visible:border-red-400/60"
           >
-            {/* Gradient Hover Effect */}
-            <span
-              className="
-                  absolute inset-0
-                  bg-gradient-to-r
-                  from-red-50 to-red-100
-                  dark:from-orange-900/10 dark:to-orange-800/40
-                  opacity-0 group-hover:opacity-100
-                  transition-opacity duration-300
-                "
-            />
-
-            {/* Link Content */}
-            <div className="relative flex items-center gap-4 z-10 flex-1">
-              <div
-                className="
-                    flex-shrink-0 w-10 h-10 rounded-full
-                    bg-red-100 dark:bg-[#FFFFFF]
-                    flex items-center justify-center
-                    group-hover:bg-red-200 dark:group-hover:bg-orange-200 transition-colors
-                  "
-              >
+            <span className="flex flex-1 items-center gap-4">
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded bg-gray-100 dark:bg-gray-200">
                 <img
                   src={link.icon}
-                  alt={link.name}
-                  className="w-5 h-5 group-hover:scale-110 transition-transform"
+                  alt=""
+                  width={20}
+                  height={20}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-5 w-5"
                 />
-              </div>
-
-              <span
-                className="
-                    text-base md:text-lg font-medium
-                    text-gray-800 dark:text-gray-100
-                    group-hover:text-red-700 dark:group-hover:text-orange-400
-                    transition-colors
-                  "
-              >
+              </span>
+              <span className="text-base font-medium text-gray-800 transition-colors duration-150 group-hover:text-red-600 group-focus-visible:text-red-600 md:text-lg dark:text-gray-100 dark:group-hover:text-red-400 dark:group-focus-visible:text-red-400">
                 {link.name}
               </span>
-            </div>
-
-            {/* Arrow */}
-            <div
-              className="
-                  relative z-10 flex items-center justify-center w-8 h-8 rounded-full
-                  bg-red-100 dark:bg-[#FFFFFF]
-                  group-hover:bg-red-200 dark:group-hover:bg-orange-200 transition-colors
-                  ml-4 flex-shrink-0
-                "
-            >
-              <ArrowRight
-                size={18}
-                strokeWidth={3}
-                className="
-                    text-gray-800 dark:text-gray-800
-                    group-hover:text-red-700 dark:group-hover:text-orange-600
-                    transition-colors
-                  "
-              />
-            </div>
-          </motion.a>
-        ))}
-      </motion.div>
-    </section>
-  );
-};
+            </span>
+            <ArrowRight
+              size={18}
+              className="flex-shrink-0 text-gray-400 transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-red-600 group-focus-visible:text-red-600 dark:text-gray-500 dark:group-hover:text-red-400"
+              aria-hidden="true"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
 
 export default DeveloperLinks;

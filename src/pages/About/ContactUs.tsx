@@ -1,280 +1,254 @@
+import type { CSSProperties, ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  AtSign,
+  Mail,
+  MessageCircle,
+  Phone,
+} from 'lucide-react';
+import { matrixLinks } from '@/constants/matrixLinks';
 import Header from '@/sections/Header';
 import Footer from '@/sections/Footer';
 import { socialLinks } from '@/constants/Footer';
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ReactNode } from 'react';
-import {
-  slideInLeft,
-  slideInRight,
-  slideInBottom,
-  cardFadeIn,
-  fadeIn,
-  headerReveal,
-} from '@/styles/Animations';
 
-interface CardProps {
-  icon: string;
-  title: string;
-  content: ReactNode;
-}
-
-const Card: React.FC<CardProps> = ({ icon, title, content }) => (
-  <motion.div
-    className="relative bg-gradient-to-b from-white to-red-50 dark:from-gray-800 dark:to-gray-900
-               border border-gray-200 dark:border-gray-700 
-               rounded-2xl p-8 text-center shadow-md hover:shadow-xl 
-               transition-[box-shadow] duration-300 overflow-hidden"
-    variants={cardFadeIn}
-    whileHover={{ scale: 1.05, y: -4 }}
+/** Wide clickable tile for a single contact value (phone, email). */
+const ContactTile = ({
+  href,
+  icon,
+  label,
+  value,
+  index,
+}: {
+  href: string;
+  icon: ReactNode;
+  label: string;
+  value: string;
+  index: number;
+}) => (
+  <a
+    href={href}
+    data-reveal
+    style={{ '--i': index } as CSSProperties}
+    className="group flex items-center gap-5 rounded-xl border border-gray-200 bg-white p-6 transition-colors duration-200 hover:border-red-300 sm:p-7 md:col-span-2 dark:border-gray-700/70 dark:bg-gray-800/50 dark:hover:border-red-500/50"
   >
-    {/* Gradient bar at top */}
-    <div className="absolute top-0 left-0 w-full h-1 rounded-t-2xl bg-gradient-to-r from-red-500 to-red-700" />
-
-    <div className="mx-auto w-16 h-16 rounded-full bg-red-100 dark:bg-red-300 flex items-center justify-center mb-4 shadow-inner mt-2">
-      <img src={icon} alt={`${title} Icon`} className="h-8 w-8" />
-    </div>
-    <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">
-      {title}
-    </h3>
-    <div className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-      {content}
-    </div>
-  </motion.div>
+    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#FBEFE4] text-red-600 transition-colors duration-200 group-hover:bg-red-100 dark:bg-red-500/15 dark:text-red-400 dark:group-hover:bg-red-500/25">
+      {icon}
+    </span>
+    <span className="min-w-0 flex-1">
+      <span className="block text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
+        {label}
+      </span>
+      <span className="mt-1 block truncate text-xl font-semibold text-gray-900 transition-colors duration-200 group-hover:text-red-600 sm:text-2xl dark:text-gray-100 dark:group-hover:text-red-400">
+        {value}
+      </span>
+    </span>
+    <ArrowUpRight
+      className="h-5 w-5 shrink-0 text-gray-400 transition-colors duration-200 group-hover:text-red-500"
+      aria-hidden="true"
+    />
+  </a>
 );
+
+const MAPS_URL =
+  'https://www.google.com/maps/search/?api=1&query=2028+E+Ben+White+Blvd+STE+240+Austin+TX+78741';
 
 const ContactUs = () => {
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <div className="min-h-screen bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100">
       <Header />
-      <main className="container mx-auto p-4">
+      <main className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Hero Section */}
-        <motion.section
-          className="my-8 flex justify-center"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-          variants={fadeIn}
-        >
-          <div className="max-w-4xl w-4/5 flex flex-col md:flex-row justify-between items-center">
-            <motion.div
-              className="md:w-1/2 text-left md:pr-8"
-              variants={slideInLeft}
-            >
-              <motion.h1 className="text-4xl font-bold" variants={headerReveal}>
-                Contact Us
-              </motion.h1>
-              <motion.p
-                className="text-gray-600 dark:text-gray-400 mt-2 text-lg"
-                variants={fadeIn}
-              >
-                We'd love to hear from you. Reach out to our team and join our
-                global community dedicated to bringing learning opportunities to
-                children worldwide.
-              </motion.p>
-            </motion.div>
-
-            <motion.div
-              className="md:w-1/2 flex justify-end mt-6 md:mt-0"
-              variants={slideInRight}
-            >
-              <img
-                src="/assets/Images/contact-us.png"
-                alt="Contact Us Illustration"
-                className="w-80 md:w-[400px]"
-              />
-            </motion.div>
+        <section className="mx-auto my-8 flex max-w-5xl flex-col items-center justify-between gap-6 md:flex-row">
+          <div className="text-left md:w-1/2 md:pr-8">
+            <h1 className="text-4xl font-bold">Contact Us</h1>
+            <p className="mt-2 text-lg text-gray-600 dark:text-gray-400">
+              We'd love to hear from you. Reach out to our team and join our
+              global community dedicated to bringing learning opportunities to
+              children worldwide.
+            </p>
           </div>
-        </motion.section>
 
-        <div className="w-4/5 max-w-5xl mx-auto">
+          <div className="flex justify-center md:w-1/2 md:justify-end">
+            <img
+              src="/assets/Images/contact-us.webp"
+              alt="Contact Us Illustration"
+              width={1080}
+              height={719}
+              fetchPriority="high"
+              className="h-auto w-full max-w-xs md:max-w-[400px]"
+            />
+          </div>
+        </section>
+
+        <div className="mx-auto max-w-5xl">
           {/* Contact Methods */}
-          <motion.section
-            className="my-16 px-6"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={fadeIn}
-          >
-            <motion.h2
-              className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-gray-100 text-center"
-              variants={headerReveal}
+          <section className="my-16">
+            <h2
+              data-reveal
+              className="text-center text-4xl font-bold text-gray-900 md:text-5xl dark:text-gray-100"
             >
-              <motion.span
-                className="text-red-500 font-Pacifico"
-                variants={fadeIn}
-              >
-                Get In{' '}
-              </motion.span>
+              <span className="font-Pacifico text-red-500">Get In </span>
               Touch
-            </motion.h2>
+            </h2>
 
-            <hr className="w-24 border-t-4 border-red-600 dark:border-red-500 mx-auto mt-3" />
+            {/* Bento: tall address tile + two wide contact tiles */}
+            <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3 md:grid-rows-2">
+              <div
+                data-reveal
+                className="flex flex-col rounded-xl border border-rose-200 bg-linear-to-br from-[#FDF4EC] to-[#F8DCCB] p-6 sm:p-7 md:row-span-2 dark:border-gray-700/70 dark:from-ember-900 dark:to-gray-800/60"
+              >
+                <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-white/80 text-red-600 dark:bg-red-500/15 dark:text-red-400">
+                  <Mail className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <span className="mt-6 text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
+                  By mail
+                </span>
+                <address className="mt-2 text-lg leading-relaxed text-gray-800 not-italic dark:text-gray-200">
+                  <span className="font-Caveat text-3xl font-bold text-gray-900 dark:text-white">
+                    Sugar Labs
+                  </span>
+                  <br />
+                  2028 E Ben White Blvd
+                  <br />
+                  STE 240 PMB 1271
+                  <br />
+                  Austin, TX 78741
+                  <br />
+                  USA
+                </address>
+                <a
+                  href={MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-underline mt-auto inline-flex items-center gap-1 self-start pt-6 text-sm font-medium text-red-600 dark:text-red-400"
+                >
+                  Open in Maps
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </div>
 
-            <motion.div
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12"
-              variants={fadeIn}
-            >
-              <Card
-                icon="assets/Icons/mail.svg"
-                title="By Mail"
-                content={
-                  <>
-                    Sugar Labs <br />
-                    2028 E Ben White Blvd <br />
-                    STE 240 PMB 1271 <br />
-                    AUSTIN, TX 78741 <br />
-                    USA
-                  </>
-                }
+              <ContactTile
+                index={1}
+                href="tel:+16177024088"
+                icon={<Phone className="h-6 w-6" aria-hidden="true" />}
+                label="By phone"
+                value="+1 (617) 702-4088"
               />
-
-              <Card
-                icon="assets/Icons/phone.svg"
-                title="By Phone"
-                content={
-                  <a
-                    href="tel:+16177024088"
-                    className="text-red-600 dark:text-red-400 hover:underline font-medium"
-                  >
-                    +1 (617) 702-4088
-                  </a>
-                }
+              <ContactTile
+                index={2}
+                href="mailto:info@sugarlabs.org"
+                icon={<AtSign className="h-6 w-6" aria-hidden="true" />}
+                label="By email"
+                value="info@sugarlabs.org"
               />
-
-              <Card
-                icon="assets/Icons/email.svg"
-                title="By Email"
-                content={
-                  <a
-                    href="mailto:info@sugarlabs.org"
-                    className="text-red-600 dark:text-red-400 hover:underline font-medium break-all"
-                  >
-                    info@sugarlabs.org
-                  </a>
-                }
-              />
-            </motion.div>
-          </motion.section>
+            </div>
+          </section>
 
           {/* Social Links */}
-          <motion.section
-            className="my-16 mt-4 justify-center px-6"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={fadeIn}
-          >
-            <motion.h2
-              className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-gray-100 text-center"
-              variants={headerReveal}
-            >
-              <motion.span
-                className="text-red-500 font-Pacifico"
-                variants={fadeIn}
-              >
-                Connect{' '}
-              </motion.span>
+          <section data-reveal className="my-16">
+            <h2 className="text-center text-4xl font-bold text-gray-900 md:text-5xl dark:text-gray-100">
+              <span className="font-Pacifico text-red-500">Connect </span>
               With Our Community
-            </motion.h2>
+            </h2>
 
-            <hr className="w-32 border-t-4 border-red-600 dark:border-red-500 mx-auto mt-2" />
-            <motion.p
-              className="text-gray-600 dark:text-gray-400 text-center mt-4 text-lg max-w-3xl mx-auto"
-              variants={fadeIn}
-            >
+            <p className="mx-auto mt-4 max-w-3xl text-center text-lg text-gray-600 dark:text-gray-400">
               Join our global community of educators, developers, and learners
               who are passionate about bringing educational software to children
               around the world.
-            </motion.p>
+            </p>
 
-            <motion.div
-              className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4 mt-8"
-              variants={fadeIn}
-            >
+            <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
               {socialLinks.map((social) => (
-                <div key={social.href} className="flex justify-center">
-                  <motion.a
+                <li key={social.href}>
+                  <a
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-24 h-24 bg-white dark:bg-gray-800 shadow-md rounded-2xl flex flex-col items-center justify-center border border-gray-200 dark:border-gray-700"
-                    variants={cardFadeIn}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, amount: 0.2 }}
-                    whileHover={{
-                      scale: 1.05,
-                      y: -3,
-                      transition: {
-                        type: 'spring',
-                        stiffness: 300,
-                        damping: 20,
-                      },
-                    }}
-                    style={{ transformOrigin: 'center center' }}
+                    className="group flex h-full items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 transition-colors duration-200 hover:border-red-300 focus-visible:border-red-300 sm:p-4 dark:border-gray-700/70 dark:bg-gray-800/50 dark:hover:border-red-500/50"
                   >
-                    <div className="w-10 h-10 flex items-center justify-center mb-1">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FBEFE4] transition-colors duration-200 group-hover:bg-red-100 dark:bg-white/10 dark:group-hover:bg-red-500/20">
                       <img
                         src={social.icon}
                         alt=""
-                        width={28}
-                        height={28}
-                        className="filter brightness-0 dark:invert opacity-90"
-                        aria-hidden="true"
+                        width={20}
+                        height={20}
+                        className="h-5 w-5 brightness-0 dark:invert"
                       />
-                    </div>
-                    <span className="text-xs text-gray-700 dark:text-gray-300 font-medium text-center">
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-800 transition-colors duration-200 group-hover:text-red-600 dark:text-gray-200 dark:group-hover:text-red-400">
                       {social.name}
                     </span>
-                  </motion.a>
-                </div>
-              ))}
-            </motion.div>
-          </motion.section>
-
-          {/* Matrix Chat */}
-          <motion.section
-            className="my-16"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={slideInBottom}
-          >
-            <div className="bg-white dark:bg-gray-900 shadow-lg rounded-2xl p-8 border border-gray-200 dark:border-gray-700">
-              <div className="flex flex-col md:flex-row items-center gap-6">
-                <div className="flex-shrink-0">
-                  <div className="w-16 h-16 bg-red-100 dark:bg-red-300 flex items-center justify-center rounded-lg border border-red-100 dark:border-none">
-                    <img
-                      src="assets/Icons/chat.svg"
-                      alt="Chat Icon"
-                      className="h-8 w-8"
+                    <ArrowUpRight
+                      className="h-4 w-4 shrink-0 text-gray-300 transition-colors duration-200 group-hover:text-red-500 dark:text-gray-600"
+                      aria-hidden="true"
                     />
-                  </div>
-                </div>
-                <div className="flex-grow text-center md:text-left">
-                  <h3 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2 font-[Caveat]">
-                    Join Our Matrix Chat
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-                    Connect with our community in real-time. Get help, share
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* Matrix Chat: a chat-window card, matching the Matrix page */}
+          <section data-reveal className="my-16">
+            <div className="overflow-hidden rounded-xl bg-[#1c1c20] shadow-xl ring-1 shadow-black/10 ring-black/10 dark:ring-white/10">
+              <div className="flex items-center gap-2 border-b border-white/5 bg-[#26262b] px-5 py-3">
+                <span
+                  aria-hidden="true"
+                  className="h-3 w-3 rounded-full bg-[#ff5f57]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="h-3 w-3 rounded-full bg-[#febc2e]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="h-3 w-3 rounded-full bg-[#28c840]"
+                />
+                <span className="flex-1 text-center font-mono text-xs text-gray-400">
+                  matrix.org
+                </span>
+              </div>
+              <div className="flex flex-col gap-6 p-6 sm:p-8 md:flex-row md:items-center">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-red-500/15 text-red-400">
+                  <MessageCircle className="h-7 w-7" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h2 className="font-Caveat text-4xl font-bold text-white">
+                    Join our <span className="text-red-400">Matrix</span> chat
+                  </h2>
+                  <p className="mt-2 leading-relaxed text-gray-400">
+                    Connect with our community in real time. Get help, share
                     ideas, and collaborate with fellow educators and developers.
                   </p>
+                  <ul className="mt-4 flex flex-wrap gap-2">
+                    {matrixLinks.map((link) => (
+                      <li key={link.id}>
+                        <a
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center rounded bg-white/5 px-2.5 py-1 font-mono text-xs text-gray-300 ring-1 ring-white/10 transition-colors duration-150 hover:bg-white/10 hover:text-white"
+                        >
+                          {decodeURIComponent(link.url.split('#/')[1] ?? '')}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <div className="flex-shrink-0">
-                  <Link
-                    to="matrix"
-                    className="inline-block px-6 py-3 bg-red-600 dark:bg-red-500 text-white rounded-full hover:bg-red-700 dark:hover:bg-red-400 transition-colors font-medium whitespace-nowrap"
-                  >
-                    <span>Join Chat</span>
-                    <span className="ml-1 text-lg leading-none relative top-[-1.2px]">
-                      →
-                    </span>
-                  </Link>
-                </div>
+                <Link
+                  to="/contact-us/matrix"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded bg-red-600 px-6 py-3 font-medium whitespace-nowrap text-white transition-colors duration-150 hover:bg-red-700 md:self-center dark:bg-red-500 dark:hover:bg-red-600"
+                >
+                  Join the chat
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
               </div>
             </div>
-          </motion.section>
+          </section>
         </div>
       </main>
       <Footer />

@@ -37,7 +37,7 @@ export const TryCardData: CardDataType[] = [
     learnMoreText: 'Learn more about Music Blocks',
     learnMoreHref: '/musicblocks',
     imagePath: MusicBlocksImg,
-    gradientClass: 'bg-gradient-to-r from-blue-700 to-blue-500',
+    gradientClass: 'bg-linear-to-r from-blue-700 to-blue-500',
   },
   {
     title: 'Turtle Blocks',
@@ -48,7 +48,7 @@ export const TryCardData: CardDataType[] = [
     learnMoreText: 'Learn more about Turtle Blocks',
     learnMoreHref: '/turtleblocks',
     imagePath: TurtleBlocksImg,
-    gradientClass: 'bg-gradient-to-r from-pink-600 to-blue-500',
+    gradientClass: 'bg-linear-to-r from-pink-600 to-blue-500',
   },
   {
     title: 'Try now on any device with Sugarizer.',
@@ -59,7 +59,7 @@ export const TryCardData: CardDataType[] = [
     learnMoreText: 'Learn more about Sugarizer',
     learnMoreHref: '/sugarizer',
     imagePath: SugarizerImg,
-    gradientClass: 'bg-gradient-to-r from-yellow-400 to-green-500',
+    gradientClass: 'bg-linear-to-r from-yellow-400 to-green-500',
   },
   {
     title: 'Desktop/laptop bootable drive',
@@ -70,7 +70,7 @@ export const TryCardData: CardDataType[] = [
     learnMoreText: 'Learn more about Bootable Drive',
     learnMoreHref: '/bootablesoas',
     imagePath: BootableDriveImg,
-    gradientClass: 'bg-gradient-to-r from-gray-900 to-gray-400',
+    gradientClass: 'bg-linear-to-r from-gray-900 to-gray-400',
   },
   {
     title: 'Desktop/laptop installation',
@@ -81,18 +81,18 @@ export const TryCardData: CardDataType[] = [
     learnMoreText: 'Learn more about Installation',
     learnMoreHref: '/bootablesoas',
     imagePath: DesktopInitializationImg,
-    gradientClass: 'bg-gradient-to-r from-blue-700 to-blue-500',
+    gradientClass: 'bg-linear-to-r from-blue-700 to-blue-500',
   },
   {
     title: 'Try Trisquel for full freedom',
     description:
-      'Get all the benefits of a bootable/installation frive on the fully free and well maintained Trisquel distro.',
+      'Get all the benefits of a bootable/installation drive on the fully free and well maintained Trisquel distro.',
     tryNowText: 'Try Trisquel now!',
     tryNowHref: 'https://trisquel.info/en/download',
     learnMoreText: 'Learn more about Trisquel',
     learnMoreHref: '/trisquel',
     imagePath: TrisquelImg,
-    gradientClass: 'bg-gradient-to-r from-blue-700 to-blue-900',
+    gradientClass: 'bg-linear-to-r from-blue-700 to-blue-900',
   },
   {
     title: 'Try Sugar on Raspberry Pi',
@@ -102,7 +102,7 @@ export const TryCardData: CardDataType[] = [
     learnMoreText: 'Learn more about Raspberry Pi',
     learnMoreHref: '/raspberry',
     imagePath: RaspberryPiImg,
-    gradientClass: 'bg-gradient-to-r from-red-600 to-green-500',
+    gradientClass: 'bg-linear-to-r from-red-600 to-green-500',
   },
   {
     title: 'Convenient installation via Flatpak',
@@ -113,7 +113,7 @@ export const TryCardData: CardDataType[] = [
     learnMoreText: 'Learn more about Flatpak',
     learnMoreHref: '/flathub',
     imagePath: FlatHubImg,
-    gradientClass: 'bg-gradient-to-r from-gray-400 to-gray-900',
+    gradientClass: 'bg-linear-to-r from-gray-400 to-gray-900',
   },
 ];
 

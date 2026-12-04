@@ -1,45 +1,32 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { CalendarRange, ArrowRight, Share2 } from 'lucide-react';
-import { simpleFadeIn } from '@/styles/Animations';
-import { PostMetaData } from '@/utils/posts-utils';
+import { Link } from 'react-router-dom';
+import { CalendarRange, ArrowRight, Newspaper, Share2 } from 'lucide-react';
+import type { PostMetaData } from '@/utils/posts-utils';
+import { cardClasses } from '@/components/ui/styles';
+import { cn } from '@/lib/utils';
 
 interface PostCardProps {
   post?: PostMetaData;
-  viewMode: 'grid' | 'list' | 'magazine';
-  index: number;
+  /** Link target of the card. Required unless `isLoading`. */
+  href?: string;
+  viewMode: 'grid' | 'list';
   isLoading?: boolean;
-  onPostClick?: (slug: string) => void;
+  /** When provided, a share button is shown on the image. */
   onShareClick?: (post: PostMetaData, e: React.MouseEvent) => void;
 }
 
 const PostCard: React.FC<PostCardProps> = React.memo(
-  ({
-    post,
-    viewMode,
-    index,
-    isLoading = false,
-    onPostClick = () => {},
-    onShareClick = () => {},
-  }) => {
+  ({ post, href, viewMode, isLoading = false, onShareClick }) => {
     // Skeleton loading state
-    if (isLoading || !post) {
+    if (isLoading || !post || !href) {
       return (
         <div
-          className={`bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden ${
-            viewMode === 'list'
-              ? 'flex'
-              : viewMode === 'magazine'
-                ? 'h-full'
-                : ''
+          className={`bg-white dark:bg-gray-800 rounded-md border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden animate-pulse ${
+            viewMode === 'list' ? 'flex' : ''
           }`}
-          style={{
-            animation: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-          }}
+          aria-hidden="true"
         >
-          <div
-            className={`${viewMode === 'list' ? 'w-1/3' : viewMode === 'magazine' ? 'h-48' : 'h-56'}`}
-          >
+          <div className={viewMode === 'list' ? 'w-1/3' : 'h-56'}>
             <div className="w-full h-full bg-gray-200 dark:bg-gray-700" />
           </div>
           <div
@@ -59,15 +46,12 @@ const PostCard: React.FC<PostCardProps> = React.memo(
 
     // Actual post content
     return (
-      <motion.article
-        className={`bg-white dark:bg-gray-800 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 cursor-pointer overflow-hidden group ${
-          viewMode === 'list' ? 'flex' : ''
-        }`}
-        onClick={() => onPostClick(post.slug)}
-        variants={simpleFadeIn}
-        custom={index}
-        layout
-        whileHover={{ y: -5 }}
+      <article
+        className={cn(
+          cardClasses(true),
+          'relative rounded-md overflow-hidden group',
+          viewMode === 'list' && 'flex',
+        )}
       >
         <div className={`${viewMode === 'list' ? 'w-1/3' : ''} relative`}>
           <div
@@ -76,34 +60,43 @@ const PostCard: React.FC<PostCardProps> = React.memo(
             {post.image ? (
               <img
                 src={post.image}
-                alt={post.title}
-                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                alt=""
+                width={640}
+                height={360}
+                className="w-full h-full object-cover"
                 loading="lazy"
                 decoding="async"
               />
             ) : (
               <div className="w-full h-full bg-linear-to-br from-blue-100 via-purple-50 to-green-100 dark:from-blue-900/50 dark:via-purple-900/50 dark:to-green-900/50 flex items-center justify-center">
-                <div className="text-6xl opacity-50">📰</div>
+                <Newspaper
+                  className="w-16 h-16 text-gray-400 dark:text-gray-500"
+                  aria-hidden="true"
+                />
               </div>
             )}
           </div>
 
           {post.category && (
-            <span className="absolute top-4 left-4 px-3 py-1 text-xs font-bold bg-green-500 text-white rounded-full shadow-lg">
+            <span className="absolute top-4 left-4 px-3 py-1 text-xs font-bold bg-green-500 text-white rounded shadow-sm">
               {post.category}
             </span>
           )}
 
-          <div className="absolute top-4 right-4 flex gap-2">
+          {onShareClick && (
+            // 44px hit area around a 32px visual circle.
             <button
               onClick={(e) => onShareClick(post, e)}
-              className="p-2 rounded-full bg-linear-to-r from-blue-600 to-blue-700 text-white shadow hover:from-blue-700 hover:to-green-600 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all duration-300 cursor-pointer"
+              className="absolute top-2 right-2 z-10 w-11 h-11 flex items-center justify-center rounded-full cursor-pointer group/share"
+              aria-label={`Share "${post.title}"`}
               title="Share"
               type="button"
             >
-              <Share2 size={16} className="text-white" />
+              <span className="p-2 rounded-full bg-blue-600 text-white shadow transition-colors duration-150 group-hover/share:bg-blue-700">
+                <Share2 size={16} aria-hidden="true" />
+              </span>
             </button>
-          </div>
+          )}
         </div>
 
         <div
@@ -111,11 +104,14 @@ const PostCard: React.FC<PostCardProps> = React.memo(
         >
           <div>
             <h3
-              className={`font-bold text-gray-800 dark:text-gray-200 mb-3 line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors ${
+              className={`font-bold text-gray-800 dark:text-gray-200 mb-3 line-clamp-2 group-hover:text-brand-600 group-focus-within:text-brand-600 dark:group-hover:text-brand-300 dark:group-focus-within:text-brand-300 transition-colors duration-150 ${
                 viewMode === 'list' ? 'text-xl' : 'text-lg'
               }`}
             >
-              {post.title}
+              {/* Stretched link: the whole card is clickable. */}
+              <Link to={href} className="after:absolute after:inset-0">
+                {post.title}
+              </Link>
             </h3>
             <p className="text-gray-600 dark:text-gray-400 text-sm line-clamp-3 mb-4 leading-relaxed">
               {post.excerpt}
@@ -129,18 +125,20 @@ const PostCard: React.FC<PostCardProps> = React.memo(
                 {post.date}
               </div>
             )}
-            <div className="flex items-center text-blue-600 dark:text-blue-400 text-sm font-medium group-hover:text-blue-700 dark:group-hover:text-blue-300">
+            <div
+              className="flex items-center text-brand-600 dark:text-brand-300 text-sm font-medium transition-colors duration-150 group-hover:text-brand-700 dark:group-hover:text-brand-200"
+              aria-hidden="true"
+            >
               Read more
-              <ArrowRight
-                size={14}
-                className="ml-1 mt-1 group-hover:translate-x-1 transition-transform duration-300"
-              />
+              <ArrowRight size={14} className="ml-1 mt-1" />
             </div>
           </div>
         </div>
-      </motion.article>
+      </article>
     );
   },
 );
+
+PostCard.displayName = 'PostCard';
 
 export default PostCard;

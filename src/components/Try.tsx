@@ -1,404 +1,232 @@
-import React, { useState, useRef, TouchEvent } from 'react';
+import React, { useState, useRef, TouchEvent, ReactNode } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { TryCard, ActivityCard } from '@/components/TryCard';
 import { TryCardData, Activities } from '@/constants/TryCardData';
-import { motion } from 'framer-motion';
-import {
-  fadeIn,
-  slideInLeft,
-  slideInRight,
-  slideInBottom,
-  staggerContainer,
-  subtleRise,
-  headerReveal,
-} from '@/styles/Animations';
 
-const Try: React.FC = () => {
-  const [currentCard, setCurrentCard] = useState(0);
-  const [touchStart, setTouchStart] = useState<number>(0);
-  const [touchEnd, setTouchEnd] = useState<number>(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const [currentActivity, setCurrentActivity] = useState(0);
-  const carouselRef = useRef<HTMLDivElement>(null);
-  const activityCarouselRef = useRef<HTMLDivElement>(null);
+/**
+ * Desktop grid; each card rises in, staggered by position. A short last row
+ * is centered instead of leaving an empty gap on the right.
+ */
+const RevealGrid = ({
+  items,
+  itemClass = 'md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]',
+  className = '',
+}: {
+  items: ReactNode[];
+  itemClass?: string;
+  className?: string;
+}) => (
+  <div className={`hidden md:flex flex-wrap justify-center gap-6 ${className}`}>
+    {items.map((item, index) => (
+      <div
+        key={index}
+        data-reveal
+        style={{ '--i': index } as React.CSSProperties}
+        className={itemClass}
+      >
+        {item}
+      </div>
+    ))}
+  </div>
+);
 
-  const handleSwipe = (
-    direction: 'next' | 'prev',
-    setCurrent: React.Dispatch<React.SetStateAction<number>>,
-    length: number,
-  ) => {
-    if (direction === 'next') {
-      setCurrent((prev) => (prev + 1) % length);
-    } else {
-      setCurrent((prev) => (prev - 1 + length) % length);
-    }
-  };
+/** Swipeable one-card-at-a-time carousel shown below the md breakpoint. */
+const MobileCarousel = ({ items }: { items: ReactNode[] }) => {
+  const [current, setCurrent] = useState(0);
+  const touchStart = useRef(0);
+  const touchEnd = useRef(0);
+  const length = items.length;
+
+  const go = (direction: 'next' | 'prev') =>
+    setCurrent((prev) =>
+      direction === 'next' ? (prev + 1) % length : (prev - 1 + length) % length,
+    );
 
   const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
-    setTouchStart(e.targetTouches[0].clientX);
-    setIsDragging(true);
+    touchStart.current = e.targetTouches[0].clientX;
+    touchEnd.current = e.targetTouches[0].clientX;
   };
 
   const handleTouchMove = (e: TouchEvent<HTMLDivElement>) => {
-    setTouchEnd(e.targetTouches[0].clientX);
+    touchEnd.current = e.targetTouches[0].clientX;
   };
 
-  const handleTouchEnd = (
-    setCurrent: React.Dispatch<React.SetStateAction<number>>,
-    length: number,
-  ) => {
-    setIsDragging(false);
-    const swipeThreshold = 50;
-    const swipeDistance = touchStart - touchEnd;
-
-    if (Math.abs(swipeDistance) > swipeThreshold) {
-      if (swipeDistance > 0) {
-        handleSwipe('next', setCurrent, length);
-      } else {
-        handleSwipe('prev', setCurrent, length);
-      }
-    }
+  const handleTouchEnd = () => {
+    const swipeDistance = touchStart.current - touchEnd.current;
+    if (Math.abs(swipeDistance) > 50) go(swipeDistance > 0 ? 'next' : 'prev');
   };
+
+  const navButton =
+    'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#975555]/20 bg-white/70 text-[#975555] backdrop-blur-sm transition-colors duration-150 hover:border-red-300 hover:bg-white hover:text-red-600 active:bg-red-50 dark:border-white/10 dark:bg-gray-800/70 dark:text-rose-300 dark:hover:border-red-500/50 dark:hover:text-red-400';
 
   return (
-    <motion.div
-      className="min-h-screen flex flex-col"
-      initial="hidden"
-      animate="visible"
-      variants={fadeIn}
-    >
-      <motion.main className="flex-grow bg-[#F6DEC9] dark:bg-gray-950 px-3 sm:px-4 md:px-8 lg:px-16 py-6 sm:py-8 md:py-12 lg:py-16">
-        <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8">
-          <motion.header
-            className="space-y-3 sm:space-y-4 md:space-y-6"
-            variants={staggerContainer}
+    <div className="md:hidden">
+      <div className="relative">
+        <div
+          className="overflow-hidden touch-pan-y"
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+        >
+          <div
+            className="flex transition-transform duration-300 ease-out"
+            style={{ transform: `translateX(-${current * 100}%)` }}
           >
-            <motion.h1
-              className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold flex flex-col sm:flex-row items-start sm:items-center"
-              variants={headerReveal}
-            >
-              <motion.span
-                className="text-white bg-[#975555] px-2 py-1 rounded-lg inline-block"
-                variants={slideInLeft}
-              >
-                EXPERIENCE
-              </motion.span>
-              <motion.span
-                className="text-black dark:text-white sm:ml-2 mt-1 sm:mt-0"
-                variants={slideInRight}
-              >
-                SUGAR
-              </motion.span>
-            </motion.h1>
-            <motion.div
-              className="space-y-2 sm:space-y-3 md:space-y-4"
-              variants={subtleRise}
-            >
-              <motion.p
-                className="text-[#975555] dark:text-pink-400 text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold leading-tight"
-                variants={fadeIn}
-              >
-                "Our educational tools can be experienced in a number of ways.
-                Try the ones that are best for you!"
-              </motion.p>
-              <motion.i
-                className="text-xs md:text-sm text-gray-700 dark:text-gray-400 block"
-                variants={fadeIn}
-              >
-                Whether you enjoy hands-on activities, visual learning, or
-                interactive coding, there's something for everyone. Explore
-                creative tools, enhance your problem-solving skills, and make
-                learning more engaging.
-              </motion.i>
-            </motion.div>
-          </motion.header>
-
-          {/* Desktop Grid */}
-          <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8">
-            {TryCardData.map((card, index) => (
-              <TryCard key={index} {...card} />
-            ))}
-          </div>
-
-          {/* Mobile Carousel */}
-          <div className="md:hidden -mx-3 sm:-mx-2">
-            <div className="relative px-3 sm:px-4">
+            {items.map((item, index) => (
               <div
-                ref={carouselRef}
-                className="overflow-hidden touch-pan-x"
-                onTouchStart={handleTouchStart}
-                onTouchMove={handleTouchMove}
-                onTouchEnd={() =>
-                  handleTouchEnd(setCurrentCard, TryCardData.length)
-                }
+                key={index}
+                className="w-full shrink-0 px-2"
+                aria-hidden={index !== current}
+                inert={index !== current}
               >
-                <div
-                  className={`flex transition-transform duration-300 ease-out`}
-                  style={{
-                    transform: `translateX(-${currentCard * 100}%)`,
-                    willChange: 'transform',
-                  }}
-                >
-                  {TryCardData.map((card, index) => (
-                    <div
-                      key={index}
-                      className="w-full flex-shrink-0 px-2"
-                      style={{ scrollSnapAlign: 'start' }}
-                    >
-                      <div
-                        className={`
-                        transform transition-all duration-300
-                        ${isDragging ? 'scale-98' : 'hover:scale-102'}
-                      `}
-                      >
-                        <TryCard {...card} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                {item}
               </div>
-
-              {/* Navigation Buttons */}
-              <div className="absolute top-1/2 -translate-y-1/2 left-1 right-1 flex justify-between pointer-events-none">
-                <button
-                  onClick={() =>
-                    handleSwipe('prev', setCurrentCard, TryCardData.length)
-                  }
-                  className="pointer-events-auto p-2 sm:p-3 bg-white/80 dark:bg-gray-800/80 text-[#975555] dark:text-pink-400 rounded-full shadow-lg hover:bg-white dark:hover:bg-gray-700 transition-all"
-                  aria-label="Previous"
-                >
-                  <svg
-                    className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M15 19l-7-7 7-7"
-                    />
-                  </svg>
-                </button>
-                <button
-                  onClick={() =>
-                    handleSwipe('next', setCurrentCard, TryCardData.length)
-                  }
-                  className="pointer-events-auto p-2 sm:p-3 bg-white/80 dark:bg-gray-800/80 text-[#975555] dark:text-pink-400 rounded-full shadow-lg hover:bg-white dark:hover:bg-gray-700 transition-all"
-                  aria-label="Next"
-                >
-                  <svg
-                    className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 5l7 7-7 7"
-                    />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            {/* Dots Indicator */}
-            <div className="flex justify-center space-x-1 sm:space-x-2 mt-4 sm:mt-6">
-              {TryCardData.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => setCurrentCard(index)}
-                  className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full transition-all duration-300 ${
-                    currentCard === index
-                      ? 'bg-[#975555] dark:bg-pink-400 w-4 sm:w-6'
-                      : 'bg-[#975555]/30 dark:bg-pink-400/30'
-                  }`}
-                  aria-label={`Go to slide ${index + 1}`}
-                />
-              ))}
-            </div>
+            ))}
           </div>
         </div>
+      </div>
 
-        <motion.div
-          className="max-w-6xl mx-auto space-y-6 sm:space-y-8 mt-12 sm:mt-14 md:mt-16"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.1 }}
-          variants={slideInBottom}
+      {/* Controls sit below the card so they never cover its content */}
+      <div className="mt-4 flex items-center justify-between gap-3 px-2">
+        <button
+          type="button"
+          onClick={() => go('prev')}
+          className={navButton}
+          aria-label="Previous"
         >
-          <motion.header
-            className="space-y-3 sm:space-y-4 md:space-y-6"
-            variants={staggerContainer}
-          >
-            <motion.h1
-              className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold flex flex-col sm:flex-row items-start sm:items-center"
-              variants={headerReveal}
-            >
-              <motion.span
-                className="text-white bg-[#975555] px-2 py-1 rounded-lg inline-block"
-                variants={slideInLeft}
-              >
-                ALREADY USING
-              </motion.span>
-              <motion.span
-                className="text-black dark:text-white sm:ml-2 mt-1 sm:mt-0"
-                variants={slideInRight}
-              >
-                SUGAR?
-              </motion.span>
-            </motion.h1>
-            <motion.div
-              className="space-y-2 sm:space-y-3 md:space-y-4"
-              variants={subtleRise}
-            >
-              <motion.p
-                className="text-[#975555] dark:text-pink-400 text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold leading-tight"
-                variants={fadeIn}
-              >
-                "We have many activities for you!"
-              </motion.p>
-              <motion.i
-                className="text-xs md:text-sm text-gray-700 dark:text-gray-400 block"
-                variants={fadeIn}
-              >
-                The Sugar Learning platform is a complete environment for
-                teaching and learning, which includes individual activities. If
-                you're already using the Sugar Desktop Environment, then you can
-                install from the activities below, which has links to some of
-                our most popular activities.
-              </motion.i>
-            </motion.div>
-          </motion.header>
+          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+        </button>
 
-          {/* Desktop Grid */}
-          <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8">
-            {Activities.map((activity, index) => (
-              <ActivityCard
+        <div className="flex flex-col items-center">
+          <div className="flex items-center">
+            {items.map((_, index) => (
+              <button
                 key={index}
-                title={activity.title}
-                description={activity.description}
-                icon={activity.icon}
-                buttonText={activity.buttonText}
-                href={activity.href}
-                version={activity.version}
-              />
+                type="button"
+                onClick={() => setCurrent(index)}
+                className="flex min-h-11 min-w-6 items-center justify-center"
+                aria-label={`Go to slide ${index + 1}`}
+                aria-current={current === index}
+              >
+                <span
+                  className={`block h-1.5 rounded-full transition-all duration-300 ease-out ${
+                    current === index
+                      ? 'w-6 bg-red-500 dark:bg-rose-400'
+                      : 'w-1.5 bg-[#975555]/25 dark:bg-rose-300/25'
+                  }`}
+                />
+              </button>
             ))}
           </div>
+          <span
+            className="-mt-2 font-mono text-[11px] tracking-widest text-[#975555]/70 tabular-nums dark:text-rose-300/60"
+            aria-live="polite"
+          >
+            {String(current + 1).padStart(2, '0')} /{' '}
+            {String(length).padStart(2, '0')}
+          </span>
+        </div>
 
-          {/* Mobile Carousel */}
-          <div className="md:hidden -mx-3 sm:-mx-2">
-            <div className="relative px-3 sm:px-4">
-              <div
-                ref={activityCarouselRef}
-                className="overflow-hidden touch-pan-x"
-                onTouchStart={handleTouchStart}
-                onTouchMove={handleTouchMove}
-                onTouchEnd={() =>
-                  handleTouchEnd(setCurrentActivity, Activities.length)
-                }
-              >
-                <div
-                  className={`flex transition-transform duration-300 ease-out`}
-                  style={{
-                    transform: `translateX(-${currentActivity * 100}%)`,
-                    willChange: 'transform',
-                  }}
-                >
-                  {Activities.map((activity, index) => (
-                    <div
-                      key={index}
-                      className="w-full flex-shrink-0 px-2"
-                      style={{ scrollSnapAlign: 'start' }}
-                    >
-                      <div
-                        className={`
-                transform transition-all duration-300
-                ${isDragging ? 'scale-98' : 'hover:scale-102'}
-              `}
-                      >
-                        <ActivityCard
-                          title={activity.title}
-                          description={activity.description}
-                          icon={activity.icon}
-                          buttonText={activity.buttonText}
-                          href={activity.href}
-                          version={activity.version}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+        <button
+          type="button"
+          onClick={() => go('next')}
+          className={navButton}
+          aria-label="Next"
+        >
+          <ChevronRight className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+};
 
-              {/* Navigation Buttons */}
-              <div className="absolute top-1/2 -translate-y-1/2 left-1 right-1 flex justify-between pointer-events-none">
-                <button
-                  onClick={() =>
-                    handleSwipe('prev', setCurrentActivity, Activities.length)
-                  }
-                  className="pointer-events-auto p-2 sm:p-3 bg-white/80 dark:bg-gray-800/80 text-[#975555] dark:text-pink-400 rounded-full shadow-lg hover:bg-white dark:hover:bg-gray-700 transition-all"
-                  aria-label="Previous"
-                >
-                  <svg
-                    className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M15 19l-7-7 7-7"
-                    />
-                  </svg>
-                </button>
-                <button
-                  onClick={() =>
-                    handleSwipe('next', setCurrentActivity, Activities.length)
-                  }
-                  className="pointer-events-auto p-2 sm:p-3 bg-white/80 dark:bg-gray-800/80 text-[#975555] dark:text-pink-400 rounded-full shadow-lg hover:bg-white dark:hover:bg-gray-700 transition-all"
-                  aria-label="Next"
-                >
-                  <svg
-                    className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 5l7 7-7 7"
-                    />
-                  </svg>
-                </button>
-              </div>
-            </div>
+const TryHeader = ({
+  highlight,
+  rest,
+  quote,
+  children,
+}: {
+  highlight: string;
+  rest: string;
+  quote: string;
+  children: ReactNode;
+}) => (
+  <header data-reveal className="space-y-3 sm:space-y-4 md:space-y-6">
+    <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold flex flex-col sm:flex-row items-start sm:items-center">
+      <span className="text-white bg-[#975555] px-2 py-1 rounded inline-block">
+        {highlight}
+      </span>
+      <span className="text-black dark:text-white sm:ml-2 mt-1 sm:mt-0">
+        {rest}
+      </span>
+    </h2>
+    <div className="space-y-2 sm:space-y-3 md:space-y-4">
+      <p className="text-[#975555] dark:text-rose-300 text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold leading-tight">
+        &quot;{quote}&quot;
+      </p>
+      <p className="text-xs md:text-sm italic text-gray-700 dark:text-gray-400">
+        {children}
+      </p>
+    </div>
+  </header>
+);
 
-            {/* Dots Indicator */}
-            <div className="flex justify-center space-x-1 sm:space-x-2 mt-4 sm:mt-6">
-              {Activities.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => setCurrentActivity(index)}
-                  className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full transition-all duration-300 ${
-                    currentActivity === index
-                      ? 'bg-[#975555] dark:bg-pink-400 w-4 sm:w-6'
-                      : 'bg-[#975555]/30 dark:bg-pink-400/30'
-                  }`}
-                  aria-label={`Go to slide ${index + 1}`}
-                />
-              ))}
-            </div>
-          </div>
-        </motion.div>
-      </motion.main>
-    </motion.div>
+const Try: React.FC = () => {
+  const tryCards = TryCardData.map((card) => (
+    <TryCard key={card.title} {...card} />
+  ));
+  const activityCards = Activities.map((activity) => (
+    <ActivityCard key={activity.title} {...activity} />
+  ));
+
+  return (
+    <div className="bg-[#F6DEC9] dark:bg-ember-950 px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+      <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
+        <TryHeader
+          highlight="EXPERIENCE"
+          rest="SUGAR"
+          quote="Our educational tools can be experienced in a number of ways. Try the ones that are best for you!"
+        >
+          Whether you enjoy hands-on activities, visual learning, or interactive
+          coding, there&apos;s something for everyone. Explore creative tools,
+          enhance your problem-solving skills, and make learning more engaging.
+        </TryHeader>
+
+        {/* Desktop Grid */}
+        <RevealGrid
+          items={tryCards}
+          itemClass="md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4rem)/3)]"
+          className="mx-auto max-w-6xl lg:gap-8"
+        />
+        <div data-reveal>
+          <MobileCarousel items={tryCards} />
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 mt-12 sm:mt-14 md:mt-16">
+        <TryHeader
+          highlight="ALREADY USING"
+          rest="SUGAR?"
+          quote="We have many activities for you!"
+        >
+          The Sugar Learning platform is a complete environment for teaching and
+          learning, which includes individual activities. If you&apos;re already
+          using the Sugar Desktop Environment, then you can install from the
+          activities below, which has links to some of our most popular
+          activities.
+        </TryHeader>
+
+        {/* Desktop Grid */}
+        <RevealGrid
+          items={activityCards}
+          itemClass="md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4rem)/3)]"
+          className="mx-auto max-w-6xl lg:gap-8"
+        />
+        <div data-reveal>
+          <MobileCarousel items={activityCards} />
+        </div>
+      </div>
+    </div>
   );
 };
 

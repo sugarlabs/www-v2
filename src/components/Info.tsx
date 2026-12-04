@@ -1,177 +1,106 @@
-import React, { useState, useEffect } from 'react';
-import { Carousel } from 'react-responsive-carousel';
-import 'react-responsive-carousel/lib/styles/carousel.min.css';
-import { motion } from 'framer-motion';
-import { heroContent, images, ImageConfig, mission } from '@/constants/Info.ts';
-import {
-  fadeIn,
-  simpleFadeIn,
-  subtleRise,
-  simpleGridContainer,
-} from '@/styles/Animations';
+import React, { Suspense, lazy } from 'react';
+import { Link } from 'react-router-dom';
+import { heroContent, images, mission } from '@/constants/Info';
+
+// Mobile-only and below the hero, so the carousel library loads on demand.
+const InfoCarousel = lazy(() => import('@/components/InfoCarousel'));
+
+const bottomImages = Object.entries(images).filter(([key]) =>
+  key.startsWith('bottom'),
+);
 
 const Info: React.FC = () => {
-  const [windowWidth, setWindowWidth] = useState(0);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setWindowWidth(window.innerWidth);
-    };
-    // Set initial width
-    handleResize();
-    // Add event listener
-    window.addEventListener('resize', handleResize);
-    // Cleanup event listener
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  const renderCarouselItem = (key: string, image: ImageConfig) => (
-    <div key={key} className="relative">
-      <img
-        src={image.src}
-        alt={image.alt}
-        className="w-full h-48 sm:h-64 object-cover"
-        loading="lazy"
-      />
-      {image.caption && (
-        <div
-          className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 
-                   to-transparent p-3 sm:p-4 pb-8"
-        >
-          <p className="text-white font-normal text-sm sm:text-base">
-            {image.caption}
-          </p>
-        </div>
-      )}
-    </div>
-  );
-
   return (
     <>
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-gray-900 font-Inter">
-        <main className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-8 sm:py-10 md:py-12 space-y-12 sm:space-y-16 md:space-y-20">
+      <div className="bg-white dark:bg-gray-900 font-Inter">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 pt-6 md:pt-8 space-y-12 md:space-y-16">
           {/* Hero Section */}
-          <section className="container mx-auto px-2 sm:px-4 py-6 sm:py-8 max-w-7xl">
-            <motion.div
-              className="relative mb-6 sm:mb-8 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl sm:shadow-2xl 
-                       transform hover:scale-[1.01] transition-all duration-500 
-                       ease-out bg-white dark:bg-gray-800"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={simpleFadeIn}
-            >
+          <section className="mx-auto max-w-7xl px-2 sm:px-4">
+            <div className="relative mb-6 sm:mb-8 rounded-md overflow-hidden shadow-lg bg-white dark:bg-gray-800">
               <img
                 src={images.main.src}
                 alt={images.main.alt}
-                className="w-full h-[350px] sm:h-[400px] md:h-[500px] lg:h-[600px] xl:h-[700px] object-cover"
+                width={images.main.width}
+                height={images.main.height}
+                fetchPriority="high"
+                className="w-full h-[420px] sm:h-[480px] md:h-[540px] lg:h-[600px] object-cover object-[center_35%]"
               />
+              {/* Scrims keep the overlaid text readable */}
+              <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-black/10" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent md:hidden" />
               <div
-                className="absolute inset-0 bg-gradient-to-r from-black/70 
-                         via-black/50 to-transparent"
-              />
-              <motion.div
-                className="absolute top-1/2 left-2 sm:left-6 md:left-12 transform -translate-y-1/2 
-                         text-white max-w-xs sm:max-w-sm md:max-w-lg lg:max-w-2xl p-2 sm:p-0"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={subtleRise}
+                data-reveal
+                className="absolute inset-x-0 bottom-0 px-6 pb-6 sm:px-10 sm:pb-10 text-white
+                         md:inset-x-auto md:bottom-auto md:left-14 md:top-1/2 md:-translate-y-1/2 md:px-0 md:pb-0 md:pr-14 max-w-2xl"
               >
-                <h1
-                  className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black mb-3 sm:mb-4 md:mb-6 lg:mb-8 
-                           leading-tight tracking-tight animate-fade-in font-display"
-                >
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black mb-4 md:mb-5 leading-tight tracking-tight">
                   {heroContent.title}
                 </h1>
-                <p
-                  className="text-base sm:text-lg md:text-xl lg:text-2xl leading-relaxed opacity-90 
-                           animate-fade-in-delayed font-light"
-                >
+                <p className="max-w-xl text-base sm:text-lg md:text-xl leading-relaxed text-white/90 font-light">
                   {heroContent.description}
                 </p>
-              </motion.div>
-            </motion.div>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link
+                    to="/try-sugar"
+                    className="inline-flex min-h-11 items-center justify-center rounded bg-white px-5 font-semibold text-gray-900 transition-colors duration-150 hover:bg-gray-100"
+                  >
+                    Try Sugar
+                  </Link>
+                  <Link
+                    to="/join-development"
+                    className="inline-flex min-h-11 items-center justify-center rounded border border-white/70 px-5 font-semibold text-white transition-colors duration-150 hover:bg-white/10"
+                  >
+                    Join the community
+                  </Link>
+                </div>
+              </div>
+            </div>
 
             {/* Desktop Image Grid */}
-            <motion.div
-              className="hidden md:grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"
-              variants={simpleGridContainer}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.1 }}
-            >
-              {Object.entries(images)
-                .filter(([key]) => key.startsWith('bottom'))
-                .map(([key, image]) => (
-                  <motion.div
-                    key={key}
-                    className="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl 
-                  transition-all duration-500 bg-white dark:bg-gray-800"
-                    variants={subtleRise}
-                    whileHover="hover"
-                  >
-                    <img
-                      src={image.src}
-                      alt={image.alt || key}
-                      className="w-full h-auto object-cover transform group-hover:scale-105 
-                    transition-all duration-700 ease-out"
-                      loading="lazy"
-                    />
-                    {image.caption && (
-                      <div
-                        className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 
+            <div className="hidden md:grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+              {bottomImages.map(([key, image], index) => (
+                <div
+                  key={key}
+                  data-reveal
+                  style={{ '--i': index } as React.CSSProperties}
+                  className="relative rounded-md overflow-hidden shadow-lg bg-white dark:bg-gray-800"
+                >
+                  <img
+                    src={image.src}
+                    alt={image.alt || key}
+                    width={image.width}
+                    height={image.height}
+                    className="w-full h-auto object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  {image.caption && (
+                    <div
+                      className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 
                      to-transparent p-3 sm:p-4 md:p-6 lg:p-8"
-                      >
-                        <p className="text-white font-medium text-sm sm:text-base md:text-lg lg:text-xl">
-                          {image.caption}
-                        </p>
-                      </div>
-                    )}
-                  </motion.div>
-                ))}
-            </motion.div>
+                    >
+                      <p className="text-white font-medium text-sm sm:text-base md:text-lg lg:text-xl">
+                        {image.caption}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
 
             {/* Mobile Carousel */}
-            <motion.div
-              className="md:hidden"
-              variants={fadeIn}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-            >
-              <Carousel
-                showThumbs={false}
-                showStatus={false}
-                infiniteLoop
-                autoPlay
-                interval={5000}
-                transitionTime={500}
-                className="rounded-xl sm:rounded-2xl overflow-hidden"
-                stopOnHover
-                swipeable
-                emulateTouch
-              >
-                {Object.entries(images)
-                  .filter(([key]) => key.startsWith('bottom'))
-                  .map(([key, image]) => renderCarouselItem(key, image))}
-              </Carousel>
-            </motion.div>
+            <div className="md:hidden">
+              {/* Fallback reserves the slide height so nothing shifts. */}
+              <Suspense fallback={<div className="h-48 sm:h-64" />}>
+                <InfoCarousel items={bottomImages} />
+              </Suspense>
+            </div>
           </section>
 
           {/* Mission Section */}
-          <motion.section
-            className="grid sm:grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 md:gap-16 lg:gap-20 items-center px-2 sm:px-4"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={simpleFadeIn}
-          >
-            <div className="space-y-6 sm:space-y-8 md:space-y-10">
-              <div
-                className="inline-block px-3 sm:px-4 md:px-6 py-1.5 sm:py-2 md:py-3 bg-gradient-to-r 
-                         from-red-500/10 to-orange-500/10 dark:from-red-500/20 dark:to-orange-500/20 rounded-full"
-              >
+          <section className="grid sm:grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 md:gap-16 lg:gap-20 items-center px-2 sm:px-4">
+            <div data-reveal className="space-y-4 md:space-y-6">
+              <div className="inline-block px-3 sm:px-4 md:px-6 py-1.5 sm:py-2 md:py-3 bg-red-500/10 dark:bg-red-500/20 rounded">
                 <span
                   className="text-xs sm:text-sm font-bold text-red-600 dark:text-red-400 tracking-wider 
                            uppercase"
@@ -179,33 +108,23 @@ const Info: React.FC = () => {
                   Empowering Young Learners
                 </span>
               </div>
-              <motion.h2
-                className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black space-y-1 sm:space-y-2 
-                         font-display tracking-tight dark:text-white"
-                variants={subtleRise}
-              >
-                <span className="font-bold tracking-wider font-Caveat text-5xl sm:text-6xl md:text-7xl lg:text-8xl">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black space-y-1 sm:space-y-2 tracking-tight dark:text-white">
+                <span className="font-bold tracking-wider font-Caveat text-5xl md:text-6xl">
                   Our Mission?
                 </span>
                 <div>
-                  <div
-                    className="text-transparent bg-clip-text bg-gradient-to-r 
-                              from-red-500 to-orange-500 font-Caveat text-5xl sm:text-6xl md:text-7xl lg:text-8xl"
-                  >
+                  <div className="text-red-500 font-Caveat text-5xl md:text-6xl">
                     Authentic
                   </div>
                   <span className="font-semibold">Problem</span>
                   <br />
                   <span className="font-semibold">Solving</span>
                 </div>
-              </motion.h2>
+              </h2>
 
-              <motion.h4
-                className="text-base sm:text-lg md:text-xl font-bold text-gray-800 dark:text-gray-200 mb-2"
-                variants={subtleRise}
-              >
+              <h4 className="text-base sm:text-lg md:text-xl font-bold text-gray-800 dark:text-gray-200 mb-2">
                 Igniting Curiosity through Project Based Learning
-              </motion.h4>
+              </h4>
 
               <p className="text-gray-600 dark:text-gray-400 text-sm sm:text-base md:text-lg font-Roboto">
                 Empowering Young Minds with Hands-on Learning, Transforming
@@ -213,78 +132,48 @@ const Info: React.FC = () => {
               </p>
             </div>
 
-            <motion.div className="relative" variants={subtleRise}>
-              <div className="bg-auto rounded-xl sm:rounded-2xl overflow-hidden shadow-lg sm:shadow-xl">
-                {/* Background Image */}
-                <motion.img
-                  src={mission.learnImage}
-                  alt="Students learning"
-                  className="w-full rounded-xl sm:rounded-2xl transform hover:scale-105 
-                 transition-all duration-500 ease-out"
-                  loading="lazy"
-                  whileHover={{ scale: 1.05 }}
-                />
+            <div
+              data-reveal
+              style={{ '--i': 1 } as React.CSSProperties}
+              className="relative rounded-md overflow-hidden shadow-sm"
+            >
+              <img
+                src={mission.learnImage}
+                alt="Students learning"
+                width={5247}
+                height={5247}
+                className="w-full aspect-[4/3] object-cover"
+                loading="lazy"
+                decoding="async"
+              />
 
-                {/* Card on Top Left */}
-                {windowWidth >= 270 && (
-                  <motion.div
-                    className="absolute top-3 left-1 md:-translate-x-1/3 bg-black/60
-                    backdrop-blur-sm rounded-lg sm:rounded-xl p-2.5 sm:p-4 md:p-6 shadow-lg 
-                    max-w-[180px] sm:max-w-[220px] md:max-w-xs transform hover:scale-105 
-                    transition-all duration-300 ease-out z-10 border border-white/50"
-                    whileHover={{ scale: 1 }}
-                  >
-                    {windowWidth >= 355 && (
-                      <>
-                        <h3 className="text-base sm:text-lg font-bold mb-1 text-amber-100 font-AnonymousPro">
-                          Project Based Learning
-                        </h3>
-                        <p className="text-white text-xs sm:text-sm leading-tight sm:leading-snug">
-                          Empowering learners and educators with hands-on
-                          project-based tools that enable creation and
-                          real-world problem-solving.
-                        </p>
-                      </>
-                    )}
-                    {windowWidth < 355 && windowWidth >= 250 && (
-                      <h3 className="text-base sm:text-lg md:text-xl font-bold text-amber-100 font-AnonymousPro">
-                        Project Based Learning
-                      </h3>
-                    )}
-                  </motion.div>
-                )}
-
-                {/* Card on Bottom Right */}
-                {windowWidth >= 270 && (
-                  <motion.div
-                    className="absolute bottom-3 right-5 md:translate-x-1/3 bg-black/60
-                    backdrop-blur-sm rounded-lg sm:rounded-xl p-2.5 sm:p-4 md:p-6 shadow-lg 
-                    max-w-[180px] sm:max-w-[220px] md:max-w-xs transform hover:scale-105 
-                    transition-all duration-300 ease-out z-10 border border-white/50"
-                    whileHover={{ scale: 1 }}
-                  >
-                    {windowWidth >= 355 && (
-                      <>
-                        <h3 className="text-base sm:text-lg font-bold mb-1 text-amber-100 font-AnonymousPro">
-                          Challenge and Fun: It's hard fun.
-                        </h3>
-                        <p className="text-white text-xs sm:text-sm leading-tight sm:leading-snug">
-                          Bringing interactive, meaningful experiences that make
-                          education exciting and impactful.
-                        </p>
-                      </>
-                    )}
-                    {windowWidth < 355 && windowWidth >= 270 && (
-                      <h3 className="text-base sm:text-lg font-bold text-amber-100 font-AnonymousPro">
-                        Challenge and Fun: It's hard fun.
-                      </h3>
-                    )}
-                  </motion.div>
-                )}
+              {/* Captions on a bottom scrim (titles only below 355px) */}
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/60 to-transparent px-4 pt-16 pb-4 sm:px-6 sm:pb-6">
+                <div className="grid gap-3 sm:grid-cols-2 sm:gap-6">
+                  <div>
+                    <h3 className="text-base sm:text-lg font-bold min-[355px]:mb-1 text-amber-100 font-AnonymousPro">
+                      Project Based Learning
+                    </h3>
+                    <p className="hidden min-[355px]:block text-white text-xs sm:text-sm leading-snug">
+                      Empowering learners and educators with hands-on
+                      project-based tools that enable creation and real-world
+                      problem-solving.
+                    </p>
+                  </div>
+                  <div>
+                    <h3 className="text-base sm:text-lg font-bold min-[355px]:mb-1 text-amber-100 font-AnonymousPro">
+                      Challenge and Fun: It&apos;s hard fun.
+                    </h3>
+                    <p className="hidden min-[355px]:block text-white text-xs sm:text-sm leading-snug">
+                      Bringing interactive, meaningful experiences that make
+                      education exciting and impactful.
+                    </p>
+                  </div>
+                </div>
               </div>
-            </motion.div>
-          </motion.section>
-        </main>
+            </div>
+          </section>
+        </div>
       </div>
     </>
   );

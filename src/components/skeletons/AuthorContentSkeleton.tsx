@@ -1,20 +1,11 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 
 /*About section skeleton (Markdown content) for author*/
 export const AboutSectionSkeleton: React.FC = () => {
   return (
-    <motion.div
-      className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl dark:shadow-2xl dark:shadow-black/20 p-4 sm:p-6 lg:p-8 mb-6 lg:mb-8 relative overflow-hidden"
-      initial={{ opacity: 0, x: -20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.5, delay: 0.2 }}
-    >
-      {/* Shimmer */}
-      <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-gray-200/30 dark:via-white/5 to-transparent" />
-
+    <div className="bg-white dark:bg-gray-800 rounded-md shadow-sm p-4 sm:p-6 lg:p-8 mb-6 lg:mb-8">
       {/* Section heading */}
-      <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded-lg w-48 mb-4 animate-pulse" />
+      <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded-md w-48 mb-4 animate-pulse" />
 
       {/* Paragraph lines */}
       <div className="space-y-3">
@@ -22,7 +13,7 @@ export const AboutSectionSkeleton: React.FC = () => {
         <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-11/12 animate-pulse" />
         <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-10/12 animate-pulse" />
       </div>
-    </motion.div>
+    </div>
   );
 };
 
@@ -31,53 +22,35 @@ export const AboutSectionSkeleton: React.FC = () => {
  */
 export const ArticlesSectionSkeleton: React.FC = () => {
   return (
-    <motion.div
-      className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl dark:shadow-2xl dark:shadow-black/20 p-4 sm:p-6 lg:p-8 relative overflow-hidden"
-      initial={{ opacity: 0, x: -20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.5, delay: 0.3 }}
-    >
-      {/* Shimmer */}
-      <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-gray-200/30 dark:via-white/5 to-transparent" />
-
+    <div className="bg-white dark:bg-gray-800 rounded-md shadow-sm p-4 sm:p-6 lg:p-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div className="h-7 bg-gray-200 dark:bg-gray-700 rounded-lg w-40 animate-pulse" />
+        <div className="h-7 bg-gray-200 dark:bg-gray-700 rounded-md w-40 animate-pulse" />
 
         {/* Controls skeleton */}
         <div className="flex flex-col sm:flex-row gap-3">
-          <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded-lg w-full sm:w-48 animate-pulse" />
-          <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded-lg w-32 animate-pulse" />
-          <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded-lg w-32 animate-pulse" />
+          <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded-md w-full sm:w-48 animate-pulse" />
+          <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded-md w-32 animate-pulse" />
+          <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded-md w-32 animate-pulse" />
         </div>
       </div>
 
       {/* Article cards grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {Array.from({ length: 6 }).map((_, i) => (
-          <ArticleCardSkeleton key={i} index={i} />
+          <ArticleCardSkeleton key={i} />
         ))}
       </div>
-    </motion.div>
+    </div>
   );
 };
 
 /**
  * Individual article card skeleton
  */
-export const ArticleCardSkeleton: React.FC<{ index?: number }> = ({
-  index = 0,
-}) => {
+export const ArticleCardSkeleton: React.FC = () => {
   return (
-    <motion.div
-      className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 bg-white dark:bg-gray-800 relative overflow-hidden"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: index * 0.05 }}
-    >
-      {/* Shimmer */}
-      <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-gray-200/30 dark:via-white/5 to-transparent" />
-
+    <div className="border border-gray-200 dark:border-gray-700 rounded-md p-4 bg-white dark:bg-gray-800">
       {/* Title - 2 lines */}
       <div className="space-y-2 mb-3">
         <div className="h-5 bg-gray-200 dark:bg-gray-700 rounded w-full animate-pulse" />
@@ -96,9 +69,9 @@ export const ArticleCardSkeleton: React.FC<{ index?: number }> = ({
           <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-20 animate-pulse" />
           <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-24 animate-pulse" />
         </div>
-        <div className="h-6 bg-blue-200 dark:bg-blue-900/30 rounded-full w-24 animate-pulse" />
+        <div className="h-6 bg-blue-200 dark:bg-blue-500/10 rounded w-24 animate-pulse" />
       </div>
-    </motion.div>
+    </div>
   );
 };
 
@@ -107,30 +80,22 @@ export const ArticleCardSkeleton: React.FC<{ index?: number }> = ({
  */
 export const ProfileStatsSkeleton: React.FC = () => {
   return (
-    <motion.div
-      className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl dark:shadow-2xl dark:shadow-black/20 p-6 mb-6 relative overflow-hidden"
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.5, delay: 0.3 }}
-    >
-      {/* Shimmer */}
-      <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-gray-200/30 dark:via-white/5 to-transparent" />
-
+    <div className="bg-white dark:bg-gray-800 rounded-md shadow-sm p-6 mb-6">
       {/* Title */}
-      <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded-lg w-32 mb-4 animate-pulse" />
+      <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded-md w-32 mb-4 animate-pulse" />
 
       {/* Stats items */}
       <div className="space-y-3">
         <div className="flex justify-between items-center">
           <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-28 animate-pulse" />
-          <div className="h-5 bg-blue-200 dark:bg-blue-900/30 rounded w-8 animate-pulse" />
+          <div className="h-5 bg-blue-200 dark:bg-blue-500/10 rounded w-8 animate-pulse" />
         </div>
         <div className="flex justify-between items-center">
           <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-24 animate-pulse" />
           <div className="h-5 bg-gray-200 dark:bg-gray-700 rounded w-6 animate-pulse" />
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 
@@ -139,30 +104,22 @@ export const ProfileStatsSkeleton: React.FC = () => {
  */
 export const CategoriesSkeleton: React.FC = () => {
   return (
-    <motion.div
-      className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl dark:shadow-2xl dark:shadow-black/20 p-6 relative overflow-hidden"
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.5, delay: 0.4 }}
-    >
-      {/* Shimmer */}
-      <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-gray-200/30 dark:via-white/5 to-transparent" />
-
+    <div className="bg-white dark:bg-gray-800 rounded-md shadow-sm p-6">
       {/* Title */}
-      <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded-lg w-28 mb-4 animate-pulse" />
+      <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded-md w-28 mb-4 animate-pulse" />
 
       {/* Category items */}
       <div className="space-y-2">
         {[1, 2].map((i) => (
           <div
             key={i}
-            className="flex justify-between items-center p-2 bg-gray-100 dark:bg-gray-700/30 rounded-lg"
+            className="flex justify-between items-center p-2 bg-gray-100 dark:bg-gray-700/30 rounded-md"
           >
             <div className="h-4 bg-gray-200 dark:bg-gray-600 rounded w-32 animate-pulse" />
-            <div className="h-5 bg-gray-200 dark:bg-gray-600 rounded-full w-8 animate-pulse" />
+            <div className="h-5 bg-gray-200 dark:bg-gray-600 rounded w-8 animate-pulse" />
           </div>
         ))}
       </div>
-    </motion.div>
+    </div>
   );
 };

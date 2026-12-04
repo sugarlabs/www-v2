@@ -1,5 +1,6 @@
-import { useState, useRef, useEffect } from 'react';
+import { useId } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface DropdownOption<T = string> {
   value: T;
@@ -10,130 +11,49 @@ interface DropdownProps<T = string> {
   options: DropdownOption<T>[];
   value: T;
   onChange: (value: T) => void;
+  /** Accessible label. Rendered visually hidden. */
+  label: string;
   placeholder?: string;
   className?: string;
 }
 
+/** A styled native <select>: keyboard, screen reader and mobile friendly. */
 export const Dropdown = <T extends string = string>({
   options,
   value,
   onChange,
-  placeholder = 'Select option',
-  className = '',
+  label,
+  placeholder,
+  className,
 }: DropdownProps<T>) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  const selectedOption = options.find((opt) => opt.value === value);
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () =>
-        document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [isOpen]);
-
-  // Keyboard navigation
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (!isOpen) return;
-
-      if (event.key === 'Escape') {
-        setIsOpen(false);
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
-
-  const handleSelect = (optionValue: T) => {
-    onChange(optionValue);
-    setIsOpen(false);
-  };
+  const id = useId();
 
   return (
-    <div ref={dropdownRef} className={`relative ${className}`}>
-      {/* Trigger Button */}
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-4 py-2 flex items-center justify-between gap-2 
-                   bg-white dark:bg-gray-700 
-                   border border-gray-200 dark:border-gray-600 
-                   text-gray-900 dark:text-gray-100 
-                   rounded-lg text-sm
-                   hover:bg-gray-50 dark:hover:bg-gray-600
-                   focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400
-                   transition-colors duration-200"
+    <div className={cn('relative', className)}>
+      <label htmlFor={id} className="sr-only">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value as T)}
+        className="min-h-11 w-full cursor-pointer appearance-none rounded border border-gray-200 bg-white py-2 pr-10 pl-4 text-sm text-gray-900 transition-colors duration-150 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600"
       >
-        <span className="truncate">
-          {selectedOption ? selectedOption.label : placeholder}
-        </span>
-        <ChevronDown
-          className={`w-4 h-4 transition-transform duration-200 flex-shrink-0 ${
-            isOpen ? 'rotate-180' : 'rotate-0'
-          }`}
-        />
-      </button>
-
-      {/* Dropdown Menu */}
-      {isOpen && (
-        <div
-          className="absolute z-50 w-full mt-2 
-                     bg-white dark:bg-gray-700 
-                     border border-gray-200 dark:border-gray-600 
-                     rounded-lg shadow-lg 
-                     overflow-hidden max-h-60 overflow-y-auto
-                     animate-slideDown origin-top"
-        >
-          {options.map((option) => (
-            <button
-              key={String(option.value)}
-              type="button"
-              onClick={() => handleSelect(option.value)}
-              className={`w-full px-4 py-2.5 text-left text-sm
-                         transition-colors duration-150
-                         ${
-                           option.value === value
-                             ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 font-medium'
-                             : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600'
-                         }`}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Animation Styles */}
-      <style>{`
-        @keyframes slideDown {
-          from {
-            opacity: 0;
-            transform: translateY(-8px) scaleY(0.95);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0) scaleY(1);
-          }
-        }
-
-        .animate-slideDown {
-          animation: slideDown 0.2s ease-out forwards;
-        }
-      `}</style>
+        {placeholder && (
+          <option value="" disabled>
+            {placeholder}
+          </option>
+        )}
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown
+        className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-gray-900 dark:text-gray-100"
+        aria-hidden="true"
+      />
     </div>
   );
 };

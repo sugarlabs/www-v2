@@ -2,24 +2,43 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link id="dynamic" rel="icon" type="image/svg+xml" href="favicons/favicon1.svg" />
-    <link href="./src/styles/globals.css" rel="stylesheet">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
-    <title>SugarLabs</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#033cd2" />
+    <title>Sugar Labs</title>
+    <meta
+      name="description"
+      content="Sugar Labs builds free and open-source learning software for children, including Sugar, Music Blocks, Turtle Blocks and Sugarizer."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sugar Labs" />
+    <meta property="og:title" content="Sugar Labs" />
+    <meta
+      property="og:description"
+      content="Free and open-source learning software for children."
+    />
+    <meta property="og:url" content="https://www.sugarlabs.org/" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/Inter_28pt-Regular.woff2" crossorigin />
+    <link id="dynamic" rel="icon" type="image/svg+xml" href="favicons/favicon1.svg" />
     <script>
-      (function() {
-        const redirectPath = sessionStorage.getItem('redirectPath');
-        if (redirectPath) {
-          sessionStorage.removeItem('redirectPath');
-          window.history.replaceState(null, null, redirectPath);
-        }
-      })();
+      // The home hero image (LCP) is only discovered once the JS bundle has
+      // run. Start fetching it right away, but only on the home page.
+      if (
+        location.pathname === '/' &&
+        !sessionStorage.getItem('gh_redirect')
+      ) {
+        var hero = document.createElement('link');
+        hero.rel = 'preload';
+        hero.as = 'image';
+        hero.href = '/assets/Images/teach.webp';
+        hero.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(hero);
+      }
     </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script type="module" src="/Randomfavicon.js" crossorigin="anonymous"></script>
+    <script type="module" src="/Randomfavicon.js"></script>
   </body>
 </html>

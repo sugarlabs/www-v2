@@ -1,6 +1,6 @@
 export const logoCardsData = [
   {
-    logo: 'assets/TryMoreSvgs/web.svg',
+    logo: '/assets/TryMoreSvgs/web.svg',
     title: 'Web',
     description: [
       'Try Sugarizer directly from your browser.',
@@ -17,10 +17,10 @@ export const logoCardsData = [
     ],
   },
   {
-    logo: 'assets/TryMoreSvgs/android.svg',
+    logo: '/assets/TryMoreSvgs/android.svg',
     title: 'Mobile (Android)',
     description: [
-      'Try Sugarizer on your android tablet of phone.',
+      'Try Sugarizer on your Android tablet or phone.',
       'Available in Google Play and F-Droid for Android users.',
       "Utilizes your device's touch capabilities.",
       'Most functionality works both online and offline.',
@@ -38,10 +38,10 @@ export const logoCardsData = [
     ],
   },
   {
-    logo: 'assets/TryMoreSvgs/ios.svg',
+    logo: '/assets/TryMoreSvgs/ios.svg',
     title: 'Mobile (iOS)',
     description: [
-      'Try Sugarizer on your android tablet of phone.',
+      'Try Sugarizer on your Android tablet or phone.',
       'Available in the App store for iOS users.',
       "Utilizes your device's touch capabilities.",
       'Most functionality works both online and offline.',
@@ -54,7 +54,7 @@ export const logoCardsData = [
     ],
   },
   {
-    logo: 'assets/TryMoreSvgs/deploy.svg',
+    logo: '/assets/TryMoreSvgs/deploy.svg',
     title: 'Deploy',
     description: [
       'This option is best for sysadmins of schools looking to run their own Sugarizer Learning Platform.',
@@ -71,7 +71,7 @@ export const logoCardsData = [
     ],
   },
   {
-    logo: 'assets/TryMoreSvgs/windows.svg',
+    logo: '/assets/TryMoreSvgs/windows.svg',
     title: 'Windows',
     description: [
       'Run Sugar on your Windows machine.',
@@ -87,7 +87,7 @@ export const logoCardsData = [
     ],
   },
   {
-    logo: 'assets/TryMoreSvgs/mac.svg',
+    logo: '/assets/TryMoreSvgs/mac.svg',
     title: 'MacOS',
     description: [
       'Run Sugarizer on your Apple desktop or laptop.',
@@ -103,7 +103,7 @@ export const logoCardsData = [
     ],
   },
   {
-    logo: 'assets/TryMoreSvgs/linux.svg',
+    logo: '/assets/TryMoreSvgs/linux.svg',
     title: 'GNU- Linux',
     description: [
       'Run Sugarizer on your GNU/Linux desktop or laptop.',
@@ -133,10 +133,10 @@ export const sugarizerData = {
   description:
     'Sugarizer makes the Sugar Learning Platform and its activities available on web, mobile, Windows, and MacOS.',
   images: [
-    { src: 'assets/TryNowImages/sugarizer.webp', alt: 'Sugarizer Example' },
+    { src: '/assets/TryNowImages/sugarizer.webp', alt: 'Sugarizer Example' },
   ],
 };
 
 export const mockupImage = {
-  path: 'assets/TryNowImages/sugarizerMockup.webp',
+  path: '/assets/TryNowImages/sugarizerMockup.webp',
 };

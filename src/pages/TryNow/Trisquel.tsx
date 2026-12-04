@@ -9,32 +9,32 @@ import {
   trisquelLogoCards,
 } from '@/constants/TryNowData/trisquelData';
 
-const TrisquelPage = () => {
-  return (
-    <div>
-      <Header />
-      <main className="container mx-auto px-4 sm:px-6 md:px-8 py-6">
-        <FeatureSection data={trisquelData} />
+const TrisquelPage = () => (
+  <div>
+    <Header />
+    <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+      <FeatureSection data={trisquelData} />
 
-        {/* Render Paragraph components dynamically */}
-        {trisquelSections.map((section, index) => (
-          <Paragraph
-            key={index}
-            title={section.title}
-            content={section.content}
-            button={section.button}
-          />
-        ))}
+      {trisquelSections.map((section, index) => (
+        <Paragraph
+          key={index}
+          title={section.title}
+          content={section.content}
+          button={section.button}
+        />
+      ))}
 
-        <h2 className="text-3xl sm:text-4xl font-semibold border-b-2 border-gray-300 pb-2 font-[Caveat] text-center mx-auto w-fit mt-10">
-          Learn and Try!
-        </h2>
+      <h2
+        data-reveal
+        className="text-3xl sm:text-4xl font-semibold border-b-2 border-gray-300 dark:border-gray-600 pb-2 font-[Caveat] text-center mx-auto w-fit mt-10 dark:text-white"
+      >
+        Learn and Try!
+      </h2>
 
-        <LogoCards data={trisquelLogoCards} />
-      </main>
-      <Footer />
-    </div>
-  );
-};
+      <LogoCards data={trisquelLogoCards} />
+    </main>
+    <Footer />
+  </div>
+);
 
 export default TrisquelPage;

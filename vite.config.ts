@@ -2,44 +2,33 @@ import path from 'path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import postsIndex from './plugins/posts-index.ts';
 
 // https://vitejs.dev/config/
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    postsIndex('src/constants/MarkdownFiles/posts'),
+  ],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'), // Allows using "@" as an alias for "src"
+      '@': path.resolve(import.meta.dirname, './src'),
     },
   },
   build: {
     rollupOptions: {
-      /**
-       * Ignore "use client" warning since we are not using SSR
-       */
+      // Silence "use client" directive warnings from dependencies (no SSR here).
       onwarn(warning, warn) {
         if (
           warning.code === 'MODULE_LEVEL_DIRECTIVE' &&
-          warning.message.includes(`"use client"`)
+          warning.message.includes('"use client"')
         ) {
           return;
         }
         warn(warning);
       },
-      output: {
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            // Split vendor code into separate chunks
-            return 'vendor';
-          }
-          if (id.includes('src/constants/MarkdownFiles')) {
-            // Split Markdown related pages into a separate chunk
-            return 'mdfiles';
-          }
-          // Add more custom chunking logic as needed
-        },
-      },
     },
-    chunkSizeWarningLimit: 2000,
   },
 });

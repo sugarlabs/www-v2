@@ -3,13 +3,13 @@ export const developertestimonials = [
     name: 'Sourabha G.',
     username: 'Sourabha G. (GSoC 2021 contributor)',
     body: "This summer was super fun and filled with learning! I enjoyed testing over 60+ activities with kids to get first-hand feedback, which had a positive impact in the way they approach problems. The fact that these activities are used by kids as a tool of learning motivates me to contribute more and more. I'm going to continue to contribute and be a part of Sugar Labs.",
-    img: 'https://avatar.vercel.sh/jack',
+    img: '', // no photo: shows the initial
   },
   {
     name: 'Riya Lohia',
     username: 'Riya Lohia (GSoC 2018 contributor)',
     body: 'I would like to thank my mentors Walter Bender and Devin Ulibarri for their constant guidance and motivation. A big thanks to Sugar Labs community and Google Summer of Code (GSoC) for providing such a wonderful opportunity for learning and helping me to be an active member of Open Source Community.',
-    img: 'https://avatar.vercel.sh/jill',
+    img: '', // no photo: shows the initial
   },
   {
     name: 'Om Santosh Suneri',
@@ -27,7 +27,7 @@ export const developertestimonials = [
     name: 'Diwangshu Kakoty',
     username: 'Diwangshu Kakoty',
     body: 'I wanted to try open-source contributions to learn more about real-world projects. How is software developed? How do developers work in a team? What are the coding practices that professionals use? I sought answers to these questions and found them when I joined Sugar Labs and its awesome community of developers.',
-    img: 'https://miro.medium.com/v2/resize:fill:96:96/0*3WyfLW5_tE0JqmZI',
+    img: '', // hotlink unreachable: shows the initial
   },
   {
     name: 'Tayba Wasim',

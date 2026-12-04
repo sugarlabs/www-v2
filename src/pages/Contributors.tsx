@@ -1,32 +1,25 @@
-import React, {
-  useState,
-  useEffect,
+import {
   useCallback,
+  useEffect,
   useMemo,
   useRef,
+  useState,
+  type CSSProperties,
 } from 'react';
+import { Search, Star, GitFork, Calendar, ExternalLink } from 'lucide-react';
 import Header from '@/sections/Header';
 import Footer from '@/sections/Footer';
-import axios from 'axios';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Search,
-  Star,
-  GitFork,
-  Calendar,
-  Code,
-  Users,
-  ExternalLink,
-  Loader2,
-} from 'lucide-react';
-import { fadeIn, staggerContainer } from '@/styles/Animations';
+import PageHeader from '@/components/ui/PageHeader';
+import Section from '@/components/ui/Section';
+import { Button } from '@/components/ui/Button';
+import { cardClasses } from '@/components/ui/styles';
+import { cn } from '@/lib/utils';
 
 interface Repository {
   id: number;
   name: string;
-  full_name: string;
   html_url: string;
-  description: string;
+  description: string | null;
   stargazers_count: number;
   forks_count: number;
   updated_at: string;
@@ -40,669 +33,469 @@ interface Contributor {
   contributions: number;
 }
 
-// Skeleton Loader Components.
-const RepositorySkeleton: React.FC = () => (
-  <div className="p-4 rounded-lg border-l-4 border-transparent animate-pulse">
-    <div className="h-6 bg-gray-200 rounded w-3/4 dark:bg-gray-700 mb-2"></div>
-    <div className="h-4 bg-gray-200 rounded w-full dark:bg-gray-700 mb-1"></div>
-    <div className="h-4 bg-gray-200 rounded w-2/3 dark:bg-gray-700 mb-3"></div>
-    <div className="flex gap-3">
-      <div className="h-4 bg-gray-200 rounded w-12 dark:bg-gray-700"></div>
-      <div className="h-4 bg-gray-200 rounded w-12 dark:bg-gray-700"></div>
-      <div className="h-4 bg-gray-200 rounded w-16 dark:bg-gray-700"></div>
-    </div>
+const ORG = 'sugarlabs';
+const API = 'https://api.github.com';
+const REPOS_PER_PAGE = 30;
+const CONTRIBUTORS_PER_PAGE = 100;
+const DEFAULT_REPO = 'musicblocks';
+
+/** Thrown for any failed GitHub request; `rateLimited` drives the message. */
+class GitHubError extends Error {
+  constructor(
+    message: string,
+    readonly rateLimited = false,
+  ) {
+    super(message);
+  }
+}
+
+// In-memory caches shared across visits to this page during the session, so
+// re-selecting a repo never costs another request against the 60/hour limit.
+const repoPageCache = new Map<number, Repository[]>();
+const contributorCache = new Map<string, Contributor[]>();
+
+const githubGet = async <T,>(url: string, signal: AbortSignal): Promise<T> => {
+  const res = await fetch(url, {
+    signal,
+    headers: { Accept: 'application/vnd.github+json' },
+  });
+  // Empty repositories answer 204 with no body.
+  if (res.status === 204) return [] as T;
+  if (res.ok) return (await res.json()) as T;
+
+  if (
+    (res.status === 403 || res.status === 429) &&
+    res.headers.get('x-ratelimit-remaining') === '0'
+  ) {
+    const reset = Number(res.headers.get('x-ratelimit-reset'));
+    const when = reset
+      ? ` Try again after ${new Date(reset * 1000).toLocaleTimeString([], {
+          hour: 'numeric',
+          minute: '2-digit',
+        })}.`
+      : ' Please try again later.';
+    throw new GitHubError(
+      `GitHub's request limit for unauthenticated visitors (60 per hour) has been reached.${when}`,
+      true,
+    );
+  }
+  throw new GitHubError(`GitHub returned an error (${res.status}).`);
+};
+
+const fetchRepoPage = async (page: number, signal: AbortSignal) => {
+  const cached = repoPageCache.get(page);
+  if (cached) return cached;
+  const data = await githubGet<Repository[]>(
+    `${API}/orgs/${ORG}/repos?per_page=${REPOS_PER_PAGE}&page=${page}&sort=updated&direction=desc`,
+    signal,
+  );
+  repoPageCache.set(page, data);
+  return data;
+};
+
+const fetchContributors = async (repo: string, signal: AbortSignal) => {
+  const cached = contributorCache.get(repo);
+  if (cached) return cached;
+  const all: Contributor[] = [];
+  for (let page = 1; ; page++) {
+    const data = await githubGet<Contributor[]>(
+      `${API}/repos/${ORG}/${repo}/contributors?per_page=${CONTRIBUTORS_PER_PAGE}&page=${page}`,
+      signal,
+    );
+    all.push(...data);
+    if (data.length < CONTRIBUTORS_PER_PAGE) break;
+  }
+  contributorCache.set(repo, all);
+  return all;
+};
+
+const errorMessage = (err: unknown, fallback: string) =>
+  err instanceof GitHubError && err.rateLimited ? err.message : fallback;
+
+const isAbort = (err: unknown) =>
+  err instanceof DOMException && err.name === 'AbortError';
+
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+
+const inputClasses =
+  'block min-h-11 w-full rounded border border-gray-300 bg-white py-2 pr-3 pl-10 text-sm text-gray-900 placeholder:text-gray-500 focus:border-brand-600 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-brand-400';
+
+const SearchInput = ({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) => (
+  <div className="relative">
+    <Search
+      className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400"
+      aria-hidden="true"
+    />
+    <input
+      type="search"
+      aria-label={label}
+      placeholder={label}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className={inputClasses}
+    />
   </div>
 );
 
-const ContributorSkeleton: React.FC = () => (
-  <div className="flex flex-col items-center p-5 bg-gray-50 rounded-lg border border-gray-100 dark:bg-gray-800 dark:border-gray-700 animate-pulse">
-    <div className="relative mb-3">
-      <div className="w-16 h-16 rounded-full bg-gray-200 dark:bg-gray-700"></div>
-      <div className="absolute -bottom-1 -right-4 bg-gray-200 rounded-full w-9 h-6 dark:bg-gray-700"></div>
-    </div>
-    <div className="h-5 bg-gray-200 rounded w-24 dark:bg-gray-700 mb-2"></div>
-    <div className="h-3 bg-gray-200 rounded w-16 dark:bg-gray-700"></div>
-  </div>
+const StatusMessage = ({
+  children,
+  tone = 'muted',
+}: {
+  children: React.ReactNode;
+  tone?: 'muted' | 'error';
+}) => (
+  <p
+    role={tone === 'error' ? 'alert' : undefined}
+    className={cn(
+      'py-10 text-center text-sm',
+      tone === 'error'
+        ? 'text-red-600 dark:text-red-400'
+        : 'text-gray-500 dark:text-gray-400',
+    )}
+  >
+    {children}
+  </p>
 );
 
-const Contributors: React.FC = () => {
+const Contributors = () => {
   const [repos, setRepos] = useState<Repository[]>([]);
-  const [filteredRepos, setFilteredRepos] = useState<Repository[]>([]);
-  const [searchTerm, setSearchTerm] = useState<string>('');
-  const [selectedRepo, setSelectedRepo] = useState<string | null>(
-    'musicblocks',
-  );
+  const [nextPage, setNextPage] = useState(1);
+  const [hasMoreRepos, setHasMoreRepos] = useState(true);
+  const [reposLoading, setReposLoading] = useState(false);
+  const [reposError, setReposError] = useState<string | null>(null);
+  const [repoSearch, setRepoSearch] = useState('');
+
+  const [selectedRepo, setSelectedRepo] = useState(DEFAULT_REPO);
   const [contributors, setContributors] = useState<Contributor[]>([]);
-  const [visibleContributors, setVisibleContributors] = useState<Contributor[]>(
-    [],
+  const [contributorsLoading, setContributorsLoading] = useState(true);
+  const [contributorsError, setContributorsError] = useState<string | null>(
+    null,
   );
-  const [loading, setLoading] = useState<boolean>(true);
-  const [repoLoading, setRepoLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  const [contributorSearchTerm, setContributorSearchTerm] =
-    useState<string>('');
-  const [filteredContributors, setFilteredContributors] = useState<
-    Contributor[]
-  >([]);
-  const [contributorProgress, setContributorProgress] = useState<number>(0);
+  const [contributorSearch, setContributorSearch] = useState('');
 
-  const [page, setPage] = useState<number>(1);
-  const [hasMore, setHasMore] = useState<boolean>(true);
-  const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
+  const reposAbort = useRef<AbortController | null>(null);
 
-  const observerTarget = useRef<HTMLDivElement>(null);
-
-  // Fetch repositories with pagination!
-  const fetchRepos = useCallback(
-    async (pageNum: number = 1, isLoadMore: boolean = false) => {
-      if (isLoadMore) {
-        setIsLoadingMore(true);
-      } else {
-        setRepoLoading(true);
-      }
-      setError(null);
-
-      try {
-        const response = await axios.get(
-          `https://api.github.com/orgs/sugarlabs/repos?per_page=30&page=${pageNum}&sort=updated&direction=desc`,
-          {
-            headers: {
-              Accept: 'application/vnd.github.v3+json',
-            },
-          },
-        );
-
-        const newRepos = response.data;
-
-        if (pageNum === 1) {
-          setRepos(newRepos);
-          setFilteredRepos(newRepos);
-        } else {
-          setRepos((prev) => [...prev, ...newRepos]);
-          setFilteredRepos((prev) => [...prev, ...newRepos]);
-        }
-        setHasMore(newRepos.length === 30);
-        setPage(pageNum + 1);
-      } catch (error) {
-        console.error('Error fetching repositories:', error);
-        setError('Failed to load repositories. Please try again later.');
-      } finally {
-        if (isLoadMore) {
-          setIsLoadingMore(false);
-        } else {
-          setRepoLoading(false);
-        }
-      }
-    },
-    [],
-  );
-
-  const getSelectedRepoDetails = useCallback(() => {
-    if (!selectedRepo) return null;
-    return repos.find((repo) => repo.name === selectedRepo);
-  }, [selectedRepo, repos]);
-
-  const fetchAllContributors = useCallback(async (repoName: string) => {
-    if (!repoName) return;
-
-    setLoading(true);
-    setError(null);
-    setVisibleContributors([]);
-    setContributorProgress(0);
-
+  const loadRepos = useCallback(async (page: number) => {
+    reposAbort.current?.abort();
+    const controller = new AbortController();
+    reposAbort.current = controller;
+    setReposLoading(true);
+    setReposError(null);
     try {
-      let allContributors: Contributor[] = [];
-      let contributorPage = 1;
-      let hasMoreContributors = true;
-
-      while (hasMoreContributors) {
-        const response = await axios.get(
-          `https://api.github.com/repos/sugarlabs/${repoName}/contributors?per_page=100&page=${contributorPage}`,
-          {
-            headers: {
-              Accept: 'application/vnd.github.v3+json',
-            },
-          },
-        );
-
-        if (response.data.length === 0) {
-          hasMoreContributors = false;
-        } else {
-          allContributors = [...allContributors, ...response.data];
-          contributorPage++;
-
-          // Update progress indicator..
-          setContributorProgress(
-            Math.min(90, Math.round((allContributors.length / 150) * 100)),
-          );
-        }
-      }
-
-      setContributors(allContributors);
-      setFilteredContributors(allContributors);
-      setContributorProgress(100);
-
-      setVisibleContributors(allContributors.slice(0, 9));
-
-      // OPTIMIZATION: PreLoad first 9 avatar images with smaller size
-      const firstNine = allContributors.slice(0, 9);
-      firstNine.forEach((contributor) => {
-        const img = new Image();
-        img.src = `${contributor.avatar_url}&s=80`;
-      });
-
-      // Load remaining contributors after a short delay..!
-      if (allContributors.length > 9) {
-        setTimeout(() => {
-          setVisibleContributors(allContributors);
-        }, 300);
-      }
-    } catch (error) {
-      console.error('Error fetching contributors:', error);
-      setError('Failed to load contributors. Please try again later.');
+      const data = await fetchRepoPage(page, controller.signal);
+      setRepos((prev) => (page === 1 ? data : [...prev, ...data]));
+      setHasMoreRepos(data.length === REPOS_PER_PAGE);
+      setNextPage(page + 1);
+    } catch (err) {
+      if (isAbort(err)) return;
+      setReposError(
+        errorMessage(err, 'Could not load repositories. Please try again.'),
+      );
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setReposLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchRepos(1);
-    if (selectedRepo) {
-      fetchAllContributors(selectedRepo);
-    }
-  }, [fetchRepos, fetchAllContributors, selectedRepo]);
+    loadRepos(1);
+    return () => reposAbort.current?.abort();
+  }, [loadRepos]);
 
+  // The single place contributors are fetched: once per selected repo.
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (
-          entries[0].isIntersecting &&
-          hasMore &&
-          !isLoadingMore &&
-          !repoLoading
-        ) {
-          fetchRepos(page, true);
-        }
-      },
-      { threshold: 0.1 },
-    );
+    const controller = new AbortController();
+    setContributorSearch('');
+    setContributorsError(null);
+    setContributorsLoading(true);
+    fetchContributors(selectedRepo, controller.signal)
+      .then((data) => {
+        setContributors(data);
+        setContributorsLoading(false);
+      })
+      .catch((err: unknown) => {
+        if (isAbort(err)) return;
+        setContributors([]);
+        setContributorsError(
+          errorMessage(err, 'Could not load contributors. Please try again.'),
+        );
+        setContributorsLoading(false);
+      });
+    return () => controller.abort();
+  }, [selectedRepo]);
 
-    const currentTarget = observerTarget.current;
-    if (currentTarget) {
-      observer.observe(currentTarget);
-    }
-
-    return () => {
-      if (currentTarget) {
-        observer.unobserve(currentTarget);
-      }
-    };
-  }, [hasMore, isLoadingMore, repoLoading, page, fetchRepos]);
-
-  useEffect(() => {
-    const filtered = repos.filter(
+  const filteredRepos = useMemo(() => {
+    const q = repoSearch.trim().toLowerCase();
+    if (!q) return repos;
+    return repos.filter(
       (repo) =>
-        repo.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (repo.description &&
-          repo.description.toLowerCase().includes(searchTerm.toLowerCase())),
+        repo.name.toLowerCase().includes(q) ||
+        repo.description?.toLowerCase().includes(q),
     );
-    setFilteredRepos(filtered);
-  }, [searchTerm, repos]);
+  }, [repos, repoSearch]);
 
-  useEffect(() => {
-    setContributorSearchTerm('');
+  const filteredContributors = useMemo(() => {
+    const q = contributorSearch.trim().toLowerCase();
+    if (!q) return contributors;
+    return contributors.filter((c) => c.login.toLowerCase().includes(q));
+  }, [contributors, contributorSearch]);
 
-    if (!selectedRepo) {
-      setContributors([]);
-      setFilteredContributors([]);
-      return;
-    }
+  const selectedRepoUrl =
+    repos.find((repo) => repo.name === selectedRepo)?.html_url ??
+    `https://github.com/${ORG}/${selectedRepo}`;
 
-    fetchAllContributors(selectedRepo);
-  }, [selectedRepo, fetchAllContributors]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (!contributorSearchTerm.trim()) {
-        setFilteredContributors(contributors);
-        return;
-      }
-
-      const filtered = contributors.filter((contributor) =>
-        contributor.login
-          .toLowerCase()
-          .includes(contributorSearchTerm.toLowerCase()),
-      );
-      setFilteredContributors(filtered);
-    }, 300);
-
-    return () => clearTimeout(timer);
-  }, [contributorSearchTerm, contributors]);
-
-  const handleRepoClick = useCallback(
-    (repoName: string) => {
-      setSelectedRepo(repoName);
-      fetchAllContributors(repoName);
-    },
-    [fetchAllContributors],
-  );
-
-  const formatDate = useCallback((dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  }, []);
-
-  const repositoryList = useMemo(() => {
-    if (repoLoading && page === 1) {
+  const renderRepos = () => {
+    if (repos.length === 0 && reposLoading) {
       return (
-        <div className="space-y-3 max-h-[65vh] overflow-y-auto pr-1 -mx-2 px-2">
-          {Array.from({ length: 10 }).map((_, index) => (
-            <RepositorySkeleton key={index} />
+        <ul className="space-y-2" aria-hidden="true">
+          {Array.from({ length: 8 }, (_, i) => (
+            <li
+              key={i}
+              className="h-20 animate-pulse rounded-md bg-gray-100 dark:bg-gray-700"
+            />
           ))}
-        </div>
+        </ul>
       );
     }
-
-    if (error) {
-      return (
-        <div className="text-red-500 text-center py-10 dark:text-red-400">
-          {error}
-        </div>
-      );
+    if (repos.length === 0 && reposError) {
+      return <StatusMessage tone="error">{reposError}</StatusMessage>;
     }
-
-    if (repos.length === 0) {
-      return (
-        <p className="text-gray-500 text-center py-10 dark:text-gray-400">
-          No repositories found
-        </p>
-      );
-    }
-
     if (filteredRepos.length === 0) {
       return (
-        <p className="text-gray-500 text-center py-10 dark:text-gray-400">
-          No repositories match your search
-        </p>
+        <StatusMessage>
+          {repos.length === 0
+            ? 'No repositories found.'
+            : 'No repositories match your search.'}
+        </StatusMessage>
       );
     }
-
     return (
-      <>
-        <div className="space-y-3 max-h-[65vh] overflow-y-auto pr-1 -mx-2 px-2 custom-scrollbar">
-          <AnimatePresence>
-            {filteredRepos.map((repo) => (
-              <motion.div
-                key={repo.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                whileHover={{ scale: 1.01 }}
-                onClick={() => handleRepoClick(repo.name)}
-                className={`p-4 rounded-lg cursor-pointer transition-all duration-300 border-l-4 ${
-                  selectedRepo === repo.name
-                    ? 'bg-[#FFF4E6] border-[#D4B062] dark:bg-[#D4B062]/20 shadow-sm'
-                    : 'hover:bg-gray-100 border-transparent hover:border-gray-200 dark:hover:bg-gray-800 dark:hover:border-gray-700'
-                }`}
+      <ul className="space-y-2">
+        {filteredRepos.map((repo) => {
+          const selected = repo.name === selectedRepo;
+          return (
+            <li key={repo.id}>
+              <button
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setSelectedRepo(repo.name)}
+                className={cn(
+                  'w-full rounded border p-3 text-left transition-colors duration-150',
+                  selected
+                    ? 'border-red-300 bg-red-50 dark:border-red-400 dark:bg-gray-700'
+                    : 'border-transparent hover:bg-gray-50 dark:hover:bg-gray-700/60',
+                )}
               >
-                <h3 className="font-medium text-lg text-gray-800 wrap-break-word dark:text-gray-100">
+                <span className="block font-semibold break-words text-gray-900 dark:text-gray-100">
                   {repo.name}
-                </h3>
-                <p className="text-sm text-gray-600 line-clamp-2 mt-1 dark:text-gray-400">
+                </span>
+                <span className="mt-1 line-clamp-2 block text-sm text-gray-600 dark:text-gray-400">
                   {repo.description || 'No description'}
-                </p>
-                <div className="mt-3 flex flex-wrap gap-3 text-xs text-gray-500 dark:text-gray-400">
-                  <span className="flex items-center gap-1">
-                    <Star className="h-3.5 w-3.5 text-[#D4B062]" />{' '}
+                </span>
+                <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+                  <span className="inline-flex items-center gap-1">
+                    <Star className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="sr-only">Stars:</span>
                     {repo.stargazers_count}
                   </span>
-                  <span className="flex items-center gap-1">
-                    <GitFork className="h-3.5 w-3.5 text-[#D4B062]" />{' '}
+                  <span className="inline-flex items-center gap-1">
+                    <GitFork className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="sr-only">Forks:</span>
                     {repo.forks_count}
                   </span>
-                  <span className="flex items-center gap-1">
-                    <Calendar className="h-3.5 w-3.5 text-[#D4B062]" />{' '}
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="sr-only">Updated:</span>
                     {formatDate(repo.updated_at)}
                   </span>
-                </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-
-          {isLoadingMore && (
-            <div className="flex justify-center py-4">
-              <Loader2 className="h-6 w-6 text-[#D4B062] animate-spin" />
-            </div>
-          )}
-
-          <div ref={observerTarget} className="h-4" />
-        </div>
-
-        {hasMore && !isLoadingMore && filteredRepos.length > 0 && (
-          <p className="text-center text-sm text-gray-500 mt-4 dark:text-gray-400">
-            Scroll down to load more repositories
-          </p>
-        )}
-      </>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     );
-  }, [
-    repoLoading,
-    error,
-    repos,
-    filteredRepos,
-    selectedRepo,
-    handleRepoClick,
-    formatDate,
-    isLoadingMore,
-    hasMore,
-    page,
-  ]);
+  };
 
-  const contributorsList = useMemo(() => {
-    if (!selectedRepo) {
+  const renderContributors = () => {
+    if (contributorsLoading) {
       return (
-        <div className="flex flex-col items-center justify-center h-full min-h-[400px] text-center py-12">
-          <Users className="h-16 w-16 text-gray-300 mb-4 dark:text-gray-600" />
-          <p className="text-gray-500 max-w-xs dark:text-gray-400">
-            Select a repository from the list to view its contributors
-          </p>
-        </div>
+        <ul
+          className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4"
+          aria-hidden="true"
+        >
+          {Array.from({ length: 12 }, (_, i) => (
+            <li
+              key={i}
+              className="h-36 animate-pulse rounded-md bg-gray-100 dark:bg-gray-700"
+            />
+          ))}
+        </ul>
       );
     }
-
-    if (loading && visibleContributors.length === 0) {
+    if (contributorsError) {
+      return <StatusMessage tone="error">{contributorsError}</StatusMessage>;
+    }
+    if (filteredContributors.length === 0) {
       return (
-        <>
-          <div className="max-h-[65vh] overflow-y-auto pr-1">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {Array.from({ length: 9 }).map((_, index) => (
-                <ContributorSkeleton key={index} />
-              ))}
-            </div>
-          </div>
-          {contributorProgress > 0 && (
-            <div className="w-full bg-gray-200 rounded-full h-1.5 dark:bg-gray-700 mt-4">
-              <div
-                className="bg-[#D4B062] h-1.5 rounded-full transition-all duration-300"
-                style={{ width: `${contributorProgress}%` }}
-              ></div>
-            </div>
-          )}
-        </>
+        <StatusMessage>
+          {contributors.length === 0
+            ? 'No contributors found for this repository.'
+            : 'No contributors match your search.'}
+        </StatusMessage>
       );
     }
-
-    if (error) {
-      return (
-        <div className="text-red-500 text-center py-10 dark:text-red-400">
-          {error}
-        </div>
-      );
-    }
-
-    if (visibleContributors.length === 0) {
-      return (
-        <div className="flex flex-col items-center justify-center h-64 text-center">
-          <Users className="h-16 w-16 text-gray-300 mb-4 dark:text-gray-600" />
-          <p className="text-gray-500 dark:text-gray-400">
-            No contributors found for this repository
-          </p>
-        </div>
-      );
-    }
-
-    if (filteredContributors.length === 0 && contributorSearchTerm.trim()) {
-      return (
-        <div className="flex flex-col items-center justify-center h-64 text-center">
-          <Users className="h-16 w-16 text-gray-300 mb-4 dark:text-gray-600" />
-          <p className="text-gray-500 dark:text-gray-400">
-            No contributors match your search
-          </p>
-        </div>
-      );
-    }
-
-    const displayContributors =
-      visibleContributors.length > 0 ? visibleContributors : contributors;
-
+    // Long list: the whole grid fades in once loaded, not each avatar.
     return (
-      <>
-        <div className="max-h-[65vh] overflow-y-auto pr-1 custom-scrollbar">
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
-          >
-            {(contributorSearchTerm.trim()
-              ? filteredContributors
-              : displayContributors
-            ).map((contributor) => (
-              <motion.a
-                key={contributor.id}
-                variants={fadeIn}
-                href={contributor.html_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col items-center p-5 bg-gray-100 rounded-lg transition-all duration-300 hover:bg-[#FFF4E6] border border-gray-100 dark:bg-gray-800 dark:hover:bg-[#D4B062]/10 dark:border-gray-700"
-              >
-                <div className="relative mb-3">
-                  <img
-                    src={`${contributor.avatar_url}&s=80`}
-                    alt={`${contributor.login}'s avatar`}
-                    className="w-16 h-16 rounded-full object-cover border-2 border-white shadow-sm dark:border-gray-700"
-                    loading="lazy"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src =
-                        'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.webp';
-                    }}
-                  />
-                  <div className="absolute -bottom-1 -right-4 bg-[#D4B062] text-xs text-white font-bold rounded-full w-9 h-6 flex items-center justify-center">
-                    {contributor.contributions > 500
-                      ? '500+'
-                      : contributor.contributions}
-                  </div>
-                </div>
-                <h3 className="font-medium text-gray-800 text-center wrap-break-word w-full dark:text-gray-100">
-                  {contributor.login}
-                </h3>
-                <div className="mt-2 flex items-center text-xs text-[#D4B062] opacity-0 group-hover:opacity-100 transition-opacity">
-                  View Profile <ExternalLink className="ml-1 h-3 w-3" />
-                </div>
-              </motion.a>
-            ))}
-          </motion.div>
-        </div>
-        {visibleContributors.length < contributors.length && (
-          <p className="text-center text-sm text-gray-500 mt-4 dark:text-gray-400">
-            Loading all contributors...
-          </p>
-        )}
-      </>
+      <ul
+        data-reveal
+        className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4"
+      >
+        {filteredContributors.map((contributor) => (
+          <li key={contributor.id}>
+            <a
+              href={contributor.html_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cardClasses(
+                true,
+                'group flex h-full flex-col items-center p-4 text-center',
+              )}
+            >
+              <img
+                src={`${contributor.avatar_url}&s=128`}
+                alt=""
+                width={64}
+                height={64}
+                loading="lazy"
+                decoding="async"
+                className="h-16 w-16 rounded-full bg-gray-100 dark:bg-gray-700"
+              />
+              <span className="mt-3 w-full text-sm font-semibold [overflow-wrap:anywhere] text-gray-900 dark:text-gray-100 transition-colors duration-150 group-hover:text-brand-600 group-focus-visible:text-brand-600 dark:group-hover:text-brand-300 dark:group-focus-visible:text-brand-300">
+                {contributor.login}
+              </span>
+              <span className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                {contributor.contributions.toLocaleString()}{' '}
+                {contributor.contributions === 1
+                  ? 'contribution'
+                  : 'contributions'}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
     );
-  }, [
-    selectedRepo,
-    loading,
-    error,
-    contributors,
-    filteredContributors,
-    contributorSearchTerm,
-    visibleContributors,
-    contributorProgress,
-  ]);
+  };
 
   return (
-    <>
+    <div className="flex min-h-screen flex-col bg-[#FFFEF9] font-sans dark:bg-gray-900">
       <Header />
-      <div className="min-h-screen flex flex-col font-sans bg-[#FFFEF9] dark:bg-[#13141f]">
-        {/* Hero Section */}
-        <motion.section
-          initial="hidden"
-          animate="visible"
-          variants={fadeIn}
-          className="relative py-16 sm:py-20 overflow-hidden bg-linear-to-b from-black via-gray-800 to-gray-600"
-        >
-          <div className="absolute inset-0 z-0 overflow-hidden">
-            <div className="absolute inset-0 opacity-10"></div>
+      <main className="flex-grow">
+        <PageHeader
+          className="bg-linear-to-b from-white to-rose-50/40 dark:from-gray-900 dark:to-ember-900"
+          eyebrow="Community"
+          title="Sugar Labs developers"
+          description="Explore Sugar Labs repositories and their contributors. Browse our open source projects and discover the developers behind them."
+        />
+
+        <Section>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div
-              className="absolute inset-0"
-              style={{
-                backgroundImage:
-                  'radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px)',
-                backgroundSize: '20px 20px',
-              }}
-            ></div>
-          </div>
-          <div className="container mx-auto px-4 md:px-6">
-            <div className="flex flex-col items-center text-center z-10 relative">
-              <motion.h1
-                className="font-black text-4xl sm:text-5xl md:text-6xl mb-4 sm:mb-6 text-white"
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8 }}
-              >
-                Sugar Labs <span className="text-[#D4B062]">Developers</span>
-              </motion.h1>
-              <motion.div
-                className="w-16 sm:w-24 h-1 bg-[#D4B062] mb-4 sm:mb-6 rounded-full"
-                initial={{ width: 0 }}
-                animate={{ width: 96 }}
-                transition={{ duration: 0.8, delay: 0.3 }}
-              ></motion.div>
-              <motion.p
-                className="text-base sm:text-lg md:text-xl mb-8 sm:mb-10 text-gray-300 max-w-2xl leading-relaxed px-4"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.8, delay: 0.5 }}
-              >
-                Explore Sugar Labs repositories and their contributors. Browse
-                our open source projects and discover the developers behind
-                them.
-              </motion.p>
-            </div>
-          </div>
-        </motion.section>
-
-        <div className="container mx-auto px-4 py-12">
-          {/* Search input */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="max-w-md mx-auto mb-8 relative"
-          >
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Search repositories..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-4 py-3 pl-12 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#D4B062] shadow-sm bg-white text-gray-700 dark:border-gray-700 dark:bg-[#1a1b26] dark:text-gray-200 dark:placeholder:text-gray-500"
-              />
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5 dark:text-gray-500" />
-            </div>
-            <p className="text-sm text-gray-500 mt-2 text-center dark:text-gray-400">
-              Showing {filteredRepos.length} repositories.{' '}
-              {/* {hasMore && 'Scroll to load more.'} */}
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* Repositories List */}
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={staggerContainer}
-              className="lg:col-span-5 bg-white rounded-xl shadow-md p-6 overflow-hidden border border-gray-100 dark:bg-[#1a1b26] dark:border-gray-800"
+              data-reveal
+              className={cardClasses(false, 'p-5 md:p-6 lg:col-span-5')}
             >
-              <div className="flex items-center gap-3 mb-6">
-                <div className="bg-[#D4B062] p-3 rounded-full text-white">
-                  <Code className="h-5 w-5" />
-                </div>
-                <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100">
-                  Repositories
-                </h2>
-                {repoLoading && (
-                  <span className="text-sm text-gray-500 dark:text-gray-400">
-                    Loading...
-                  </span>
+              <h2 className="text-xl font-bold tracking-tight text-gray-900 md:text-2xl dark:text-gray-100">
+                Repositories
+              </h2>
+              <div className="mt-4">
+                <SearchInput
+                  label="Search repositories"
+                  value={repoSearch}
+                  onChange={setRepoSearch}
+                />
+              </div>
+              <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                Showing {filteredRepos.length} of {repos.length} loaded
+                repositories
+              </p>
+              <div className="mt-4 max-h-96 overflow-y-auto lg:max-h-[65vh]">
+                {renderRepos()}
+                {repos.length > 0 && reposError && (
+                  <StatusMessage tone="error">{reposError}</StatusMessage>
+                )}
+                {repos.length > 0 && hasMoreRepos && (
+                  <div className="mt-4 flex justify-center">
+                    <Button
+                      variant="secondary"
+                      onClick={() => loadRepos(nextPage)}
+                      disabled={reposLoading}
+                    >
+                      {reposLoading ? 'Loading…' : 'Load more repositories'}
+                    </Button>
+                  </div>
                 )}
               </div>
+            </div>
 
-              {repositoryList}
-            </motion.div>
-
-            {/* Contributors List */}
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={staggerContainer}
-              className="lg:col-span-7 bg-white rounded-xl shadow-md p-6 overflow-hidden border border-gray-100 dark:bg-[#1a1b26] dark:border-gray-800"
+            <div
+              data-reveal
+              style={{ '--i': 1 } as CSSProperties}
+              className={cardClasses(false, 'p-5 md:p-6 lg:col-span-7')}
+              aria-busy={contributorsLoading}
             >
-              <div className="flex items-center gap-3 mb-6">
-                <div className="bg-[#D4B062] p-3 rounded-full text-white">
-                  <Users className="h-5 w-5" />
-                </div>
-                <div>
-                  <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100">
-                    {selectedRepo ? (
-                      <>
-                        Contributors for{' '}
-                        <a
-                          href={getSelectedRepoDetails()?.html_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-medium cursor-pointer text-blue-600 hover:text-blue-800 hover:underline dark:text-blue-400 dark:hover:text-blue-300 transition-colors"
-                          title="View repository on GitHub"
-                        >
-                          {selectedRepo}
-                          <ExternalLink className="inline-block ml-1 h-4 w-4" />
-                        </a>
-                      </>
-                    ) : (
-                      'Select a repository'
-                    )}
-                  </h2>
-                </div>
+              <h2 className="text-xl font-bold tracking-tight break-words text-gray-900 md:text-2xl dark:text-gray-100">
+                Contributors to{' '}
+                <a
+                  href={selectedRepoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-underline text-brand-600 dark:text-brand-300"
+                >
+                  {selectedRepo}
+                  <ExternalLink
+                    className="ml-1 inline-block h-4 w-4 align-baseline"
+                    aria-label="(opens GitHub)"
+                  />
+                </a>
+              </h2>
+              <div className="mt-4">
+                <SearchInput
+                  label="Search contributors"
+                  value={contributorSearch}
+                  onChange={setContributorSearch}
+                />
               </div>
-
-              {/* Add Contributor Search Bar */}
-              {selectedRepo && (
-                <div className="max-w-md mx-auto mb-6">
-                  <div className="relative">
-                    <input
-                      type="text"
-                      placeholder="Search contributors..."
-                      value={contributorSearchTerm}
-                      onChange={(e) => setContributorSearchTerm(e.target.value)}
-                      // disabled={loading || contributors.length === 0}
-                      className="w-full px-4 py-3 pl-12 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#D4B062] shadow-sm bg-white text-gray-700 dark:border-gray-700 dark:bg-[#1a1b26] dark:text-gray-200 dark:placeholder:text-gray-500 disabled:opacity-50 disabled:cursor-not-allowed"
-                    />
-                    <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5 dark:text-gray-500" />
-                  </div>
-
-                  {/* Status line - always stays here below search bar */}
-                  <p className="text-sm text-gray-500 mt-3 text-center dark:text-gray-400">
-                    {loading && contributorProgress > 0
-                      ? `Loading contributors... ${contributorProgress}%`
-                      : contributorSearchTerm.trim()
-                        ? `Showing ${filteredContributors.length} of ${contributors.length} contributors`
-                        : `Showing all ${contributors.length} contributors`}
-                  </p>
-                </div>
-              )}
-              {contributorsList}
-            </motion.div>
+              <p
+                className="mt-2 text-sm text-gray-500 dark:text-gray-400"
+                aria-live="polite"
+              >
+                {contributorsLoading
+                  ? 'Loading contributors…'
+                  : contributorSearch.trim()
+                    ? `Showing ${filteredContributors.length} of ${contributors.length} contributors`
+                    : `${contributors.length} contributors`}
+              </p>
+              <div className="mt-4 lg:max-h-[65vh] lg:overflow-y-auto">
+                {renderContributors()}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </Section>
+      </main>
       <Footer />
-    </>
+    </div>
   );
 };
 

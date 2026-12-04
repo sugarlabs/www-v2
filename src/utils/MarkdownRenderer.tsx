@@ -1,95 +1,174 @@
-import { useEffect, useMemo, useCallback } from 'react';
-import React, { Children } from 'react';
-import ReactMarkdown, { Components } from 'react-markdown';
+import React, {
+  createContext,
+  memo,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
+import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkSupersub from 'remark-supersub';
-import remarkFrontmatter from 'remark-frontmatter';
 import rehypeRaw from 'rehype-raw';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import { h } from 'hastscript';
+import type { PluggableList } from 'unified';
 
-// Type definitions
+export interface ZoomedImage {
+  src: string;
+  alt: string;
+}
+
 interface MarkdownRendererProps {
   content: string;
+  /**
+   * Legacy: receives the rendered zoomable <img> nodes once per content
+   * change. When provided (or when onImageClick is), the parent owns zooming
+   * and the built-in lightbox is disabled.
+   */
   setZoomableImages?: (images: HTMLImageElement[]) => void;
+  /** Called when a zoomable image is clicked. Disables the built-in lightbox. */
+  onImageClick?: (image: ZoomedImage) => void;
   frontmatter?: Record<string, string | number | boolean | null>;
 }
 
-// Constants
+const FALLBACK_IMAGE = '/assets/Images/SugarNewsLogo.webp';
+
+/* ------------------------------------------------------------------ */
+/* Markdown pre-processing (custom syntax extensions)                  */
+/* ------------------------------------------------------------------ */
+
 const EMOJI_MAP: Record<string, string> = {
-  ':smile:': '😊',
-  ':heart:': '❤️',
-  ':thumbsup:': '👍',
-  ':thumbsdown:': '👎',
-  ':rocket:': '🚀',
-  ':star:': '⭐',
-  ':fire:': '🔥',
-  ':warning:': '⚠️',
-  ':info:': 'ℹ️',
-  ':check:': '✅',
-  ':x:': '❌',
-  ':eyes:': '👀',
-  ':tada:': '🎉',
-  ':bug:': '🐛',
-  ':sparkles:': '✨',
-  ':wrench:': '🔧',
-  ':gear:': '⚙️',
-  ':bulb:': '💡',
-  ':package:': '📦',
-  ':memo:': '📝',
-  ':link:': '🔗',
-  ':lock:': '🔒',
-  ':unlock:': '🔓',
-  ':zap:': '⚡',
-  ':boom:': '💥',
-  ':computer:': '💻',
-  ':phone:': '📱',
-  ':email:': '📧',
-  ':calendar:': '📅',
-  ':clock:': '🕐',
-  ':house:': '🏠',
-  ':car:': '🚗',
-  ':plane:': '✈️',
-  ':coffee:': '☕',
-  ':pizza:': '🍕',
+  smile: '😊',
+  heart: '❤️',
+  thumbsup: '👍',
+  thumbsdown: '👎',
+  rocket: '🚀',
+  star: '⭐',
+  fire: '🔥',
+  warning: '⚠️',
+  info: 'ℹ️',
+  check: '✅',
+  x: '❌',
+  eyes: '👀',
+  tada: '🎉',
+  bug: '🐛',
+  sparkles: '✨',
+  wrench: '🔧',
+  gear: '⚙️',
+  bulb: '💡',
+  package: '📦',
+  memo: '📝',
+  link: '🔗',
+  lock: '🔒',
+  unlock: '🔓',
+  zap: '⚡',
+  boom: '💥',
+  computer: '💻',
+  phone: '📱',
+  email: '📧',
+  calendar: '📅',
+  clock: '🕐',
+  house: '🏠',
+  car: '🚗',
+  plane: '✈️',
+  coffee: '☕',
+  pizza: '🍕',
 };
 
-const ALERT_TYPES = {
+const EMOJI_REGEX = new RegExp(`:(${Object.keys(EMOJI_MAP).join('|')}):`, 'g');
+
+const ALERT_TYPES: Record<string, { box: string; text: string }> = {
   note: {
-    icon: 'ℹ️',
-    bg: 'bg-blue-50 dark:bg-blue-900',
-    border: 'border-blue-200 dark:border-blue-700',
+    box: 'bg-blue-50 border-blue-200 dark:bg-blue-500/10 dark:border-blue-500/30',
     text: 'text-blue-800 dark:text-blue-200',
   },
   tip: {
-    icon: '💡',
-    bg: 'bg-green-50 dark:bg-green-900',
-    border: 'border-green-200 dark:border-green-700',
+    box: 'bg-green-50 border-green-200 dark:bg-green-500/10 dark:border-green-500/30',
     text: 'text-green-800 dark:text-green-200',
   },
   important: {
-    icon: '❗',
-    bg: 'bg-purple-50 dark:bg-purple-900',
-    border: 'border-purple-200 dark:border-purple-700',
+    box: 'bg-purple-50 border-purple-200 dark:bg-purple-500/10 dark:border-purple-500/30',
     text: 'text-purple-800 dark:text-purple-200',
   },
   warning: {
-    icon: '⚠️',
-    bg: 'bg-yellow-50 dark:bg-yellow-900',
-    border: 'border-yellow-200 dark:border-yellow-700',
+    box: 'bg-yellow-50 border-yellow-200 dark:bg-yellow-500/10 dark:border-yellow-500/30',
     text: 'text-yellow-800 dark:text-yellow-200',
   },
   caution: {
-    icon: '🚨',
-    bg: 'bg-red-50 dark:bg-red-900',
-    border: 'border-red-200 dark:border-red-700',
+    box: 'bg-red-50 border-red-200 dark:bg-red-500/10 dark:border-red-500/30',
     text: 'text-red-800 dark:text-red-200',
   },
 };
 
-const CUSTOM_SANITIZE_SCHEMA = {
+/** Fenced code blocks and inline code spans: left untouched by the rewrites below. */
+const CODE_REGEX = /(^|\n)(```|~~~)[\s\S]*?\n\2[^\n]*|`[^`\n]+`/g;
+const CODE_PLACEHOLDER = /\uE000(\d+)\uE000/g;
+
+const processMarkdownContent = (content: string): string => {
+  const codeSegments: string[] = [];
+  let processed = content.replace(CODE_REGEX, (match) => {
+    codeSegments.push(match);
+    return `\uE000${codeSegments.length - 1}\uE000`;
+  });
+
+  processed = processed
+    // Emoji shortcodes (single pass)
+    .replace(EMOJI_REGEX, (_, name: string) => EMOJI_MAP[name])
+    // ==highlight==
+    .replace(
+      /==([\s\S]*?)==/g,
+      '<mark class="rounded bg-yellow-200 px-1 text-gray-900 dark:bg-yellow-500/40 dark:text-gray-100">$1</mark>',
+    )
+    // [[kbd]]
+    .replace(
+      /\[\[([^\]]+)\]\]/g,
+      '<kbd class="rounded border border-gray-300 bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-800 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200">$1</kbd>',
+    )
+    // :::details Title ... :::
+    .replace(
+      /:::details\s+(.*?)\n([\s\S]*?):::/gim,
+      '<details class="my-4 overflow-hidden rounded-md border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">' +
+        '<summary class="cursor-pointer border-b border-gray-200 bg-gray-50 px-4 py-3 font-medium text-gray-800 transition-colors duration-150 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">$1</summary>' +
+        '<div class="px-4 py-3 text-gray-700 dark:text-gray-300">$2</div></details>',
+    )
+    // :::note|tip|important|warning|caution Title ... :::
+    .replace(
+      /:::(\w+)\s*(.*?)\n([\s\S]*?):::/gim,
+      (_, type: string, title: string, body: string) => {
+        const alert = ALERT_TYPES[type.toLowerCase()] ?? ALERT_TYPES.note;
+        return (
+          `<div class="my-4 rounded-md border p-4 ${alert.box}">` +
+          `<div class="mb-2"><strong class="${alert.text} text-sm font-semibold tracking-wide uppercase">${type}${title ? `: ${title}` : ''}</strong></div>` +
+          `<div class="${alert.text}">${body}</div></div>`
+        );
+      },
+    )
+    // [youtube: VIDEO_ID]
+    .replace(
+      /\[youtube:\s*([\w-]+)\]/gim,
+      (_, videoId: string) =>
+        '<div class="mx-auto my-8 max-w-4xl"><div class="relative aspect-video overflow-hidden rounded-md bg-black shadow-md">' +
+        `<iframe src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=0&rel=0&modestbranding=1" class="absolute inset-0 h-full w-full border-0" ` +
+        'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" title="YouTube video player"></iframe></div></div>',
+    );
+
+  return processed.replace(
+    CODE_PLACEHOLDER,
+    (_, index: string) => codeSegments[Number(index)],
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* unified plugins (module scope: built once)                          */
+/* ------------------------------------------------------------------ */
+
+const SANITIZE_SCHEMA = {
   ...defaultSchema,
   tagNames: [
     ...(defaultSchema.tagNames || []),
@@ -134,547 +213,555 @@ const CUSTOM_SANITIZE_SCHEMA = {
   protocols: { ...defaultSchema.protocols, src: ['http', 'https', 'data'] },
 };
 
-// Utility functions
-const processMarkdownContent = (content: string): string => {
-  let processed = content;
+const PERMALINK_ICON = h(
+  'svg',
+  {
+    className: 'inline h-4 w-4 align-[-0.1em]',
+    fill: 'currentColor',
+    viewBox: '0 0 20 20',
+    ariaHidden: 'true',
+  },
+  [
+    h('path', {
+      d: 'M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5z',
+    }),
+    h('path', {
+      d: 'M7.414 15.414a2 2 0 01-2.828-2.828l3-3a2 2 0 012.828 0 1 1 0 001.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5z',
+    }),
+  ],
+);
 
-  // Replace emoji shortcodes
-  Object.entries(EMOJI_MAP).forEach(([code, emoji]) => {
-    processed = processed.replace(
-      new RegExp(code.replace(/[-\\/\\^$*+?.()|[\]{}]/g, '\\$&'), 'g'),
-      emoji,
-    );
-  });
+const REMARK_PLUGINS: PluggableList = [remarkGfm, remarkSupersub];
 
-  // GitHub-style highlighting
-  processed = processed.replace(
-    /==([\s\S]*?)==/g,
-    '<mark class="bg-yellow-200 px-1 rounded">$1</mark>',
-  );
-
-  // Keyboard shortcuts
-  processed = processed.replace(
-    /\[\[([^\]]+)\]\]/g,
-    '<kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-300 rounded-lg shadow-sm">$1</kbd>',
-  );
-
-  // Strikethrough
-  processed = processed.replace(
-    /~~([\s\S]*?)~~/g,
-    '<del class="line-through text-gray-500">$1</del>',
-  );
-
-  // Collapsible sections
-  processed = processed.replace(
-    /:::details\s+(.*?)\n([\s\S]*?):::/gim,
-    '<details class="my-4 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden bg-white dark:bg-gray-800">' +
-      '<summary class="bg-gray-50 dark:bg-gray-700 px-4 py-3 cursor-pointer font-medium text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors border-b border-gray-200 dark:border-gray-600">$1</summary>' +
-      '<div class="px-4 py-3 text-gray-700 dark:text-gray-300">$2</div></details>',
-  );
-
-  // GitHub-style alerts
-  processed = processed.replace(
-    /:::(\w+)\s*(.*?)\n([\s\S]*?):::/gim,
-    (_, type, title, content) => {
-      const alert =
-        ALERT_TYPES[type as keyof typeof ALERT_TYPES] || ALERT_TYPES.note;
-      return `<div class="my-4 p-4 border-l-4 ${alert.border} ${alert.bg} rounded-r-lg">
-      <div class="flex items-center mb-2">
-        <span class="mr-2 text-lg">${alert.icon}</span>
-        <strong class="${alert.text} font-semibold uppercase text-sm tracking-wide">${type}${title ? `: ${title}` : ''}</strong>
-      </div>
-      <div class="${alert.text}">${content}</div>
-    </div>`;
+const REHYPE_PLUGINS: PluggableList = [
+  rehypeRaw,
+  [rehypeSanitize, SANITIZE_SCHEMA],
+  rehypeSlug,
+  [
+    rehypeAutolinkHeadings,
+    {
+      behavior: 'append',
+      properties: {
+        // Plain inline (not inline-block) plus the word joiner in `content`:
+        // the icon can never wrap away from the heading's last word.
+        className: [
+          'ml-2',
+          'whitespace-nowrap',
+          'text-blue-600',
+          'dark:text-blue-400',
+          'opacity-0',
+          'group-hover:opacity-100',
+          'focus:opacity-100',
+          'transition-opacity',
+          'no-underline',
+        ],
+        ariaLabel: 'Permalink to section',
+        title: 'Permalink to section',
+      },
+      content: [{ type: 'text', value: '\u2060' }, PERMALINK_ICON],
     },
-  );
+  ],
+];
 
-  // YouTube embeds
-  processed = processed.replace(
-    /\[youtube:\s*([\w-]+)\]/gim,
-    (_, videoId) =>
-      `<div class="my-8 mx-auto max-w-4xl"><div class="relative rounded-xl shadow-lg overflow-hidden bg-black" style="aspect-ratio: 16/9;">
-    <iframe src="https://www.youtube.com/embed/${videoId}?autoplay=0&rel=0&modestbranding=1" class="absolute inset-0 w-full h-full border-0" 
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" title="YouTube video player"></iframe></div></div>`,
-  );
+/* ------------------------------------------------------------------ */
+/* Element renderers (module scope: stable identities, no remounts)    */
+/* ------------------------------------------------------------------ */
 
-  return processed;
+/** react-markdown passes the hast `node`; keep it off the DOM. */
+function omitNode<T extends object>(props: T): Omit<T, 'node'> {
+  const { node, ...rest } = props as T & { node?: unknown };
+  void node;
+  return rest;
+}
+
+const HEADING_BASE =
+  'group scroll-mt-24 text-gray-900 dark:text-gray-100 [overflow-wrap:anywhere]';
+
+const HEADING_CLASSES = {
+  h1: `${HEADING_BASE} my-6 border-b border-gray-200 pb-2 text-3xl font-bold dark:border-gray-700`,
+  h2: `${HEADING_BASE} my-5 border-b border-gray-200 pb-1 text-2xl font-semibold dark:border-gray-700`,
+  h3: `${HEADING_BASE} my-4 text-xl font-semibold`,
+  h4: `${HEADING_BASE} my-3 text-lg font-semibold`,
+  h5: `${HEADING_BASE} my-3 text-base font-semibold`,
+  h6: `${HEADING_BASE} my-3 text-sm font-semibold tracking-wide text-gray-600 uppercase dark:text-gray-300`,
+} as const;
+
+const createHeading = (Tag: keyof typeof HEADING_CLASSES) => {
+  const Heading = (props: React.ComponentPropsWithoutRef<typeof Tag>) => (
+    <Tag {...omitNode(props)} className={HEADING_CLASSES[Tag]} />
+  );
+  Heading.displayName = Tag;
+  return Heading;
 };
 
-const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
-  content,
-  setZoomableImages,
-  frontmatter,
-}) => {
-  const processedContent = useMemo(
-    () => processMarkdownContent(content),
-    [content],
+/** Image used when a markdown image has an empty src. */
+const FrontmatterImageContext = createContext<string | undefined>(undefined);
+
+const MarkdownImage = (props: React.ComponentPropsWithoutRef<'img'>) => {
+  const { src, alt = '', title, ...rest } = omitNode(props);
+  const frontmatterImage = useContext(FrontmatterImageContext);
+  const caption = title || alt;
+  const imageSrc = !src && frontmatterImage ? frontmatterImage : src;
+
+  // <span> wrappers: images are usually inside a <p>, where <figure>/<div> is invalid.
+  return (
+    <span className="my-6 flex flex-col items-center">
+      <img
+        {...rest}
+        src={typeof imageSrc === 'string' ? imageSrc : undefined}
+        alt={alt}
+        title={caption || undefined}
+        loading="lazy"
+        decoding="async"
+        data-zoomable="true"
+        className="h-auto max-w-full cursor-zoom-in rounded-md border border-gray-200 object-contain shadow-md dark:border-gray-700"
+        onError={(e) => {
+          const img = e.currentTarget;
+          if (img.dataset.fallback) return;
+          img.dataset.fallback = 'true';
+          img.src = FALLBACK_IMAGE;
+        }}
+      />
+      {caption && (
+        <span className="mt-3 block text-center text-sm text-gray-600 italic dark:text-gray-400">
+          {caption}
+        </span>
+      )}
+    </span>
   );
+};
 
-  const scrollToAnchor = useCallback(() => {
-    const hash = window.location.hash;
-    if (hash && hash.length > 1) {
-      const id = hash.substring(1);
-      setTimeout(() => {
-        const targetElement = document.getElementById(id);
-        if (targetElement) {
-          targetElement.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start',
-          });
-        }
-      }, 100);
-    }
-  }, []);
+const copyText = async (text: string): Promise<boolean> => {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    textArea.style.cssText = 'position:fixed;opacity:0;';
+    document.body.appendChild(textArea);
+    textArea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textArea);
+    return ok;
+  }
+};
 
-  const handleCopyClick = useCallback(async (e: MouseEvent) => {
-    const button = (e.target as HTMLElement).closest(
-      '.copy-code-btn',
-    ) as HTMLButtonElement | null;
-    if (!button) return;
-
-    const code = button.getAttribute('data-code') || '';
-
-    try {
-      await navigator.clipboard.writeText(code);
-      const successMessage = button.nextElementSibling as HTMLElement;
-      if (successMessage) {
-        successMessage.classList.remove('hidden');
-        successMessage.classList.add('flex');
-        setTimeout(() => {
-          successMessage.classList.add('hidden');
-          successMessage.classList.remove('flex');
-        }, 2000);
-      }
-    } catch {
-      const textArea = document.createElement('textarea');
-      textArea.value = code;
-      textArea.style.cssText = 'position:fixed;opacity:0;';
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
-    }
-  }, []);
-
-  const handleAnchorClick = useCallback((e: MouseEvent) => {
-    const target = e.target as HTMLElement;
-
-    if (target.closest('.copy-code-btn')) {
-      return;
-    }
-
-    const anchorLink = target.closest('a[href^="#"]') as HTMLAnchorElement;
-    if (anchorLink) {
-      e.preventDefault();
-      const href = anchorLink.getAttribute('href');
-      if (href && href.startsWith('#')) {
-        const id = href.substring(1);
-        const targetElement = document.getElementById(id);
-
-        if (targetElement) {
-          const currentUrl = window.location.pathname + window.location.search;
-          window.history.pushState(null, '', `${currentUrl}${href}`);
-          targetElement.scrollIntoView({ behavior: 'smooth' });
-        }
-      }
-    }
-  }, []);
+/** Fenced code block: language label, Copy button, horizontally scrollable body. */
+const CodeBlock = (props: React.ComponentPropsWithoutRef<'pre'>) => {
+  const { children, ...rest } = omitNode(props);
+  const preRef = useRef<HTMLPreElement>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    document.addEventListener('click', handleCopyClick);
-    document.addEventListener('click', handleAnchorClick);
-    return () => {
-      document.removeEventListener('click', handleCopyClick);
-      document.removeEventListener('click', handleAnchorClick);
-    };
-  }, [handleCopyClick, handleAnchorClick]);
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
 
-  useEffect(() => {
-    if (setZoomableImages) {
-      const images = document.querySelectorAll('img[data-zoomable="true"]');
-      setZoomableImages(Array.from(images) as HTMLImageElement[]);
-    }
-  }, [processedContent, setZoomableImages]);
+  // The child is the <code> element; render it directly (not through the
+  // inline `code` renderer) and read its language class.
+  const codeElement = React.isValidElement<{
+    className?: string;
+    children?: React.ReactNode;
+  }>(children)
+    ? children
+    : null;
+  const codeClassName = codeElement?.props.className ?? '';
+  const language = /language-([\w+#-]+)/.exec(codeClassName)?.[1] ?? 'text';
 
-  useEffect(() => {
-    scrollToAnchor();
-    const handlePopState = () => {
-      scrollToAnchor();
-    };
-
-    window.addEventListener('popstate', handlePopState);
-
-    return () => {
-      window.removeEventListener('popstate', handlePopState);
-    };
-  }, [processedContent, scrollToAnchor]);
-
-  // Component definitions with shared styles
-  const headingClasses = {
-    h1: 'text-3xl font-bold my-6 text-gray-900 dark:text-gray-100 group flex items-center border-b border-gray-200 dark:border-gray-700 pb-2',
-    h2: 'text-2xl font-semibold my-5 text-gray-900 dark:text-gray-100 group flex items-center border-b border-gray-200 dark:border-gray-700 pb-1',
-    h3: 'text-xl font-semibold my-4 text-gray-900 dark:text-gray-100 group flex items-center',
-    h4: 'text-lg font-semibold my-3 text-gray-900 dark:text-gray-100',
-    h5: 'text-base font-semibold my-3 text-gray-900 dark:text-gray-100',
-    h6: 'text-sm font-semibold my-3 text-gray-600 dark:text-gray-300 uppercase tracking-wide',
+  const handleCopy = async () => {
+    const text = preRef.current?.textContent ?? '';
+    if (await copyText(text)) setCopied(true);
   };
 
-  const createHeading =
-    (level: keyof typeof headingClasses) =>
-    ({
-      children,
-      ...props
-    }: React.HTMLAttributes<HTMLHeadingElement> & {
-      children?: React.ReactNode;
-    }) => {
-      const Tag = level;
-      return (
-        <Tag {...props} className={headingClasses[level]}>
-          {children}
-        </Tag>
-      );
-    };
-
-  const components: Components = {
-    h1: createHeading('h1'),
-    h2: createHeading('h2'),
-    h3: createHeading('h3'),
-    h4: createHeading('h4'),
-    h5: createHeading('h5'),
-    h6: createHeading('h6'),
-
-    p: ({ children, ...props }) => (
-      <p
-        {...props}
-        className="my-4 text-gray-700 dark:text-gray-300 leading-relaxed"
-      >
-        {children}
-      </p>
-    ),
-
-    blockquote: ({ children, ...props }) => (
-      <blockquote
-        {...props}
-        className="border-l-3 border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-gray-800/40 pl-5 pr-5 py-2 my-4 italic text-blue-800 dark:text-blue-300 rounded-r-2xl shadow-sm hover:shadow-md transition-shadow duration-200"
-      >
-        <div className="relative z-10">{children}</div>
-      </blockquote>
-    ),
-
-    code: ({
-      inline,
-      className,
-      children,
-      ...props
-    }: {
-      inline?: boolean;
-      className?: string;
-      children?: React.ReactNode;
-    }) => {
-      const isInlineCode =
-        inline === true || (!className && typeof children === 'string');
-
-      if (isInlineCode) {
-        return (
-          <code
-            {...props}
-            className="bg-gray-100 text-pink-600 px-2 py-1 rounded-md text-sm font-mono border border-gray-200 shadow-sm"
-          >
-            {children}
-          </code>
-        );
-      }
-
-      const codeText = Children.toArray(children).reduce(
-        (acc, child) => (typeof child === 'string' ? acc + child : acc),
-        '',
-      );
-      const language = className?.replace('language-', '') || 'text';
-
-      return (
-        <div className="relative rounded-xl overflow-hidden shadow-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 my-6 group">
-          {/* Header with language and copy button */}
-          <div className="flex items-center justify-between px-6 py-3 bg-gray-100 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 rounded-full bg-red-500"></div>
-              <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
-              <div className="w-3 h-3 rounded-full bg-green-500"></div>
-              <span className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase">
-                {language}
-              </span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <button
-                className="copy-code-btn bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500 text-gray-700 dark:text-gray-200 text-xs px-4 py-2 rounded-lg transition-all duration-200 flex items-center space-x-2 hover:scale-105 shadow-sm hover:shadow-md"
-                data-code={codeText}
-                aria-label="Copy code to clipboard"
-              >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
-                  />
-                </svg>
-                <span className="font-medium">Copy</span>
-              </button>
-              <div className="copy-success-message hidden items-center space-x-2 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs px-4 py-2 rounded-lg border border-green-200 dark:border-green-700">
-                <span className="font-medium">Copied!</span>
-              </div>
-            </div>
-          </div>
-          <div className="overflow-x-auto">
-            <pre className="p-6 bg-gray-50 dark:bg-gray-900 text-sm leading-relaxed">
-              <code
-                className={`${className || ''} text-gray-800 dark:text-gray-100 font-mono block whitespace-pre`}
-              >
-                {children}
-              </code>
-            </pre>
-          </div>
+  return (
+    <div className="relative my-6 overflow-hidden rounded-lg bg-[#1c1c20] shadow-lg ring-1 shadow-black/10 ring-black/10 dark:shadow-black/40 dark:ring-white/10">
+      {/* Window title bar */}
+      <div className="flex items-center gap-3 border-b border-white/5 bg-[#26262b] py-1 pr-1.5 pl-4">
+        <div className="flex gap-2" aria-hidden="true">
+          <span className="h-3 w-3 rounded-full bg-linear-to-b from-[#ff7b72] to-[#e5413a] shadow-[inset_0_1px_0_rgba(255,255,255,.45),0_0_0_.5px_rgba(0,0,0,.35)]" />
+          <span className="h-3 w-3 rounded-full bg-linear-to-b from-[#ffd25f] to-[#f2a516] shadow-[inset_0_1px_0_rgba(255,255,255,.45),0_0_0_.5px_rgba(0,0,0,.35)]" />
+          <span className="h-3 w-3 rounded-full bg-linear-to-b from-[#5ee06a] to-[#22a83a] shadow-[inset_0_1px_0_rgba(255,255,255,.45),0_0_0_.5px_rgba(0,0,0,.35)]" />
         </div>
-      );
-    },
-
-    img: ({ src = '', alt = '', title, ...props }) => {
-      const imageSrc =
-        src === '' && frontmatter?.image ? String(frontmatter.image) : src;
-      return (
-        <figure className="flex flex-col items-center my-6">
-          <div className="overflow-hidden rounded-lg shadow-md hover:shadow-lg transition-all duration-300 border border-gray-200">
-            <img
-              {...props}
-              src={imageSrc}
-              alt={alt}
-              title={title || alt || ''}
-              className="max-w-full h-auto rounded-lg object-contain hover:scale-105 transition-transform duration-300"
-              data-zoomable="true"
-              loading="lazy"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src =
-                  '/assets/Images/SugarNewsLogo.webp';
-              }}
-            />
-          </div>
-          {(title || alt) && (
-            <figcaption className="text-center text-sm text-gray-600 mt-3 italic">
-              {title || alt}
-            </figcaption>
-          )}
-        </figure>
-      );
-    },
-
-    table: ({ children, ...props }) => (
-      <div className="overflow-x-auto my-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-        <table
-          {...props}
-          className="min-w-full divide-y divide-gray-200 dark:divide-gray-700"
+        <span className="flex-1 truncate text-center font-mono text-xs tracking-wide text-gray-400 lowercase">
+          {language}
+        </span>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className={`flex min-h-9 items-center gap-1.5 rounded px-3 text-xs font-medium transition-colors duration-150 ${
+            copied
+              ? 'text-green-400'
+              : 'text-gray-400 hover:bg-white/10 hover:text-white'
+          }`}
+          aria-label={copied ? 'Copied' : 'Copy code to clipboard'}
         >
-          {children}
-        </table>
-      </div>
-    ),
-
-    thead: ({ children, ...props }) => (
-      <thead {...props} className="bg-gray-50 dark:bg-gray-800">
-        {children}
-      </thead>
-    ),
-    tbody: ({ children, ...props }) => (
-      <tbody
-        {...props}
-        className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700"
-      >
-        {children}
-      </tbody>
-    ),
-    tr: ({ children, ...props }) => (
-      <tr
-        {...props}
-        className="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-      >
-        {children}
-      </tr>
-    ),
-    th: ({ children, ...props }) => (
-      <th
-        {...props}
-        className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r last:border-r-0 border-gray-200 dark:border-gray-700"
-      >
-        {children}
-      </th>
-    ),
-    td: ({ children, ...props }) => (
-      <td
-        {...props}
-        className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100 border-r last:border-r-0 border-gray-200 dark:border-gray-700"
-      >
-        {children}
-      </td>
-    ),
-
-    ul: ({ children, ...props }) => (
-      <ul {...props} className="list-disc pl-6 my-4 space-y-1">
-        {children}
-      </ul>
-    ),
-    ol: ({ children, ...props }) => (
-      <ol {...props} className="list-decimal pl-6 my-4 space-y-1">
-        {children}
-      </ol>
-    ),
-    li: ({ children, ...props }) => (
-      <li
-        {...props}
-        className="text-gray-700 dark:text-gray-300 leading-relaxed"
-      >
-        {children}
-      </li>
-    ),
-
-    a: ({ href = '#', children, ...props }) => {
-      const isExternal = href?.startsWith('http');
-      const isAnchor = href?.startsWith('#');
-
-      return (
-        <a
-          href={href}
-          {...props}
-          className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline transition-colors font-medium"
-          target={isExternal ? '_blank' : undefined}
-          rel={isExternal ? 'noopener noreferrer' : undefined}
-          data-anchor-link={isAnchor ? 'true' : undefined}
-        >
-          {children}
-          {isExternal && (
+          {copied ? (
             <svg
-              className="inline w-3 h-3 ml-1"
+              className="h-4 w-4"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeWidth="2"
-                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+          ) : (
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
               />
             </svg>
           )}
-        </a>
-      );
-    },
-
-    strong: ({ children, ...props }) => (
-      <strong
-        {...props}
-        className="font-semibold text-gray-900 dark:text-gray-100"
-      >
-        {children}
-      </strong>
-    ),
-    em: ({ children, ...props }) => (
-      <em {...props} className="italic text-gray-700 dark:text-gray-300">
-        {children}
-      </em>
-    ),
-    del: ({ children, ...props }) => (
-      <del {...props} className="line-through text-gray-500">
-        {children}
-      </del>
-    ),
-    hr: ({ ...props }) => (
-      <hr {...props} className="my-8 border-t border-gray-300" />
-    ),
-    input: ({ ...props }) => (
-      <input
-        {...props}
-        disabled
-        className="form-checkbox h-4 w-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 mr-2"
-      />
-    ),
-
-    sub: ({ children }) => <sub className="text-xs">{children}</sub>,
-    sup: ({ children }) => <sup className="text-xs">{children}</sup>,
-    mark: ({ children }) => (
-      <mark className="bg-yellow-200 px-1 rounded">{children}</mark>
-    ),
-    kbd: ({ children }) => (
-      <kbd className="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-300 rounded-lg shadow-sm">
-        {children}
-      </kbd>
-    ),
-    details: ({ children, ...props }) => (
-      <details
-        className="my-4 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden bg-white dark:bg-gray-800"
-        {...props}
-      >
-        {children}
-      </details>
-    ),
-    summary: ({ children }) => (
-      <summary className="bg-gray-50 dark:bg-gray-700 px-4 py-3 cursor-pointer font-medium text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors border-b border-gray-200 dark:border-gray-600">
-        {children}
-      </summary>
-    ),
-  };
-
-  return (
-    <div className="prose prose-lg dark:prose-invert prose-headings:dark:text-gray-100 prose-p:dark:text-gray-300 prose-strong:dark:text-gray-100 prose-em:dark:text-gray-300 prose-li:dark:text-gray-300 max-w-none">
-      <ReactMarkdown
-        remarkPlugins={[remarkFrontmatter, remarkGfm, remarkSupersub]}
-        rehypePlugins={[
-          rehypeRaw,
-          [rehypeSanitize, CUSTOM_SANITIZE_SCHEMA],
-          rehypeSlug,
-          [
-            rehypeAutolinkHeadings,
-            {
-              behavior: 'append',
-              properties: {
-                className: [
-                  'ml-2',
-                  'text-blue-600',
-                  'opacity-0',
-                  'group-hover:opacity-100',
-                  'transition-opacity',
-                  'no-underline',
-                ],
-                ariaLabel: 'Permalink to section',
-                title: 'Permalink to section',
-              },
-              content: h(
-                'svg',
-                {
-                  className: 'w-4 h-4',
-                  fill: 'currentColor',
-                  viewBox: '0 0 20 20',
-                },
-                [
-                  h('path', {
-                    d: 'M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5z',
-                  }),
-                  h('path', {
-                    d: 'M7.414 15.414a2 2 0 01-2.828-2.828l3-3a2 2 0 012.828 0 1 1 0 001.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5z',
-                  }),
-                ],
-              ),
-            },
-          ],
-        ]}
-        components={components}
-      >
-        {processedContent}
-      </ReactMarkdown>
+          <span aria-live="polite">{copied ? 'Copied!' : 'Copy'}</span>
+        </button>
+      </div>
+      <div className="overflow-x-auto [scrollbar-color:rgb(255_255_255/.2)_transparent]">
+        <pre
+          {...rest}
+          ref={preRef}
+          className="w-max min-w-full px-5 py-4 text-sm leading-relaxed text-gray-100 sm:px-6"
+        >
+          {codeElement ? (
+            <code className={`${codeClassName} block font-mono whitespace-pre`}>
+              {codeElement.props.children}
+            </code>
+          ) : (
+            children
+          )}
+        </pre>
+      </div>
     </div>
   );
 };
 
-export default MarkdownRenderer;
+const ExternalLinkIcon = () => (
+  <svg
+    className="ml-0.5 inline h-3 w-3 align-baseline"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2"
+      d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+    />
+  </svg>
+);
+
+const MarkdownLink = (props: React.ComponentPropsWithoutRef<'a'>) => {
+  const { href = '#', children, className, ...rest } = omitNode(props);
+  // Heading permalinks come styled from rehype-autolink-headings.
+  if (className) {
+    return (
+      <a {...rest} href={href} className={className}>
+        {children}
+      </a>
+    );
+  }
+  const isExternal = /^https?:\/\//.test(href);
+  return (
+    <a
+      {...rest}
+      href={href}
+      className="font-medium text-blue-600 transition-colors duration-150 hover:text-blue-800 hover:underline focus-visible:underline dark:text-blue-400 dark:hover:text-blue-300 [overflow-wrap:anywhere]"
+      target={isExternal ? '_blank' : undefined}
+      rel={isExternal ? 'noopener noreferrer' : undefined}
+    >
+      {children}
+      {isExternal && <ExternalLinkIcon />}
+    </a>
+  );
+};
+
+/** Plain element renderer with fixed classes. */
+const styled = <T extends keyof React.JSX.IntrinsicElements>(
+  Tag: T,
+  className: string,
+) => {
+  const Styled = (props: React.ComponentPropsWithoutRef<T>) =>
+    React.createElement(Tag, { ...omitNode(props), className });
+  Styled.displayName = `Markdown(${Tag})`;
+  return Styled;
+};
+
+const COMPONENTS: Components = {
+  h1: createHeading('h1'),
+  h2: createHeading('h2'),
+  h3: createHeading('h3'),
+  h4: createHeading('h4'),
+  h5: createHeading('h5'),
+  h6: createHeading('h6'),
+  p: styled(
+    'p',
+    'my-4 leading-relaxed text-gray-700 dark:text-gray-300 [overflow-wrap:anywhere]',
+  ),
+  blockquote: styled(
+    'blockquote',
+    'my-4 rounded-r-md border-l-3 border-blue-500 bg-blue-50 px-5 py-2 text-blue-800 italic shadow-sm dark:border-blue-400 dark:bg-gray-800/40 dark:text-blue-300',
+  ),
+  pre: CodeBlock,
+  code: styled(
+    'code',
+    'rounded border border-gray-200 bg-gray-100 px-2 py-1 font-mono text-sm text-pink-600 dark:border-gray-700 dark:bg-gray-800 dark:text-rose-300 [overflow-wrap:anywhere]',
+  ),
+  img: MarkdownImage,
+  table: (props) => (
+    <div className="my-6 overflow-x-auto rounded-md border border-gray-200 shadow-sm dark:border-gray-700">
+      <table
+        {...omitNode(props)}
+        className="min-w-full divide-y divide-gray-200 dark:divide-gray-700"
+      />
+    </div>
+  ),
+  thead: styled('thead', 'bg-gray-50 dark:bg-gray-800'),
+  tbody: styled(
+    'tbody',
+    'divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900',
+  ),
+  tr: styled(
+    'tr',
+    'transition-colors duration-150 hover:bg-gray-50 dark:hover:bg-gray-800',
+  ),
+  th: styled(
+    'th',
+    'border-r border-gray-200 px-4 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase last:border-r-0 sm:px-6 dark:border-gray-700 dark:text-gray-400',
+  ),
+  td: styled(
+    'td',
+    'border-r border-gray-200 px-4 py-4 text-sm whitespace-nowrap text-gray-900 last:border-r-0 sm:px-6 dark:border-gray-700 dark:text-gray-100',
+  ),
+  ul: styled('ul', 'my-4 list-disc space-y-1 pl-6'),
+  ol: styled('ol', 'my-4 list-decimal space-y-1 pl-6'),
+  li: styled(
+    'li',
+    'leading-relaxed text-gray-700 dark:text-gray-300 [overflow-wrap:anywhere]',
+  ),
+  a: MarkdownLink,
+  strong: styled('strong', 'font-semibold text-gray-900 dark:text-gray-100'),
+  em: styled('em', 'italic text-gray-700 dark:text-gray-300'),
+  del: styled('del', 'text-gray-500 line-through dark:text-gray-400'),
+  hr: styled('hr', 'my-8 border-t border-gray-300 dark:border-gray-700'),
+  input: (props) => (
+    <input
+      {...omitNode(props)}
+      disabled
+      className="mr-2 h-4 w-4 rounded align-middle accent-blue-600"
+    />
+  ),
+  sub: styled('sub', 'text-xs'),
+  sup: styled('sup', 'text-xs'),
+  mark: styled(
+    'mark',
+    'rounded bg-yellow-200 px-1 text-gray-900 dark:bg-yellow-500/40 dark:text-gray-100',
+  ),
+  kbd: styled(
+    'kbd',
+    'rounded border border-gray-300 bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-800 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200',
+  ),
+  details: (props) => (
+    <details
+      {...omitNode(props)}
+      className="my-4 overflow-hidden rounded-md border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800"
+    />
+  ),
+  summary: styled(
+    'summary',
+    'min-h-11 cursor-pointer border-b border-gray-200 bg-gray-50 px-4 py-3 font-medium text-gray-800 transition-colors duration-150 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600',
+  ),
+};
+
+/* ------------------------------------------------------------------ */
+/* Lightbox                                                           */
+/* ------------------------------------------------------------------ */
+
+const ImageLightbox = ({
+  image,
+  onClose,
+}: {
+  image: ZoomedImage;
+  onClose: () => void;
+}) => {
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    document.body.classList.add('overflow-hidden');
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.classList.remove('overflow-hidden');
+      previouslyFocused?.focus?.();
+    };
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={image.alt || 'Image preview'}
+      onClick={onClose}
+    >
+      <img
+        src={image.src}
+        alt={image.alt}
+        className="max-h-[90vh] max-w-full rounded-md object-contain"
+        onClick={(e) => e.stopPropagation()}
+      />
+      <button
+        ref={closeRef}
+        type="button"
+        onClick={onClose}
+        className="absolute top-3 right-3 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/60 text-2xl leading-none text-white transition-colors duration-150 hover:bg-black/80"
+        aria-label="Close image preview"
+      >
+        ×
+      </button>
+    </div>,
+    document.body,
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* Renderer                                                           */
+/* ------------------------------------------------------------------ */
+
+const scrollToHash = () => {
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  if (!id) return;
+  document.getElementById(id)?.scrollIntoView({ block: 'start' });
+};
+
+const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
+  content,
+  setZoomableImages,
+  onImageClick,
+  frontmatter,
+}) => {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [zoomed, setZoomed] = useState<ZoomedImage | null>(null);
+  const parentOwnsZoom = Boolean(setZoomableImages || onImageClick);
+
+  const processedContent = useMemo(
+    () => processMarkdownContent(content),
+    [content],
+  );
+
+  // Legacy API: hand the parent this article's zoomable images once per content change.
+  useEffect(() => {
+    if (!setZoomableImages || !rootRef.current) return;
+    setZoomableImages(
+      Array.from(
+        rootRef.current.querySelectorAll<HTMLImageElement>(
+          'img[data-zoomable="true"]',
+        ),
+      ),
+    );
+  }, [processedContent, setZoomableImages]);
+
+  // Honor a #fragment once the content is in the DOM, and on back/forward.
+  useEffect(() => {
+    const timer = window.setTimeout(scrollToHash, 0);
+    window.addEventListener('popstate', scrollToHash);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('popstate', scrollToHash);
+    };
+  }, [processedContent]);
+
+  // One delegated handler for in-page anchors and image zoom.
+  const handleClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      const target = e.target as HTMLElement;
+
+      const anchor = target.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (anchor) {
+        const id = decodeURIComponent(anchor.getAttribute('href')!.slice(1));
+        const destination = id && document.getElementById(id);
+        if (destination) {
+          e.preventDefault();
+          window.history.pushState(
+            null,
+            '',
+            `${window.location.pathname}${window.location.search}#${id}`,
+          );
+          destination.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+      }
+
+      if (
+        target instanceof HTMLImageElement &&
+        target.dataset.zoomable === 'true' &&
+        !target.closest('a')
+      ) {
+        const image = { src: target.currentSrc || target.src, alt: target.alt };
+        if (onImageClick) onImageClick(image);
+        else if (!setZoomableImages) setZoomed(image);
+      }
+    },
+    [onImageClick, setZoomableImages],
+  );
+
+  const closeLightbox = useCallback(() => setZoomed(null), []);
+
+  const frontmatterImage =
+    frontmatter?.image != null ? String(frontmatter.image) : undefined;
+
+  return (
+    <FrontmatterImageContext.Provider value={frontmatterImage}>
+      <div
+        ref={rootRef}
+        onClick={handleClick}
+        className="max-w-none text-base text-gray-700 dark:text-gray-300"
+      >
+        <ReactMarkdown
+          remarkPlugins={REMARK_PLUGINS}
+          rehypePlugins={REHYPE_PLUGINS}
+          components={COMPONENTS}
+        >
+          {processedContent}
+        </ReactMarkdown>
+      </div>
+      {zoomed && !parentOwnsZoom && (
+        <ImageLightbox image={zoomed} onClose={closeLightbox} />
+      )}
+    </FrontmatterImageContext.Provider>
+  );
+};
+
+/**
+ * Memoized: only re-renders when the content, the zoom callbacks or the
+ * fallback image change (callers often pass a fresh `frontmatter` object).
+ */
+export default memo(
+  MarkdownRenderer,
+  (prev, next) =>
+    prev.content === next.content &&
+    prev.setZoomableImages === next.setZoomableImages &&
+    prev.onImageClick === next.onImageClick &&
+    prev.frontmatter?.image === next.frontmatter?.image,
+);

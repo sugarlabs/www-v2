@@ -2,7 +2,6 @@ export interface RoadmapItem {
   title: string;
   description?: string;
   borderColor?: string;
-  backgroundColor?: string;
   stepColor?: string;
 }
 

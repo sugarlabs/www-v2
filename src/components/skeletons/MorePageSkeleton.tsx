@@ -1,65 +1,24 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 
 export const MorePageSkeleton: React.FC = () => {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 10 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5 },
-    },
-  };
-
   return (
     <div className="container mx-auto px-4 py-8 mt-10">
-      <motion.div
-        className="mb-8"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        <motion.div
-          className="h-10 bg-gray-200 dark:bg-gray-700 rounded-md w-32 mb-6 animate-pulse"
-          variants={itemVariants}
-        />
+      <div className="mb-8">
+        <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded-md w-32 mb-6 animate-pulse" />
 
-        <motion.div
-          className="h-10 bg-gray-200 dark:bg-gray-700 rounded-lg w-1/2 max-w-xs animate-pulse"
-          variants={itemVariants}
-        />
-      </motion.div>
+        <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded-md w-1/2 max-w-xs animate-pulse" />
+      </div>
 
       <div className="flex flex-col md:flex-row gap-8">
-        <motion.div
-          className="md:w-1/4"
-          variants={itemVariants}
-          initial="hidden"
-          animate="visible"
-          transition={{ duration: 0.5, delay: 0.3 }}
-        >
-          <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg shadow-md relative overflow-hidden">
-            {/* Shimmer effect */}
-            <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-linear-to-r from-transparent via-gray-200/30 dark:via-white/5 to-transparent" />
-
+        <div className="md:w-1/4">
+          <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-md shadow-md relative overflow-hidden animate-pulse">
             <div className="mb-6">
               <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-24 mb-3 animate-pulse" />
               <div className="flex flex-wrap gap-2">
                 {[...Array(4)].map((_, i) => (
                   <div
                     key={i}
-                    className="h-8 bg-gray-200 dark:bg-gray-700 rounded-full w-20 animate-pulse"
+                    className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-20 animate-pulse"
                   />
                 ))}
               </div>
@@ -76,20 +35,11 @@ export const MorePageSkeleton: React.FC = () => {
               ))}
             </ul>
           </div>
-        </motion.div>
+        </div>
 
         {/* Main Content */}
-        <motion.div
-          className="md:w-3/4"
-          variants={itemVariants}
-          initial="hidden"
-          animate="visible"
-          transition={{ duration: 0.5, delay: 0.4 }}
-        >
-          <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 relative overflow-hidden">
-            {/* Shimmer effect */}
-            <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-linear-to-r from-transparent via-gray-200/30 dark:via-white/5 to-transparent" />
-
+        <div className="md:w-3/4">
+          <div className="bg-white dark:bg-gray-900 rounded-md shadow-md p-6">
             <div className="space-y-6">
               <div>
                 <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-3/4 mb-4 animate-pulse" />
@@ -105,7 +55,7 @@ export const MorePageSkeleton: React.FC = () => {
               ))}
 
               <div className="my-8">
-                <div className="h-64 bg-gray-200 dark:bg-gray-700 rounded-lg animate-pulse" />
+                <div className="h-64 bg-gray-200 dark:bg-gray-700 rounded-md animate-pulse" />
               </div>
 
               {[...Array(2)].map((_, blockIdx) => (
@@ -117,7 +67,7 @@ export const MorePageSkeleton: React.FC = () => {
               ))}
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

@@ -1,50 +1,36 @@
-export const themeConfig = {
+import type { BannerVariant } from '@/constants/Banner';
+
+/**
+ * Colours for each banner slide: a soft tinted band (the original banner's
+ * colour fade, toned down), an icon tile and a solid button.
+ */
+export const bannerVariants: Record<
+  BannerVariant,
+  { band: string; icon: string; button: string }
+> = {
   primary: {
-    background:
-      'from-blue-100 to-indigo-200 dark:from-blue-900 dark:to-indigo-950',
-    border: 'border-blue-300 dark:border-blue-800',
-    icon: 'text-blue-700 dark:text-blue-300',
-    button:
-      'from-blue-700 to-indigo-800 hover:from-blue-800 hover:to-indigo-900',
-    progress: 'from-blue-600 to-indigo-700',
-    text: 'text-blue-950 dark:text-blue-100',
+    band: 'bg-linear-to-r from-blue-50 to-indigo-100 dark:from-blue-500/10 dark:to-indigo-500/15',
+    icon: 'bg-blue-700 text-white',
+    button: 'bg-blue-700 hover:bg-blue-800 text-white',
   },
   success: {
-    background:
-      'from-green-100 to-emerald-200 dark:from-green-900 dark:to-emerald-950',
-    border: 'border-green-300 dark:border-green-800',
-    icon: 'text-emerald-700 dark:text-emerald-300',
-    button:
-      'from-green-700 to-emerald-800 hover:from-green-800 hover:to-emerald-900',
-    progress: 'from-green-600 to-emerald-700',
-    text: 'text-green-950 dark:text-green-100',
+    band: 'bg-linear-to-r from-green-50 to-emerald-100 dark:from-green-500/10 dark:to-emerald-500/15',
+    icon: 'bg-emerald-700 text-white',
+    button: 'bg-emerald-700 hover:bg-emerald-800 text-white',
   },
   warning: {
-    background:
-      'from-amber-100 to-orange-200 dark:from-amber-900 dark:to-orange-950',
-    border: 'border-amber-300 dark:border-amber-800',
-    icon: 'text-amber-700 dark:text-amber-300',
-    button:
-      'from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800',
-    progress: 'from-amber-600 to-orange-700',
-    text: 'text-amber-950 dark:text-amber-100',
+    band: 'bg-linear-to-r from-amber-50 to-orange-100 dark:from-amber-500/10 dark:to-orange-500/15',
+    icon: 'bg-amber-600 text-white',
+    button: 'bg-amber-600 hover:bg-amber-700 text-white',
   },
   sale: {
-    background:
-      'from-purple-100 to-fuchsia-200 dark:from-purple-900 dark:to-fuchsia-950',
-    border: 'border-purple-300 dark:border-purple-800',
-    icon: 'text-purple-700 dark:text-purple-300',
-    button:
-      'from-purple-700 to-fuchsia-800 hover:from-purple-800 hover:to-fuchsia-900',
-    progress: 'from-purple-600 to-fuchsia-700',
-    text: 'text-purple-950 dark:text-purple-100',
+    band: 'bg-linear-to-r from-purple-50 to-fuchsia-100 dark:from-purple-500/10 dark:to-fuchsia-500/15',
+    icon: 'bg-purple-700 text-white',
+    button: 'bg-purple-700 hover:bg-purple-800 text-white',
   },
   info: {
-    background: 'from-cyan-100 to-sky-200 dark:from-cyan-900 dark:to-sky-950',
-    border: 'border-cyan-300 dark:border-cyan-800',
-    icon: 'text-cyan-700 dark:text-cyan-300',
-    button: 'from-cyan-700 to-sky-800 hover:from-cyan-800 hover:to-sky-900',
-    progress: 'from-cyan-600 to-sky-700',
-    text: 'text-cyan-950 dark:text-cyan-100',
+    band: 'bg-linear-to-r from-cyan-50 to-sky-100 dark:from-cyan-500/10 dark:to-sky-500/15',
+    icon: 'bg-cyan-700 text-white',
+    button: 'bg-cyan-700 hover:bg-cyan-800 text-white',
   },
 };

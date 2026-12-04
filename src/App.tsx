@@ -1,33 +1,42 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { RouterProvider } from 'react-router-dom';
+import { LazyMotion, MotionConfig } from 'framer-motion';
 import router from '@/routes';
-import ScrollToTop from './components/ScrollToTop';
-import { Toaster } from 'react-hot-toast';
-const App = () => {
-  useEffect(() => {
-    const unsubscribe = router.subscribe(() => {
-      window.scrollTo(0, 0);
-    });
-    const handleRedirect = () => {
-      const redirectPath = sessionStorage.getItem('gh_redirect');
-      if (redirectPath) {
-        sessionStorage.removeItem('gh_redirect');
-        setTimeout(() => {
-          router.navigate(redirectPath);
-        }, 10);
-      }
-    };
-    handleRedirect();
+import ScrollToTop from '@/components/ScrollToTop';
 
-    return () => unsubscribe();
+// Animation features load after first render; only the tiny `m` components
+// ship in the entry bundle.
+const loadMotionFeatures = () =>
+  import('@/lib/motion-features').then((mod) => mod.default);
+
+// Toasts are only used by the share dialog, so keep them off the critical path.
+const Toaster = lazy(() =>
+  import('react-hot-toast').then((mod) => ({ default: mod.Toaster })),
+);
+
+const App = () => {
+  // public/404.html stores the requested path and bounces to "/" (GitHub
+  // Pages has no SPA fallback). Restore it here.
+  useEffect(() => {
+    const redirectPath = sessionStorage.getItem('gh_redirect');
+    if (redirectPath) {
+      sessionStorage.removeItem('gh_redirect');
+      router.navigate(redirectPath, { replace: true });
+    }
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-gray-900">
-      <Toaster position="top-right" />
-      <ScrollToTop />
-      <RouterProvider router={router} />
-    </div>
+    <LazyMotion features={loadMotionFeatures}>
+      <MotionConfig reducedMotion="user">
+        <div className="flex min-h-screen flex-col bg-white dark:bg-gray-900">
+          <Suspense fallback={null}>
+            <Toaster position="top-right" />
+          </Suspense>
+          <ScrollToTop />
+          <RouterProvider router={router} />
+        </div>
+      </MotionConfig>
+    </LazyMotion>
   );
 };
 

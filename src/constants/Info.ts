@@ -7,6 +7,9 @@ import learnImage from '/assets/Images/learn.webp';
 export interface ImageConfig {
   src: string;
   alt: string;
+  /** Intrinsic size, used to reserve space and avoid layout shift. */
+  width: number;
+  height: number;
   caption?: string;
 }
 
@@ -27,21 +30,29 @@ export const images: Record<string, ImageConfig> = {
   main: {
     src: teachImage,
     alt: 'Sugar Labs Learning Environment',
+    width: 2048,
+    height: 1536,
   },
   bottom1: {
     src: teach2Image,
     alt: 'Sugar Labs Collaboration',
     caption: 'Collaborative Learning Environment',
+    width: 6000,
+    height: 3816,
   },
   bottom2: {
     src: teach1Image,
     alt: 'Sugar Labs Teaching',
     caption: 'Interactive Teaching Tools',
+    width: 2048,
+    height: 1365,
   },
   bottom3: {
     src: discussImage,
     alt: 'Sugar Labs Learning',
     caption: 'Global Learning Community',
+    width: 3000,
+    height: 1987,
   },
 };
 

@@ -1,158 +1,109 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   navigationSections,
   navigationConfig,
   navigationStyles,
 } from '@/constants/aboutUs/navigation';
 
+/**
+ * In-page section nav for the About page. The active section is tracked with a
+ * single IntersectionObserver (no scroll listener or layout reads per scroll):
+ * a section is current while it crosses a band just under the fixed header.
+ */
 const NavigationLinks = () => {
   const [activeSection, setActiveSection] = useState(
     navigationConfig.defaultActiveSection,
   );
-  const [lastClickedSection, setLastClickedSection] = useState('');
-  const foundSections = useRef<Record<string, boolean>>({});
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    navigationSections.forEach((section) => {
-      const element = document.getElementById(section.id);
-      foundSections.current[section.id] = !!element;
+    const elements = navigationSections
+      .map(({ id }) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (elements.length === 0) return;
 
-      if (!element) {
-        console.warn(
-          `Section with ID "${section.id}" not found in the document!`,
-        );
-      }
-    });
+    const visible = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
+        }
+        const current = navigationSections.find(({ id }) => visible.has(id));
+        if (current) setActiveSection(current.id);
+      },
+      { rootMargin: '-160px 0px -50% 0px' },
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const sectionElements = navigationSections.map((section) => ({
-        id: section.id,
-        element: document.getElementById(section.id),
-      }));
-
-      const currentSection = sectionElements.find((section) => {
-        if (!section.element) return false;
-
-        const rect = section.element.getBoundingClientRect();
-        return (
-          rect.top <= navigationConfig.activeDetectionOffset &&
-          rect.bottom >= 50
-        );
-      });
-
-      const roadmapSection = sectionElements.find(
-        (s) => s.id === 'roadmap' && s.element,
-      );
-      const isNearBottom =
-        window.innerHeight + window.scrollY >= document.body.offsetHeight - 100;
-
-      if (isNearBottom && roadmapSection && roadmapSection.element) {
-        setActiveSection('roadmap');
-      } else if (currentSection) {
-        setActiveSection(currentSection.id);
-      } else if (lastClickedSection) {
-        setActiveSection(lastClickedSection);
-      }
-    };
-
-    handleScroll();
-
-    window.addEventListener('scroll', handleScroll);
-    window.addEventListener('resize', handleScroll);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
-    };
-  }, [lastClickedSection]);
-
   const scrollToSection = (sectionId: string) => {
-    let element = document.getElementById(sectionId);
-
-    setLastClickedSection(sectionId);
+    const element = document.getElementById(sectionId);
+    if (!element) return;
     setActiveSection(sectionId);
 
-    if (!element && sectionId === 'roadmap') {
-      const alternativeIds = ['road-map', 'road_map', 'Roadmap', 'ROADMAP'];
+    // Measured once per click, not per scroll frame.
+    const headerHeight =
+      document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+    const nav = navRef.current;
+    const navHeight =
+      nav && getComputedStyle(nav).position === 'sticky'
+        ? nav.getBoundingClientRect().height
+        : 0;
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
 
-      for (const altId of alternativeIds) {
-        element = document.getElementById(altId);
-        if (element) {
-          break;
-        }
-      }
-
-      if (!element) {
-        const headings = document.querySelectorAll('h1, h2, h3, h4, h5, h6');
-        for (const heading of headings) {
-          if (heading.textContent?.toLowerCase().includes('roadmap')) {
-            element =
-              heading.closest('section') ||
-              heading.closest('div') ||
-              heading.parentElement;
-            break;
-          }
-        }
-      }
-
-      if (!element) {
-        window.scrollTo({
-          top: document.documentElement.scrollHeight,
-          behavior: 'smooth',
-        });
-        return;
-      }
-    }
-
-    if (element) {
-      const navBar = document.querySelector('header, nav:first-of-type');
-      const offsetTop = navBar ? navBar.getBoundingClientRect().height : 0;
-      window.scrollTo({
-        top: element.offsetTop - offsetTop - navigationConfig.scrollOffset,
-        behavior: 'smooth',
-      });
-    } else {
-      console.error(
-        `Section with ID "${sectionId}" not found in the document!`,
-      );
-    }
+    window.scrollTo({
+      top:
+        element.getBoundingClientRect().top +
+        window.scrollY -
+        headerHeight -
+        navHeight -
+        navigationConfig.scrollOffset,
+      behavior: reduceMotion ? 'auto' : 'smooth',
+    });
   };
 
   return (
     <nav
+      ref={navRef}
+      aria-label="About page sections"
       className={navigationStyles.container}
-      style={{ top: `${navigationConfig.stickyTopPosition}px` }}
     >
       <ul className={navigationStyles.list}>
-        {navigationSections.map(({ id, label }) => (
-          <li key={id}>
-            <button
-              onClick={() => scrollToSection(id)}
-              className={`
-                ${navigationStyles.button.base}
-                ${
-                  activeSection === id
+        {navigationSections.map(({ id, label }) => {
+          const isActive = activeSection === id;
+          return (
+            <li key={id} className="shrink-0">
+              <a
+                href={`#${id}`}
+                onClick={(event) => {
+                  event.preventDefault();
+                  scrollToSection(id);
+                }}
+                aria-current={isActive ? 'location' : undefined}
+                className={`${navigationStyles.button.base} ${
+                  isActive
                     ? navigationStyles.button.active
                     : navigationStyles.button.inactive
-                }
-              `}
-            >
-              {label}
-              <span
-                className={`
-                  ${navigationStyles.indicator.base}
-                  ${
-                    activeSection === id
+                }`}
+              >
+                {label}
+                <span
+                  aria-hidden="true"
+                  className={`${navigationStyles.indicator.base} ${
+                    isActive
                       ? navigationStyles.indicator.active
                       : navigationStyles.indicator.inactive
-                  }
-                `}
-              />
-            </button>
-          </li>
-        ))}
+                  }`}
+                />
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

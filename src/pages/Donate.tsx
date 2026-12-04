@@ -1,62 +1,29 @@
-import React, { useState } from 'react';
+import type { CSSProperties } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import {
   IMPACT_STATS,
   FINANCIAL_FILINGS,
   donationData,
   Img,
 } from '@/constants/Donation';
-import {
-  slideInLeft,
-  slideInRight,
-  slideInBottom,
-  buttonAnimation,
-} from '@/styles/Animations';
 import Footer from '@/sections/Footer';
 import Header from '@/sections/Header';
-import { motion } from 'framer-motion';
 
-const Donate: React.FC = () => {
-  const [showAllFilings, setShowAllFilings] = useState(false);
-  const initialFilingsToShow = 5;
-  const hasMoreFilings = FINANCIAL_FILINGS.length > initialFilingsToShow;
-
-  const visibleFilings = showAllFilings
-    ? FINANCIAL_FILINGS
-    : FINANCIAL_FILINGS.slice(0, initialFilingsToShow);
-
+const Donate = () => {
   return (
     <>
       <Header />
-      <div className="dark:bg-gray-900 text-gray-800 dark:text-gray-200">
+      <div className="bg-white text-gray-800 dark:bg-gray-900 dark:text-gray-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 font-sans mt-10 sm:mt-10 mb-10 sm:mb-16">
           {/* Hero Section */}
           <div className="flex flex-col md:flex-row gap-6 md:gap-10 mt-10">
             {/* Left Column with Heading and Buttons */}
-            <motion.div
-              className="flex-1 order-2 md:order-1"
-              variants={slideInLeft}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.5 }}
-            >
-              <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold mb-6 sm:mb-8 leading-[0.8] overflow-visible">
+            <div className="flex-1 order-2 md:order-1">
+              <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold mb-6 sm:mb-8 leading-tight">
                 Make a Lasting{' '}
-                <span
-                  className="
-    relative inline-block
-    translate-y-2
-    pb-8 pr-6
-    text-transparent bg-clip-text
-    bg-gradient-to-r from-red-500 to-orange-500
-    font-Caveat font-extrabold
-    text-6xl sm:text-7xl md:text-8xl
-    hover:-translate-y-1 hover:scale-110 hover:rotate-2
-    transition-all duration-300
-    cursor-pointer
-  "
-                >
+                <span className="font-Caveat text-5xl font-extrabold text-red-500 sm:text-6xl dark:text-red-400">
                   Impact
-                </span>
+                </span>{' '}
                 in Education
               </h1>
 
@@ -67,50 +34,42 @@ const Donate: React.FC = () => {
                 budding developers from around the world.
               </p>
 
-              <motion.div
-                className="flex flex-wrap gap-4 mb-6 sm:mb-8"
-                variants={buttonAnimation}
-                whileHover="hover"
-                whileTap="tap"
-              >
-                <a href={donationData.url} target="_blank" rel="noreferrer">
-                  <button className="bg-green-600 hover:bg-green-700 cursor-pointer transition-colors text-white px-6 sm:px-8 py-2 sm:py-3 rounded-full font-medium shadow-md">
-                    Donate Now
-                  </button>
+              <div className="flex flex-wrap gap-4 mb-6 sm:mb-8">
+                <a
+                  href={donationData.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center justify-center rounded px-6 text-base font-semibold text-white shadow-sm transition-colors duration-150 sm:px-8 bg-green-600 hover:bg-green-700"
+                >
+                  Donate Now
                 </a>
-              </motion.div>
+              </div>
 
-              <div className="bg-gray-100 dark:bg-gray-800 p-4 rounded-lg border-l-4 border-blue-500 dark:border-blue-400 shadow-sm text-xs sm:text-sm">
+              <div className="bg-gray-100 dark:bg-gray-800 p-4 rounded-md text-xs sm:text-sm">
                 <p className="text-gray-600 dark:text-gray-400">
                   Your donation is tax-deductible in the United States as Sugar
                   Labs is a registered 501(c)(3) nonprofit organization.
                 </p>
               </div>
-            </motion.div>
+            </div>
 
             {/* Right Column with Image */}
-            <motion.div
-              className="flex-1 order-1 md:order-2 mb-6 md:mb-0"
-              variants={slideInRight}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.5 }}
-            >
+            <div className="flex-1 order-1 md:order-2 mb-6 md:mb-0">
               <img
                 src={Img[0]}
                 alt="Children asking for donations"
-                className="w-full rounded-2xl shadow-lg object-cover object-center aspect-[4/3]"
+                width={1920}
+                height={1080}
+                fetchPriority="high"
+                className="w-full rounded-md shadow-sm object-cover object-center aspect-[4/3]"
               />
-            </motion.div>
+            </div>
           </div>
 
           {/* Impact Statement Section */}
-          <motion.div
-            className="my-10 sm:my-16 bg-gradient-to-r from-blue-50 to-green-50 dark:from-gray-800 dark:to-gray-700 p-5 sm:p-8 rounded-xl shadow-sm"
-            variants={slideInBottom}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.5 }}
+          <div
+            data-reveal
+            className="my-10 sm:my-16 bg-linear-to-r from-blue-50 to-green-50 dark:from-gray-800 dark:to-gray-700 p-5 sm:p-8 rounded-md shadow-sm"
           >
             <h2 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 text-center">
               Your Donation Directly Assists Our Mission
@@ -136,25 +95,24 @@ const Donate: React.FC = () => {
                 developmentally to succeed.
               </p>
             </div>
-          </motion.div>
+          </div>
 
           {/* Why Your Support Matters */}
-          <motion.div
-            className="my-10 sm:my-16"
-            variants={slideInBottom}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.5 }}
-          >
-            <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-center">
+          <div className="my-10 sm:my-16">
+            <h2
+              data-reveal
+              className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-center"
+            >
               How Your Donation Makes a Difference
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
-              {IMPACT_STATS.map((stat) => (
+              {IMPACT_STATS.map((stat, index) => (
                 <div
                   key={stat.title}
-                  className="bg-white dark:bg-gray-800 p-5 sm:p-6 rounded-lg shadow-md border border-gray-100 dark:border-gray-700"
+                  data-reveal
+                  style={{ '--i': index } as CSSProperties}
+                  className="bg-white dark:bg-gray-800 p-5 sm:p-6 rounded-md shadow-sm border border-gray-200 dark:border-gray-700"
                 >
                   <div className="text-green-500 text-3xl sm:text-4xl font-bold mb-2 sm:mb-3">
                     {stat.value}
@@ -168,17 +126,11 @@ const Donate: React.FC = () => {
                 </div>
               ))}
             </div>
-          </motion.div>
+          </div>
 
           {/* Mission Statement */}
-          <motion.div
-            className="my-10 sm:my-16"
-            variants={slideInBottom}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.5 }}
-          >
-            <div className="bg-gray-50 dark:bg-gray-800 p-5 sm:p-6 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700">
+          <div data-reveal className="my-10 sm:my-16">
+            <div className="bg-gray-50 dark:bg-gray-800 p-5 sm:p-6 rounded-md shadow-sm border border-gray-100 dark:border-gray-700">
               <h2 className="text-xl sm:text-2xl font-semibold mb-3 sm:mb-4 text-gray-800 dark:text-white">
                 Our Mission
               </h2>
@@ -198,34 +150,27 @@ const Donate: React.FC = () => {
                 <a
                   href={donationData.url}
                   target="_blank"
-                  rel="noreferrer"
-                  className="text-green-600 hover:text-green-700 font-medium flex items-center text-sm sm:text-base"
+                  rel="noopener noreferrer"
+                  className="text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300 font-medium inline-flex items-center text-sm sm:text-base"
                 >
                   Help support our mission
-                  <img
-                    src={Img[1]}
-                    alt="Right Arrow"
-                    className="h-4 w-4 ml-1"
-                  />
+                  <img src={Img[1]} alt="" className="h-4 w-4 ml-1" />
                 </a>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Financial Transparency Section */}
-          <motion.div
+          <div
+            data-reveal
             className="my-10 sm:my-16"
             id="financial-transparency"
-            variants={slideInBottom}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.5 }}
           >
             <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-center">
               Financial Transparency
             </h2>
 
-            <div className="bg-white dark:bg-gray-800 p-5 sm:p-8 rounded-xl shadow-md">
+            <div className="bg-white dark:bg-gray-800 p-5 sm:p-8 rounded-md shadow-sm border border-gray-200 dark:border-gray-700">
               <p className="mb-5 sm:mb-6 text-sm sm:text-base dark:text-gray-300">
                 Sugar Labs is committed to full financial transparency. As a
                 501(c)(3) nonprofit organization, we make our tax filings
@@ -236,36 +181,50 @@ const Donate: React.FC = () => {
                 Our 990 Tax Filings
               </h3>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
-                {visibleFilings.map((filing) => (
-                  <a
-                    key={filing.year}
-                    href={filing.link}
-                    className="bg-gray-50 hover:bg-gray-100 dark:bg-gray-700 dark:hover:bg-gray-600 transition-colors p-3 sm:p-4 rounded-lg flex flex-col items-center text-center"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <img src={Img[2]} alt="PDF Icon" className="h-8 w-8 mb-2" />
-                    <span className="font-medium text-xs sm:text-sm dark:text-gray-300">
-                      {filing.year} Filings
-                    </span>
-                  </a>
+              {/* Six filings: 2 / 3 / 6 columns all divide evenly, no orphans */}
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+                {FINANCIAL_FILINGS.map((filing, index) => (
+                  <li key={filing.year}>
+                    <a
+                      href={filing.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group relative flex h-full flex-col rounded-lg border border-gray-200 bg-white p-4 transition-colors duration-200 hover:border-red-300 focus-visible:border-red-300 dark:border-gray-700/70 dark:bg-gray-800/50 dark:hover:border-red-500/50"
+                    >
+                      <span className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1 rounded bg-[#FBEFE4] px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-red-600 uppercase transition-colors duration-200 group-hover:bg-red-100 dark:bg-red-500/15 dark:text-red-400">
+                          <img
+                            src={Img[2]}
+                            alt=""
+                            width={12}
+                            height={12}
+                            className="h-3 w-3"
+                          />
+                          PDF
+                        </span>
+                        {index === 0 && (
+                          <span className="text-[10px] font-semibold tracking-wider text-green-600 uppercase dark:text-green-400">
+                            Latest
+                          </span>
+                        )}
+                      </span>
+                      <span className="mt-4 text-3xl font-bold text-gray-900 tabular-nums transition-colors duration-200 group-hover:text-red-600 dark:text-gray-100 dark:group-hover:text-red-400">
+                        {filing.year}
+                      </span>
+                      <span className="mt-0.5 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                        Form 990-EZ
+                        <ArrowUpRight
+                          className="h-3.5 w-3.5 text-gray-300 transition-colors duration-200 group-hover:text-red-500 dark:text-gray-600"
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <span className="sr-only">(PDF, opens in a new tab)</span>
+                    </a>
+                  </li>
                 ))}
-              </div>
+              </ul>
 
-              {/* Show More Button */}
-              {hasMoreFilings && !showAllFilings && (
-                <div className="mt-6 flex justify-center">
-                  <button
-                    onClick={() => setShowAllFilings(true)}
-                    className="bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-200 px-4 py-2 rounded-md text-sm font-medium flex items-center"
-                  >
-                    Show More
-                  </button>
-                </div>
-              )}
-
-              <div className="mt-6 sm:mt-8 p-3 sm:p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
+              <div className="mt-6 sm:mt-8 p-3 sm:p-4 bg-gray-50 dark:bg-gray-700 rounded-md border border-gray-200 dark:border-gray-600">
                 <h4 className="font-medium mb-2 text-sm sm:text-base dark:text-white">
                   Note about 2018 and earlier
                 </h4>
@@ -276,23 +235,20 @@ const Donate: React.FC = () => {
                   data from before 2019, please visit:{' '}
                   <a
                     href="https://wiki.sugarlabs.org/go/Finance"
-                    className="text-blue-600 hover:underline"
+                    className="link-underline [overflow-wrap:anywhere] text-brand-600 dark:text-brand-300"
                   >
                     https://wiki.sugarlabs.org/go/Finance
                   </a>
                 </p>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Donation Section */}
-          <motion.div
-            className="my-10 sm:my-16 bg-green-50 dark:bg-green-900/20 p-5 sm:p-8 rounded-xl shadow-sm"
+          <div
+            data-reveal
+            className="my-10 sm:my-16 bg-green-50 dark:bg-green-500/10 p-5 sm:p-8 rounded-md shadow-sm"
             id="donate-section"
-            variants={slideInBottom}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.5 }}
           >
             <h2 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 text-center">
               Support Our Mission Today
@@ -306,18 +262,24 @@ const Donate: React.FC = () => {
             </p>
 
             <div className="flex justify-center gap-3 sm:gap-4 flex-wrap">
-              <a href={donationData.url} target="_blank" rel="noreferrer">
-                <button className="bg-green-600 hover:bg-green-700 cursor-pointer transition-colors text-white px-5 sm:px-8 py-2 sm:py-3 rounded-full font-medium shadow-md text-sm sm:text-base">
-                  Make a One-Time Donation
-                </button>
+              <a
+                href={donationData.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center justify-center rounded px-6 text-base font-semibold text-white shadow-sm transition-colors duration-150 sm:px-8 bg-green-600 hover:bg-green-700"
+              >
+                Make a One-Time Donation
               </a>
-              <a href={donationData.urlMonth} target="_blank" rel="noreferrer">
-                <button className="bg-blue-600 hover:bg-blue-700 cursor-pointer transition-colors text-white px-5 sm:px-8 py-2 sm:py-3 rounded-full font-medium shadow-md text-sm sm:text-base">
-                  Become a Monthly Supporter
-                </button>
+              <a
+                href={donationData.urlMonth}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center justify-center rounded px-6 text-base font-semibold text-white shadow-sm transition-colors duration-150 sm:px-8 bg-blue-600 hover:bg-blue-700"
+              >
+                Become a Monthly Supporter
               </a>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
       <Footer />
