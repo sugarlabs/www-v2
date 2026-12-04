@@ -6,7 +6,6 @@ import {
   getDefaultMorePageSlug,
 } from '@/utils/more-utils';
 import type { MorePage as MorePageType } from '@/utils/more-utils';
-import { motion } from 'framer-motion';
 import Header from '@/sections/Header';
 import Footer from '@/sections/Footer';
 import MarkdownRenderer from '@/utils/MarkdownRenderer';
@@ -24,11 +23,6 @@ const MorePage: React.FC = () => {
   >({});
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [notFoundSlug, setNotFoundSlug] = useState<string | null>(null);
-  const [zoomableImages, setZoomableImages] = useState<HTMLImageElement[]>([]);
-  const [modalImage, setModalImage] = useState<{
-    src: string;
-    alt: string;
-  } | null>(null);
 
   useEffect(() => {
     const loadPage = async () => {
@@ -75,46 +69,6 @@ const MorePage: React.FC = () => {
     loadPage();
   }, [slug, navigate]);
 
-  // Handle zoomable images
-  useEffect(() => {
-    if (!isLoading && zoomableImages.length > 0) {
-      const handleClick = (event: Event) => {
-        const imgElement = event.target as HTMLImageElement;
-        setModalImage({
-          src: imgElement.src,
-          alt: imgElement.alt || 'Image',
-        });
-        document.body.classList.add('overflow-hidden');
-      };
-
-      zoomableImages.forEach((img) =>
-        img.addEventListener('click', handleClick),
-      );
-      return () => {
-        zoomableImages.forEach((img) =>
-          img.removeEventListener('click', handleClick),
-        );
-      };
-    }
-  }, [isLoading, zoomableImages]);
-
-  // Handle escape key for modal
-  useEffect(() => {
-    const handleEscKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && modalImage) {
-        closeImageModal();
-      }
-    };
-
-    window.addEventListener('keydown', handleEscKey);
-    return () => window.removeEventListener('keydown', handleEscKey);
-  });
-
-  const closeImageModal = () => {
-    setModalImage(null);
-    document.body.classList.remove('overflow-hidden');
-  };
-
   if (isLoading) {
     return (
       <>
@@ -133,18 +87,12 @@ const MorePage: React.FC = () => {
         <div className="mb-8">
           <Link
             to="/"
-            className="text-blue-600 hover:no-underline mb-2 inline-block"
+            className="mb-8 px-4 py-2 min-h-11 inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors rounded hover:bg-blue-50 dark:hover:bg-blue-900/30"
           >
-            <motion.button
-              className="mb-6 px-4 py-2 flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors rounded-md hover:bg-blue-50 dark:hover:bg-blue-900/30"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <ArrowLeft className="h-5 w-5 mr-2" />
-              Back to Home
-            </motion.button>
+            <ArrowLeft className="h-5 w-5 mr-2" aria-hidden="true" />
+            Back to Home
           </Link>
-          <h2 className="text-3xl font-bold border-b-2 border-red-500 pb-2 text-gray-900 dark:text-gray-100">
+          <h2 className="text-3xl font-bold border-b-2 border-red-500 pb-2 text-gray-900 dark:text-gray-100 break-words">
             {page ? page.title : 'Page Not Found'}
           </h2>
         </div>
@@ -152,7 +100,10 @@ const MorePage: React.FC = () => {
         <div className="flex flex-col md:flex-row gap-8">
           {/* Sidebar Navigation */}
           <div className="md:w-1/4">
-            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg shadow-md">
+            <nav
+              className="bg-gray-50 dark:bg-gray-800 p-4 rounded-md shadow-md text-gray-900 dark:text-gray-100"
+              aria-label="More pages"
+            >
               {/* Category Navigation */}
               <div className="mb-6">
                 <h3 className="font-bold text-xl mb-2">Categories</h3>
@@ -160,8 +111,10 @@ const MorePage: React.FC = () => {
                   {categories.map((category) => (
                     <button
                       key={category}
+                      type="button"
                       onClick={() => setActiveCategory(category)}
-                      className={`px-3 py-1 rounded-full text-sm ${
+                      aria-pressed={activeCategory === category}
+                      className={`min-h-11 px-3 py-1 rounded text-sm transition-colors duration-150 ${
                         activeCategory === category
                           ? 'bg-blue-600 text-white'
                           : 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
@@ -184,9 +137,12 @@ const MorePage: React.FC = () => {
                   <li key={linkPage.slug}>
                     <Link
                       to={`/more/${linkPage.slug}`}
-                      className={`block p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition ${
+                      aria-current={
+                        linkPage.slug === page?.slug ? 'page' : undefined
+                      }
+                      className={`block p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors ${
                         linkPage.slug === page?.slug
-                          ? 'bg-red-100 text-red-600 font-medium dark:bg-red-900/40 dark:text-red-300'
+                          ? 'bg-red-100 text-red-600 font-medium dark:bg-red-500/10 dark:text-red-300'
                           : 'text-gray-700 dark:text-gray-300'
                       }`}
                     >
@@ -195,23 +151,16 @@ const MorePage: React.FC = () => {
                   </li>
                 ))}
               </ul>
-            </div>
+            </nav>
           </div>
 
           {/* Main Content */}
-          <motion.div
-            className="md:w-3/4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5 }}
-            key={page?.slug}
-          >
-            <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 text-gray-900 dark:text-gray-100">
+          <div className="md:w-3/4 min-w-0">
+            <div className="bg-white dark:bg-gray-900 rounded-md shadow-md p-4 sm:p-6 text-gray-900 dark:text-gray-100">
               {page ? (
-                <div className="prose prose-lg max-w-none">
+                <div className="break-words">
                   <MarkdownRenderer
                     content={page.content}
-                    setZoomableImages={setZoomableImages}
                     frontmatter={{
                       title: page.title,
                       slug: page.slug,
@@ -221,13 +170,14 @@ const MorePage: React.FC = () => {
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <div className="mx-auto w-20 h-20 flex items-center justify-center bg-red-100 rounded-full mb-6">
+                  <div className="mx-auto w-20 h-20 flex items-center justify-center bg-red-100 dark:bg-red-500/10 rounded-full mb-6">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       className="h-10 w-10 text-red-500"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
+                      aria-hidden="true"
                     >
                       <path
                         strokeLinecap="round"
@@ -238,19 +188,21 @@ const MorePage: React.FC = () => {
                     </svg>
                   </div>
 
-                  <h3 className="text-2xl font-bold mb-4 text-gray-800">
+                  <h3 className="text-2xl font-bold mb-4 text-gray-800 dark:text-gray-100">
                     The page you are looking for has been deleted or is not
                     present
                   </h3>
 
                   {notFoundSlug && (
-                    <p className="mb-4 text-gray-600">Page was not found.</p>
+                    <p className="mb-4 text-gray-600 dark:text-gray-400">
+                      Page was not found.
+                    </p>
                   )}
 
                   <div className="mb-8">
                     <Link
                       to="/"
-                      className="inline-block px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                      className="inline-block px-6 py-3 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
                     >
                       Go Back to Home
                     </Link>
@@ -258,46 +210,9 @@ const MorePage: React.FC = () => {
                 </div>
               )}
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
-
-      {/* Image Modal */}
-      {modalImage && (
-        <motion.div
-          className="fixed inset-0 bg-black bg-opacity-80 z-50 flex items-center justify-center p-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeImageModal();
-          }}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-image-title"
-        >
-          <div className="relative max-w-4xl max-h-full">
-            <motion.img
-              src={modalImage.src}
-              alt={modalImage.alt}
-              className="max-w-full max-h-[90vh] object-contain"
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-              id="modal-image-title"
-            />
-            <p className="text-white text-center mt-2 text-sm">
-              {modalImage.alt}
-            </p>
-            <button
-              onClick={closeImageModal}
-              className="absolute top-2 right-2 text-white text-2xl hover:text-gray-300 bg-black bg-opacity-50 rounded-full w-8 h-8 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-white"
-              aria-label="Close image"
-            >
-              &times;
-            </button>
-          </div>
-        </motion.div>
-      )}
 
       <Footer />
     </>

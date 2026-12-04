@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import ShareModal from '@/components/ShareModal';
 import { Share2 } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import { getPostBySlug, Post } from '@/utils/posts-utils';
 import Header from '@/sections/Header';
 import Footer from '@/sections/Footer';
-import MarkdownRenderer from '@/utils/MarkdownRenderer';
+import MarkdownRenderer, { type ZoomedImage } from '@/utils/MarkdownRenderer';
+import Lightbox from '@/components/news/Lightbox';
 import ArticleSkeleton from '@/components/skeletons/ArticlesSkeleton';
 
 const NewsDetailPage: React.FC = () => {
@@ -18,11 +18,10 @@ const NewsDetailPage: React.FC = () => {
   const [post, setPost] = useState<Post | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [modalImage, setModalImage] = useState<{
-    src: string;
-    alt: string;
-  } | null>(null);
-  const [zoomableImages, setZoomableImages] = useState<HTMLImageElement[]>([]);
+  // One lightbox for the featured image and the images inside the article.
+  const [zoomedImage, setZoomedImage] = useState<ZoomedImage | null>(null);
+  const closeLightbox = useCallback(() => setZoomedImage(null), []);
+  const closeShareModal = useCallback(() => setShareModalOpen(false), []);
 
   // Load post data when slug changes
   useEffect(() => {
@@ -53,39 +52,6 @@ const NewsDetailPage: React.FC = () => {
     loadPost();
   }, [slug]);
 
-  useEffect(() => {
-    if (!isLoading && zoomableImages.length > 0) {
-      const handleClick = (event: Event) => {
-        const imgElement = event.target as HTMLImageElement;
-        setModalImage({
-          src: imgElement.src,
-          alt: imgElement.alt || 'Image',
-        });
-        document.body.classList.add('overflow-hidden');
-      };
-
-      zoomableImages.forEach((img) =>
-        img.addEventListener('click', handleClick),
-      );
-      return () => {
-        zoomableImages.forEach((img) =>
-          img.removeEventListener('click', handleClick),
-        );
-      };
-    }
-  }, [isLoading, zoomableImages]);
-
-  useEffect(() => {
-    const handleEscKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && modalImage) {
-        closeImageModal();
-      }
-    };
-
-    window.addEventListener('keydown', handleEscKey);
-    return () => window.removeEventListener('keydown', handleEscKey);
-  });
-
   const handleGoBack = useCallback(() => {
     const search = location.search || '';
     // Prefer the category in the URL. If absent, derive from the post's category; fallback to 'all'.
@@ -96,28 +62,6 @@ const NewsDetailPage: React.FC = () => {
         : 'all';
     navigate(`/news/${derivedCategory}${search}`);
   }, [navigate, category, location.search, post?.category]);
-
-  const closeImageModal = useCallback(() => {
-    setModalImage(null);
-    document.body.classList.remove('overflow-hidden');
-  }, []);
-
-  const handleTagClick = useCallback(
-    (tag: string) => {
-      navigate(`/tags/${tag}`);
-    },
-    [navigate],
-  );
-
-  const handleAuthorClick = useCallback(() => {
-    if (post?.author?.slug) {
-      navigate(`/authors/${post.author.slug}`);
-    }
-  }, [navigate, post]);
-
-  const handleShareClick = () => {
-    setShareModalOpen(true);
-  };
 
   if (isLoading && !post) {
     return (
@@ -143,7 +87,7 @@ const NewsDetailPage: React.FC = () => {
           </p>
           <button
             onClick={handleGoBack}
-            className="px-6 py-2 bg-blue-600 dark:bg-blue-500 text-white rounded-md hover:bg-blue-700 dark:hover:bg-blue-600 transition-colors mx-auto focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="px-6 py-2 min-h-11 bg-blue-600 dark:bg-blue-500 text-white rounded hover:bg-blue-700 dark:hover:bg-blue-600 transition-colors mx-auto"
           >
             Back to News
           </button>
@@ -157,14 +101,12 @@ const NewsDetailPage: React.FC = () => {
   return (
     <>
       <Header />
-      <div className="container mx-auto px-4 py-8 max-w-4xl bg-white dark:bg-gray-900 mt-10 rounded-lg">
+      <article className="container mx-auto px-4 py-8 max-w-4xl bg-white dark:bg-gray-900 mt-10 rounded-md">
         {/* Back button */}
-        <motion.button
+        <button
+          type="button"
           onClick={handleGoBack}
-          className="mb-6 px-4 py-2 flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors rounded-md hover:bg-blue-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          aria-label="Back to news list"
+          className="mb-6 px-4 py-2 min-h-11 flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors rounded hover:bg-blue-50 dark:hover:bg-gray-800"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -180,26 +122,30 @@ const NewsDetailPage: React.FC = () => {
             />
           </svg>
           Back to News
-        </motion.button>
+        </button>
 
         {/* Article Header */}
         <div className="mb-8 border-b border-gray-200 dark:border-gray-700 pb-6">
           {post.category && (
-            <span className="inline-block px-3 py-1 text-sm font-semibold bg-green-100 dark:bg-green-900 text-green-600 dark:text-green-300 mb-4 rounded-full">
+            <span className="inline-block px-3 py-1 text-sm font-semibold bg-green-100 dark:bg-green-500/10 text-green-600 dark:text-green-300 mb-4 rounded">
               {post.category}
             </span>
           )}
-          <div className="flex items-center gap-3 mb-4">
-            <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100">
+          <div className="flex items-start gap-3 mb-4">
+            <h1 className="min-w-0 text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100 break-words">
               {post.title}
             </h1>
+            {/* 44px hit area around a 32px visual circle. */}
             <button
-              onClick={handleShareClick}
-              className="p-2 rounded-full bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow hover:from-blue-700 hover:to-green-600 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all duration-300 cursor-pointer"
+              onClick={() => setShareModalOpen(true)}
+              className="shrink-0 w-11 h-11 flex items-center justify-center rounded-full cursor-pointer group/share"
               title="Share"
+              aria-label="Share this post"
               type="button"
             >
-              <Share2 size={16} className="text-white" />
+              <span className="p-2 rounded-full bg-blue-600 text-white shadow transition-colors duration-150 group-hover/share:bg-blue-700">
+                <Share2 size={16} aria-hidden="true" />
+              </span>
             </button>
           </div>
           <div className="flex flex-wrap items-center text-gray-500 dark:text-gray-400 mb-3">
@@ -227,9 +173,9 @@ const NewsDetailPage: React.FC = () => {
               </>
             )}
             {post.author && (
-              <span
-                className="flex items-center cursor-pointer hover:text-blue-600 transition-colors"
-                onClick={handleAuthorClick}
+              <Link
+                to={`/authors/${post.author.slug}`}
+                className="flex items-center hover:text-blue-600 dark:hover:text-blue-300 transition-colors"
               >
                 <svg
                   className="w-4 h-4 mr-1"
@@ -247,19 +193,19 @@ const NewsDetailPage: React.FC = () => {
                   />
                 </svg>
                 {post.author.name}
-              </span>
+              </Link>
             )}
           </div>
           {post.tags && post.tags.length > 0 && (
             <div className="flex flex-wrap gap-2 mt-3">
-              {post.tags.map((tag, index) => (
-                <span
-                  key={index}
-                  onClick={() => handleTagClick(tag)}
-                  className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-2 py-1 rounded-md hover:bg-blue-100 dark:hover:bg-gray-700 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer transition-colors"
+              {post.tags.map((tag) => (
+                <Link
+                  key={tag}
+                  to={`/tags/${tag}`}
+                  className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-2 py-1 rounded hover:bg-blue-100 dark:hover:bg-gray-700 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
                 >
                   #{tag}
-                </span>
+                </Link>
               ))}
             </div>
           )}
@@ -267,135 +213,97 @@ const NewsDetailPage: React.FC = () => {
 
         {/* Featured Image */}
         {post.image && (
-          <motion.div
-            className="mb-8 rounded-lg overflow-hidden shadow-lg max-w-2xl mx-auto bg-gray-50"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+          <button
+            type="button"
+            className="block w-full mb-8 rounded-md overflow-hidden shadow-sm max-w-2xl mx-auto bg-gray-50 dark:bg-gray-800 cursor-zoom-in"
+            onClick={() => setZoomedImage({ src: post.image, alt: post.title })}
+            aria-label="Enlarge featured image"
           >
             <img
               src={post.image}
               alt={post.title}
-              className="w-full h-auto max-h-80 object-contain mx-auto cursor-pointer hover:scale-105 transition-transform duration-300"
-              onClick={() =>
-                setModalImage({
-                  src: post.image,
-                  alt: post.title,
-                })
-              }
-              data-zoomable="true"
+              fetchPriority="high"
+              decoding="async"
+              className="w-full h-auto max-h-80 object-contain mx-auto"
             />
-          </motion.div>
+          </button>
         )}
 
         {/* Article Content */}
-        <motion.div
-          className="mb-12 prose dark:prose-invert  prose-slate max-w-none"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5 }}
-          key={slug}
-        >
+        <div className="mb-12 break-words">
           <MarkdownRenderer
             content={post.content}
-            setZoomableImages={setZoomableImages}
+            onImageClick={setZoomedImage}
           />
-        </motion.div>
+        </div>
 
         {/* Author Bio Section */}
         {post.author && (
-          <motion.div
-            className="bg-blue-50 dark:bg-gray-800 dark:text-white rounded-lg p-6 my-8 flex items-center space-x-4 cursor-pointer hover:bg-blue-100 dark:hover:bg-gray-700 transition-colors"
-            onClick={handleAuthorClick}
-            whileHover={{ scale: 1.02 }}
-          >
-            <div className="w-16 h-16 flex-shrink-0">
-              {post.author.avatar ? (
-                <img
-                  src={post.author.avatar}
-                  alt={post.author.name}
-                  className="w-16 h-16 rounded-full object-cover"
-                />
-              ) : (
-                <div className="w-16 h-16 bg-blue-100 dark:bg-gray-700 rounded-full flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold text-xl">
-                  {post.author.name.charAt(0).toUpperCase()}
-                </div>
-              )}
-            </div>
-            <div className="flex-1">
-              <h4 className="font-semibold text-lg text-gray-800 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                About {post.author.name}
-              </h4>
-              <p className="text-gray-600 dark:text-gray-600 mt-1">
-                {post.author.description}
-              </p>
-              <p className="text-sm text-blue-600 dark:text-blue-400 mt-2">
-                Click to view profile →
-              </p>
-            </div>
-          </motion.div>
+          <div data-reveal>
+            <Link
+              to={`/authors/${post.author.slug}`}
+              className="group bg-blue-50 dark:bg-gray-800 dark:text-white rounded-md p-6 my-8 flex items-center space-x-4 hover:bg-blue-100 dark:hover:bg-gray-700 transition-colors"
+            >
+              <div className="w-16 h-16 flex-shrink-0">
+                {post.author.avatar ? (
+                  <img
+                    src={post.author.avatar}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    width={64}
+                    height={64}
+                    className="w-16 h-16 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="w-16 h-16 bg-blue-100 dark:bg-gray-700 rounded-full flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold text-xl">
+                    {post.author.name.charAt(0).toUpperCase()}
+                  </div>
+                )}
+              </div>
+              <div className="flex-1">
+                <h4 className="font-semibold text-lg text-gray-800 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  About {post.author.name}
+                </h4>
+                <p className="text-gray-600 dark:text-gray-300 mt-1">
+                  {post.author.description}
+                </p>
+                <p className="text-sm text-blue-600 dark:text-blue-400 mt-2">
+                  View profile →
+                </p>
+              </div>
+            </Link>
+          </div>
         )}
 
         {/* Tags Section */}
         {post.tags && post.tags.length > 0 && (
-          <div className="border-t border-gray-200 dark:border-gray-700 pt-6 mb-8">
+          <div
+            data-reveal
+            className="border-t border-gray-200 dark:border-gray-700 pt-6 mb-8"
+          >
             <h3 className="text-xl font-semibold mb-4 text-gray-700 dark:text-gray-100">
               Tags
             </h3>
             <div className="flex flex-wrap gap-2">
-              {post.tags.map((tag, index) => (
-                <span
-                  key={index}
-                  onClick={() => handleTagClick(tag)}
-                  className="px-3 py-1 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-full text-sm hover:bg-blue-100 dark:hover:bg-gray-700 hover:text-blue-700 dark:hover:text-blue-400 cursor-pointer transition-colors"
+              {post.tags.map((tag) => (
+                <Link
+                  key={tag}
+                  to={`/tags/${tag}`}
+                  className="px-3 py-1 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded text-sm hover:bg-blue-100 dark:hover:bg-gray-700 hover:text-blue-700 dark:hover:text-blue-400 transition-colors"
                 >
                   #{tag}
-                </span>
+                </Link>
               ))}
             </div>
           </div>
         )}
-      </div>
+      </article>
 
-      {/* Image Modal */}
-      {modalImage && (
-        <motion.div
-          className="fixed inset-0 bg-black bg-opacity-80 z-50 flex items-center justify-center p-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeImageModal();
-          }}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-image-title"
-        >
-          <div className="relative max-w-4xl max-h-full">
-            <motion.img
-              src={modalImage.src}
-              alt={modalImage.alt}
-              className="max-w-full max-h-[90vh] object-contain"
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-              id="modal-image-title"
-            />
-            <p className="text-white text-center mt-2 text-sm">
-              {modalImage.alt}
-            </p>
-            <button
-              onClick={closeImageModal}
-              className="absolute top-2 right-2 text-white text-2xl hover:text-gray-300 bg-black bg-opacity-50 rounded-full w-8 h-8 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-white"
-              aria-label="Close image"
-            >
-              &times;
-            </button>
-          </div>
-        </motion.div>
-      )}
+      <Lightbox image={zoomedImage} onClose={closeLightbox} />
       <ShareModal
         open={shareModalOpen}
-        onClose={() => setShareModalOpen(false)}
+        onClose={closeShareModal}
         url={
           post
             ? `${window.location.origin}/news/${category || 'all'}/${post.slug}`

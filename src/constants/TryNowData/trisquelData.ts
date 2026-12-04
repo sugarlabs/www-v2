@@ -7,11 +7,11 @@ export const trisquelData = {
     "Trisquel GNU/Linux is a fully free operating system (OS) for homes, businesses, and schools, which receives reliable support for Sugar Desktop. It's a great choice for booting or installing Sugar on any computer.",
   images: [
     {
-      src: 'assets/TryNowImages/trisquel.webp',
+      src: '/assets/TryNowImages/trisquel.webp',
       alt: 'Trisquel Sugar Blocks 1',
     },
     {
-      src: 'assets/TryNowImages/trisquel2.webp',
+      src: '/assets/TryNowImages/trisquel2.webp',
       alt: 'Trisquel Turtle Blocks 2',
     },
   ],
@@ -19,7 +19,7 @@ export const trisquelData = {
 
 export const trisquelLogoCards = [
   {
-    logo: 'assets/TryMoreSvgs/trisquel-desktop.svg',
+    logo: '/assets/TryMoreSvgs/trisquel-desktop.svg',
     title: 'Download an ISO with Sugar Desktop',
     description: [
       'Great if you have a laptop or desktop you can dedicate for this purpose.',
@@ -35,7 +35,7 @@ export const trisquelLogoCards = [
     ],
   },
   {
-    logo: 'assets/TryMoreSvgs/trisquel-community.svg',
+    logo: '/assets/TryMoreSvgs/trisquel-community.svg',
     title: 'Get community support for Trisquel',
     description: [
       'There is no paid support for Trisquel. Go to the community forum for assistance.',
@@ -49,7 +49,7 @@ export const trisquelLogoCards = [
     ],
   },
   {
-    logo: 'assets/TryMoreSvgs/trisquel-documentation.svg',
+    logo: '/assets/TryMoreSvgs/trisquel-documentation.svg',
     title: 'Read the documentation',
     description: [
       'Learn more about what makes Trisquel different.',

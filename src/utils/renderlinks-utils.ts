@@ -29,7 +29,7 @@ export const renderContentWithLinks = (
 
     return processedText.replace(
       linkRegex,
-      `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">${linkText}</a>`,
+      `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline dark:text-blue-400">${linkText}</a>`,
     );
   }, text);
 };

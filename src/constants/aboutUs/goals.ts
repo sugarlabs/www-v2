@@ -1,5 +1,3 @@
-import { MotionProps } from 'framer-motion';
-
 export interface Goal {
   title: string;
   description: string;
@@ -12,25 +10,6 @@ export interface SectionContentType {
     highlight: string;
   };
   introduction: string;
-}
-
-export interface AnimationsType {
-  goalItem: {
-    initial: MotionProps['initial'];
-    whileInView: MotionProps['whileInView'];
-    whileHover: MotionProps['whileHover'];
-  };
-  flowContainer: {
-    initial: MotionProps['initial'];
-    whileInView: MotionProps['whileInView'];
-    transition: MotionProps['transition'];
-  };
-  customNode: {
-    initial: MotionProps['initial'];
-    animate: MotionProps['animate'];
-    whileHover: MotionProps['whileHover'];
-    whileTap: MotionProps['whileTap'];
-  };
 }
 
 export const goals: Goal[] = [
@@ -79,29 +58,4 @@ export const sectionContent: SectionContentType = {
   },
   introduction:
     'At Sugar Labs, we strive to create a vibrant ecosystem where technology empowers education. Our strategic goals focus on expanding our impact while maintaining our core values.',
-};
-
-// Animation settings
-export const animations: AnimationsType = {
-  goalItem: {
-    initial: { opacity: 0, x: -20 },
-    whileInView: { opacity: 1, x: 0 },
-    whileHover: { x: 10, backgroundColor: '#fef2f2' },
-  },
-  flowContainer: {
-    initial: { opacity: 0, y: 20 },
-    whileInView: { opacity: 1, y: 0 },
-    transition: { duration: 0.6 },
-  },
-  customNode: {
-    initial: { scale: 0.9 },
-    animate: { scale: 1 },
-    whileHover: {
-      scale: 1.05,
-      boxShadow:
-        '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-      borderColor: '#ef4444',
-    },
-    whileTap: { scale: 0.95 },
-  },
 };

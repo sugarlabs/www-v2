@@ -1,9 +1,9 @@
+import { useState, type CSSProperties } from 'react';
 import Header from '@/sections/Header';
 import Footer from '@/sections/Footer';
 import FeatureSection from '@/components/TryNow/FeatureSection';
 import Paragraph from '@/components/TryNow/Paragraph';
 import LogoCard from '@/components/TryNow/LogoCard';
-import { useState } from 'react';
 import {
   raspberrydata,
   raspberrySections,
@@ -20,10 +20,9 @@ const RaspberryPiPage = () => {
   return (
     <div>
       <Header />
-      <main className="container mx-auto px-4 sm:px-6 md:px-8 py-6">
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
         <FeatureSection data={raspberrydata} />
 
-        {/* Render Paragraph components dynamically */}
         {raspberrySections.map((section, index) => (
           <Paragraph
             key={index}
@@ -33,40 +32,40 @@ const RaspberryPiPage = () => {
             links={section.links}
           />
         ))}
+
         <section className="w-[90%] mx-auto py-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-          {raspberryLogoCards.map((card, idx) => {
+          {raspberryLogoCards.map((card, index) => {
             const key = card.title.replace(/^using\s+/i, '').toLowerCase();
-            const isSelected =
-              selectedSteps?.heading.toLowerCase().includes(key) || false;
             return (
-              <LogoCard
-                key={idx}
-                logo={card.logo}
-                title={card.title}
-                selected={isSelected}
-                onClick={() => {
-                  const found = raspberrySteps.find(
-                    (g) =>
-                      g.heading.toLowerCase().includes(key) || g.is === key,
-                  );
-                  if (found) {
-                    setSelectedSteps(found);
-                    // scroll only when user clicks
-                    // use rAF to ensure layout updated
-                    requestAnimationFrame(() => scrollToSteps());
-                  }
-                }}
-              />
+              <div
+                key={card.title}
+                data-reveal
+                style={{ '--i': index } as CSSProperties}
+                className="flex"
+              >
+                <LogoCard
+                  logo={card.logo}
+                  title={card.title}
+                  selected={selectedSteps.heading.toLowerCase().includes(key)}
+                  onClick={() => {
+                    const found = raspberrySteps.find(
+                      (g) =>
+                        g.heading.toLowerCase().includes(key) || g.is === key,
+                    );
+                    if (found) {
+                      setSelectedSteps(found);
+                      // Wait a frame so the new steps are laid out first.
+                      requestAnimationFrame(scrollToSteps);
+                    }
+                  }}
+                />
+              </div>
             );
           })}
         </section>
 
-        {/* Render the currently selected steps group */}
-        <div ref={stepsRef}>
-          <StepsToUse
-            key={selectedSteps?.heading || 'steps'}
-            {...selectedSteps}
-          />
+        <div ref={stepsRef} className="scroll-mt-20">
+          <StepsToUse key={selectedSteps.heading} {...selectedSteps} />
         </div>
       </main>
       <Footer />

@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { User, Building, BookOpen, Search } from 'lucide-react';
 
 import Header from '@/sections/Header';
 import Footer from '@/sections/Footer';
 import { fetchAllAuthors, Author } from '@/utils/author-utils';
-import { getPostsByAuthor } from '@/utils/posts-utils';
+import { getPostCountsByAuthor } from '@/utils/posts-utils';
+import { cardClasses } from '@/components/ui/styles';
 import AuthorCardSkeleton from '@/components/skeletons/AuthorCardSkeleton';
 
 type AuthorWithPostCount = Author & {
@@ -14,7 +14,6 @@ type AuthorWithPostCount = Author & {
 };
 
 const AuthorsPage: React.FC = () => {
-  const navigate = useNavigate();
   const [authors, setAuthors] = useState<AuthorWithPostCount[]>([]);
   const [isLoadingAuthors, setIsLoadingAuthors] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -28,38 +27,6 @@ const AuthorsPage: React.FC = () => {
     }, 300);
     return () => clearTimeout(handler);
   }, [searchTerm]);
-
-  const loadPostCounts = useCallback(async (authorsList: Author[]) => {
-    const batchSize = 3; /*Load 3 post counts at a time*/
-
-    for (let i = 0; i < authorsList.length; i += batchSize) {
-      const batch = authorsList.slice(i, i + batchSize);
-
-      const batchResults = await Promise.all(
-        batch.map(async (author) => {
-          try {
-            const posts = await getPostsByAuthor(author.slug);
-            return { slug: author.slug, postCount: posts.length };
-          } catch (error) {
-            console.error(`Failed to get post count for ${author.name}`, error);
-            return { slug: author.slug, postCount: 0 };
-          }
-        }),
-      );
-
-      /*Update state with these post counts (progressive UI update)*/
-      setAuthors((prevAuthors) =>
-        prevAuthors.map((author) => {
-          const result = batchResults.find((r) => r.slug === author.slug);
-          return result ? { ...author, postCount: result.postCount } : author;
-        }),
-      );
-
-      if (i + batchSize < authorsList.length) {
-        await new Promise((resolve) => setTimeout(resolve, 100));
-      }
-    }
-  }, []);
 
   useEffect(() => {
     const loadAllAuthors = async () => {
@@ -85,8 +52,14 @@ const AuthorsPage: React.FC = () => {
         setAuthors(authorsWithNullCounts);
         setIsLoadingAuthors(false);
 
-        /*STAGE 3: Load post counts in background (non-blocking)*/
-        loadPostCounts(allAuthors);
+        /*STAGE 3: Fill in post counts (one pass over the cached posts)*/
+        const counts = await getPostCountsByAuthor();
+        setAuthors((prev) =>
+          prev.map((author) => ({
+            ...author,
+            postCount: counts[author.slug] ?? 0,
+          })),
+        );
       } catch (err) {
         console.error('Error loading authors:', err);
         setError('Failed to load author information');
@@ -95,11 +68,7 @@ const AuthorsPage: React.FC = () => {
     };
 
     loadAllAuthors();
-  }, [loadPostCounts]);
-
-  const handleAuthorClick = (slug: string) => {
-    navigate(`/authors/${slug}`);
-  };
+  }, []);
 
   /*Filter authors based on search*/
   const filteredAuthors = useMemo(() => {
@@ -113,13 +82,13 @@ const AuthorsPage: React.FC = () => {
     if (error) {
       return (
         <div className="container mx-auto px-4 py-16 text-center min-h-[60vh] flex flex-col justify-center">
-          <h1 className="text-3xl font-bold mb-4 text-red-600 dark:text-red-400">
+          <h2 className="text-3xl font-bold mb-4 text-red-600 dark:text-red-400">
             Something went wrong
-          </h1>
+          </h2>
           <p className="mb-8 text-gray-600 dark:text-gray-300">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="mx-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white rounded-full transition-colors"
+            className="mx-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white rounded transition-colors"
             aria-label="Retry loading authors"
           >
             Retry
@@ -131,9 +100,9 @@ const AuthorsPage: React.FC = () => {
     if (!isLoadingAuthors && authors.length === 0) {
       return (
         <div className="container mx-auto px-4 py-16 text-center min-h-[60vh] flex flex-col justify-center">
-          <h1 className="text-3xl font-bold mb-4 text-blue-600 dark:text-blue-400">
+          <h2 className="text-3xl font-bold mb-4 text-blue-600 dark:text-blue-400">
             No Authors
-          </h1>
+          </h2>
           <p className="mb-8 text-gray-600 dark:text-gray-300">
             There are no authors to display at this time.
           </p>
@@ -148,17 +117,13 @@ const AuthorsPage: React.FC = () => {
         <div className="flex justify-center mb-12">
           <div className="relative w-full max-w-md">
             <Search
-              className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400 w-5 h-5"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 w-5 h-5"
               aria-hidden="true"
             />
             <input
               type="text"
               placeholder="Search authors by name..."
-              className="w-full pl-12 pr-4 py-3 rounded-full border border-gray-300 dark:border-gray-700 
-                         bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 
-                         placeholder-gray-500 dark:placeholder-gray-400
-                         focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
-                         transition-all"
+              className="w-full pl-12 pr-4 py-3 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               aria-label="Search authors by name"
@@ -175,7 +140,7 @@ const AuthorsPage: React.FC = () => {
             aria-label="Loading authors"
           >
             {Array.from({ length: 6 }).map((_, index) => (
-              <AuthorCardSkeleton key={`skeleton-${index}`} index={index} />
+              <AuthorCardSkeleton key={`skeleton-${index}`} />
             ))}
           </div>
         ) : (
@@ -190,23 +155,18 @@ const AuthorsPage: React.FC = () => {
                 "
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredAuthors.map((author, index) => (
-                  <motion.div
+              <div
+                data-reveal
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+              >
+                {filteredAuthors.map((author) => (
+                  <Link
                     key={author.slug}
-                    onClick={() => handleAuthorClick(author.slug)}
-                    className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl dark:shadow-2xl dark:shadow-black/20 
-                               hover:shadow-blue-200 dark:hover:shadow-blue-500/30
-                               transition-shadow duration-300 cursor-pointer group flex flex-col"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: 0.5,
-                      delay: index * 0.1,
-                    }}
-                    whileHover={{ scale: 1.05 }}
-                    role="article"
-                    aria-label={`${author.name}, ${author.title}`}
+                    to={`/authors/${author.slug}`}
+                    className={cardClasses(
+                      true,
+                      'rounded-md group flex flex-col',
+                    )}
                   >
                     <div className="flex flex-col items-center p-6 text-center flex-1">
                       {/* Avatar - Lazy loaded for performance */}
@@ -214,9 +174,12 @@ const AuthorsPage: React.FC = () => {
                         {author.avatar ? (
                           <img
                             src={author.avatar}
-                            alt={`${author.name}'s avatar`}
+                            alt=""
+                            width={96}
+                            height={96}
                             loading="lazy"
-                            className="w-24 h-24 rounded-full object-cover border-4 border-blue-100 dark:border-blue-900"
+                            decoding="async"
+                            className="w-24 h-24 rounded-full object-cover border-4 border-blue-100 dark:border-blue-500/30"
                           />
                         ) : (
                           <div className="w-24 h-24 bg-blue-100 dark:bg-gray-700/50 rounded-full flex items-center justify-center">
@@ -231,16 +194,13 @@ const AuthorsPage: React.FC = () => {
                       {/* Author Info */}
                       <div className="flex flex-col flex-1">
                         {/* Name */}
-                        <h1
-                          className="text-xl font-bold text-gray-900 dark:text-white mb-1 
-                                       group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors"
-                        >
+                        <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-1 group-hover:text-brand-600 group-focus-visible:text-brand-600 dark:group-hover:text-brand-300 dark:group-focus-visible:text-brand-300 transition-colors duration-150">
                           {author.name}
-                        </h1>
+                        </h2>
 
                         {/* Title and Organization */}
                         <div className="flex flex-col items-center gap-1 mb-3">
-                          <span className="text-md text-blue-600 dark:text-blue-400 font-medium">
+                          <span className="text-base text-blue-600 dark:text-blue-400 font-medium">
                             {author.title}
                           </span>
                           {author.organization && (
@@ -266,7 +226,7 @@ const AuthorsPage: React.FC = () => {
                           {/* Article count badge with loading state */}
                           {author.postCount !== null ? (
                             // Loaded state - show actual count
-                            <div className="flex items-center gap-1 bg-blue-50 dark:bg-blue-900/30 px-3 py-1 rounded-full">
+                            <div className="flex items-center gap-1 bg-blue-50 dark:bg-blue-500/10 px-3 py-1 rounded">
                               <BookOpen
                                 className="w-4 h-4"
                                 aria-hidden="true"
@@ -281,7 +241,7 @@ const AuthorsPage: React.FC = () => {
                           ) : (
                             // Loading state - entire badge shimmers
                             <div
-                              className="flex items-center gap-1 bg-gray-300 dark:bg-gray-700 px-3 py-1 rounded-full animate-pulse"
+                              className="flex items-center gap-1 bg-gray-300 dark:bg-gray-700 px-3 py-1 rounded animate-pulse"
                               role="status"
                               aria-label="Loading article count"
                             >
@@ -292,7 +252,7 @@ const AuthorsPage: React.FC = () => {
 
                           {/* Organization badge */}
                           {author.organization && (
-                            <div className="flex items-center gap-1 bg-gray-50 dark:bg-gray-700/50 px-3 py-1 rounded-full">
+                            <div className="flex items-center gap-1 bg-gray-50 dark:bg-gray-700/50 px-3 py-1 rounded">
                               <Building
                                 className="w-4 h-4"
                                 aria-hidden="true"
@@ -303,7 +263,7 @@ const AuthorsPage: React.FC = () => {
                         </div>
                       </div>
                     </div>
-                  </motion.div>
+                  </Link>
                 ))}
               </div>
             )}
@@ -316,46 +276,20 @@ const AuthorsPage: React.FC = () => {
   return (
     <div className="bg-white dark:bg-gray-900 min-h-screen">
       <Header />
-      <section className="py-24 px-4 bg-white dark:bg-gray-900">
+      <section className="py-16 md:py-24 px-4 bg-white dark:bg-gray-900">
         <div className="container mx-auto max-w-6xl">
           {/* Page Header */}
           <div className="text-center mb-16">
-            <motion.h2
-              className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4"
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <motion.span
-                className="text-red-500 font-Pacifico"
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 }}
-              >
-                Meet{' '}
-              </motion.span>
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+              <span className="text-red-500 font-Pacifico">Meet </span>
               Our Authors
-            </motion.h2>
+            </h1>
 
-            <div className="flex justify-center">
-              <motion.div
-                className="h-1 bg-red-500 mb-8 w-24"
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-              ></motion.div>
-            </div>
-
-            <motion.p
-              className="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-            >
+            <p className="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
               Meet the talented authors, mentors, and contributors who share
               their insights and drive the Sugar Labs mission forward. Explore
               their work and connect with the community.
-            </motion.p>
+            </p>
           </div>
 
           {renderContent()}

@@ -20,3 +20,7 @@ export const navigationData = {
     { label: 'Volunteer', path: '/volunteer' },
   ],
 };
+
+/** True when `pathname` is `path` or one of its sub-pages. */
+export const isPathActive = (pathname: string, path: string) =>
+  pathname === path || pathname.startsWith(path + '/');

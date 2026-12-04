@@ -1,44 +1,24 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { donationData } from '@/constants/Donation';
 import { volunteerImages } from '@/constants/Volunteer';
-import {
-  fadeIn,
-  slideInLeft,
-  slideInRight,
-  slideInBottom,
-  bounce,
-  staggerContainer,
-  buttonAnimation,
-} from '@/styles/Animations';
 
 const Donation: React.FC = () => {
   const [email, setEmail] = useState('');
 
-  const handleDonateClick = () => {
-    window.open(donationData.url, '_blank');
-  };
-
   return (
-    <section className="relative overflow-hidden bg-white dark:bg-gray-900 text-black dark:text-white py-16 px-4">
-      <div className="max-w-[90%] mx-auto flex flex-col lg:flex-row items-center justify-center lg:gap-12">
+    <section className="relative overflow-hidden bg-white dark:bg-gray-900 text-black dark:text-white py-12 md:py-16 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-center lg:gap-12">
         {/* Left Side - Text Content */}
-        <motion.div
-          className="lg:w-1/2 text-center lg:text-left"
-          variants={slideInLeft}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.5 }}
-        >
+        <div data-reveal className="lg:w-1/2 text-center lg:text-left">
           <p className="italic text-gray-600 dark:text-gray-400 text-lg md:text-xl">
             Donate to Sugar Labs to make a{' '}
             <span className="font-bold">Positive</span> Impact
           </p>
-          <h1 className="text-4xl md:text-5xl font-bold mt-2 leading-tight">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mt-2 leading-tight">
             <span className="text-red-500">Support</span> and Empower <br />{' '}
             Learners Everywhere
-          </h1>
+          </h2>
           <p className="text-gray-600 dark:text-gray-400 text-lg mt-4">
             Support Sugar Labs and make a difference in children's education.
             Sugar Labs has brought educational software and authentic problem
@@ -46,114 +26,78 @@ const Donation: React.FC = () => {
           </p>
 
           {/* Donate Now Button */}
-          <motion.button
-            onClick={handleDonateClick}
-            className="mt-6 px-6 py-3 bg-[#fbd04d] text-black text-2xl font-bold rounded-full shadow-md hover:bg-yellow-500 cursor-pointer transition duration-300 uppercase"
-            variants={bounce}
-            whileHover="hover"
-            whileTap="tap"
+          <a
+            href={donationData.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-flex min-h-11 items-center px-6 py-3 bg-[#fbd04d] text-black text-lg sm:text-xl font-bold rounded shadow-sm hover:bg-yellow-500 transition-colors duration-150 uppercase"
           >
             Donate Now
-          </motion.button>
-        </motion.div>
+          </a>
+        </div>
 
         {/* Right Side - Image */}
-        <motion.img
-          src="assets/Images/DonateToSugarLabs.webp"
+        <img
+          data-reveal
+          style={{ '--i': 1 } as React.CSSProperties}
+          src="/assets/Images/DonateToSugarLabs.webp"
           alt="Children with laptops and Donate to Sugarlabs"
-          className="w-[400px] lg:w-[500px] transition-none hover:transform-none object-contain"
-          variants={slideInRight}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.5 }}
-          whileHover={{ scale: 1.01 }}
+          width={771}
+          height={678}
+          loading="lazy"
+          decoding="async"
+          className="mt-8 lg:mt-0 w-full max-w-[400px] lg:max-w-[500px] object-contain"
         />
       </div>
 
       {/* Newsletter and Volunteer Section*/}
-      <div className="relative z-10 w-full mt-12 text-center">
-        <motion.div
-          className="flex justify-center items-center"
-          variants={slideInBottom}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.6 }}
-        >
-          <div className="relative">
-            <motion.div
-              className="absolute -top-8 -right-8"
-              animate={{
-                x: [0, 10, 0],
-                transition: { repeat: Infinity, duration: 1.5 },
-              }}
-            >
-              <i className="fas fa-arrow-right text-2xl" />
-            </motion.div>
-            <Link to="/volunteer">
-              <motion.div
-                className="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-full px-4 py-2 flex items-center shadow-lg"
-                whileHover={{ scale: 1.05 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 10 }}
-              >
-                {volunteerImages.map((volunteer, index) => (
-                  <motion.img
-                    key={volunteer.id}
-                    alt={volunteer.alt}
-                    className="w-8 h-8 rounded-full border-2 border-white -ml-2"
-                    src={volunteer.src}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.05 * index }}
-                  />
-                ))}
-                <span className="ml-4 text-sm dark:text-gray-300">
-                  Join the volunteer
-                </span>
-                <motion.span
-                  className="ml-2 bg-blue-500 text-white text-xs rounded-full px-2 py-1"
-                  initial={{ scale: 0 }}
-                  animate={{
-                    scale: 1,
-                    transition: {
-                      type: 'spring',
-                      stiffness: 400,
-                      damping: 10,
-                      delay: 0.3,
-                    },
-                  }}
-                >
-                  +1000
-                </motion.span>
-              </motion.div>
-            </Link>
-          </div>
-        </motion.div>
+      <div data-reveal className="max-w-7xl mx-auto w-full mt-12 text-center">
+        <div className="flex justify-center items-center">
+          <Link
+            to="/volunteer"
+            className="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md px-4 py-2 min-h-11 flex items-center shadow-sm transition-colors duration-150 hover:border-gray-400 dark:hover:border-gray-500"
+          >
+            {volunteerImages.map((volunteer) => (
+              <img
+                key={volunteer.id}
+                alt={volunteer.alt}
+                src={volunteer.src}
+                width={32}
+                height={32}
+                loading="lazy"
+                decoding="async"
+                className="w-8 h-8 rounded-full border-2 border-white dark:border-gray-800 -ml-2 first:ml-0 object-cover"
+              />
+            ))}
+            <span className="ml-4 text-sm text-gray-800 dark:text-gray-300">
+              Join the volunteer
+            </span>
+            <span className="ml-2 bg-blue-500 text-white text-xs font-semibold rounded px-2 py-1">
+              +1000
+            </span>
+          </Link>
+        </div>
 
         {/* Newsletter Subscription Section */}
-        <motion.div
-          className="mt-16"
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-        >
-          <motion.p className="text-lg dark:text-gray-300" variants={fadeIn}>
+        <div className="mt-16">
+          <label
+            htmlFor="newsletter-email"
+            className="block text-lg text-gray-800 dark:text-gray-300"
+          >
             Join us to empower young learners across the globe. The simplest way
             to get involved is to join our newsletter.
-          </motion.p>
+          </label>
 
-          <motion.div
-            className="mt-4 flex justify-center items-center"
-            variants={slideInRight}
-          >
-            <motion.form
+          <div className="mt-4 flex justify-center items-center">
+            <form
               action="https://buttondown.com/api/emails/embed-subscribe/sugarlabs"
               method="post"
               onSubmit={() => setTimeout(() => setEmail(''), 500)}
-              className="flex max-w-full"
+              className="flex w-full max-w-md"
             >
               <input
-                className="flex-1 min-w-0 px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 dark:border-gray-600 rounded-l-full focus:outline-none bg-white dark:bg-gray-800 text-black dark:text-white"
+                id="newsletter-email"
+                className="flex-1 min-w-0 min-h-11 px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 dark:border-gray-600 rounded-l bg-white dark:bg-gray-800 text-black dark:text-white"
                 placeholder="Enter your email"
                 type="email"
                 name="email"
@@ -163,18 +107,15 @@ const Donation: React.FC = () => {
                 required
               />
               <input value="1" type="hidden" name="embed" />
-              <motion.button
-                className="flex-shrink-0 px-3 sm:px-6 py-2 text-sm sm:text-base bg-red-500 text-white font-bold rounded-r-full shadow-lg hover:bg-red-600 cursor-pointer transition duration-300"
-                variants={buttonAnimation}
-                whileHover="whileHover"
-                whileTap="whileTap"
+              <button
+                className="shrink-0 min-h-11 px-3 sm:px-6 py-2 text-sm sm:text-base bg-red-500 text-white font-bold rounded-r hover:bg-red-600 cursor-pointer transition-colors duration-150"
                 type="submit"
               >
                 SUBSCRIBE
-              </motion.button>
-            </motion.form>
-          </motion.div>
-        </motion.div>
+              </button>
+            </form>
+          </div>
+        </div>
       </div>
     </section>
   );

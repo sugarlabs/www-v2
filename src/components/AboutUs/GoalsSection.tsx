@@ -1,105 +1,61 @@
-import { motion } from 'framer-motion';
-import { goals, sectionContent, animations } from '@/constants/aboutUs/goals';
-import { FC } from 'react';
+import type React from 'react';
+import { goals, sectionContent } from '@/constants/aboutUs/goals';
 
-const GoalsSection: FC = () => {
+const GoalsSection = () => {
   return (
-    <section id="goals" className="w-full py-24 bg-white dark:bg-gray-900">
+    <section
+      id="goals"
+      className="w-full bg-white py-16 md:py-24 dark:bg-gray-900"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section header */}
-        <div className="text-center mb-16">
-          <motion.h2
-            className="text-3xl font-semibold text-slate-800 dark:text-slate-200 sm:text-4xl mb-4 tracking-tight"
-            initial={animations.flowContainer.initial}
-            whileInView={animations.flowContainer.whileInView}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <span className="text-blue-900 dark:text-blue-400 font-medium">
+        <div data-reveal className="mb-12 text-center md:mb-16">
+          <h2 className="mb-4 text-3xl font-semibold tracking-tight text-gray-800 sm:text-4xl dark:text-gray-200">
+            <span className="font-medium text-blue-900 dark:text-blue-400">
               {sectionContent.title.main}
             </span>{' '}
-            <span className="text-red-600 dark:text-red-400 font-medium">
+            <span className="font-medium text-red-600 dark:text-red-400">
               {sectionContent.title.highlight}
             </span>
-          </motion.h2>
+          </h2>
 
-          <motion.div
-            className="h-0.5 w-24 bg-gradient-to-r from-blue-600 to-rose-400 mx-auto mb-8"
-            initial={{ width: 0 }}
-            whileInView={{ width: 96 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          />
-
-          <motion.p
-            className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-3xl mx-auto"
-            initial={animations.flowContainer.initial}
-            whileInView={animations.flowContainer.whileInView}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-          >
+          <p className="mx-auto max-w-3xl text-base text-gray-600 sm:text-lg dark:text-gray-300">
             {sectionContent.introduction}
-          </motion.p>
+          </p>
         </div>
 
-        {/* Modular Goals Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Goals grid */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {goals.map((goal, i) => (
-            <motion.div
-              key={i}
-              className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-slate-100 dark:border-gray-700 transition-shadow group relative overflow-hidden"
-              initial={animations.goalItem.initial}
-              whileInView={{ opacity: 1, x: 0 }}
-              whileHover={{
-                y: -5,
-                boxShadow: '0 12px 20px rgba(0,0,0,0.12)',
-                transition: { duration: 0.3, ease: 'easeInOut' },
-              }}
-              viewport={{ once: true }}
+            <div
+              key={goal.title}
+              data-reveal
+              style={{ '--i': i } as React.CSSProperties}
+              className="rounded-md border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800"
             >
-              {/* Decorative element - colored top border */}
-              <div
-                className={`absolute top-0 left-0 right-0 h-1 
-                  ${i % 3 === 0 ? 'bg-blue-500' : i % 3 === 1 ? 'bg-rose-400' : 'bg-gradient-to-r from-blue-600 to-rose-400'}`}
-              />
-
               {/* Goal number indicator */}
-              <div className="flex items-center mb-4">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-rose-400 flex items-center justify-center text-white font-semibold text-sm">
+              <div className="mb-4 flex items-center">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
                   {i + 1}
                 </div>
-                <div className="h-px flex-grow bg-slate-100 dark:bg-gray-700 ml-3"></div>
+                <div className="ml-3 h-px flex-grow bg-gray-100 dark:bg-gray-700" />
               </div>
 
-              {/* Goal content */}
-              <h4 className="font-semibold text-slate-800 dark:text-slate-200 text-lg mb-3">
+              <h3 className="mb-3 text-lg font-semibold text-gray-800 dark:text-gray-200">
                 {goal.title}
-              </h4>
-              <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              </h3>
+              <p className="leading-relaxed text-gray-600 dark:text-gray-300">
                 {goal.description}
               </p>
 
-              {/* Category tag */}
               {goal.category && (
-                <div className="mt-4 inline-block px-3 py-1 bg-slate-50 dark:bg-gray-700 text-xs font-medium text-slate-600 dark:text-slate-300 rounded-full">
+                <div className="mt-4 inline-block rounded bg-gray-50 px-3 py-1 text-xs font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-300">
                   {goal.category}
                 </div>
               )}
-
-              {/* Hover indicator */}
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-500 to-rose-400 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></div>
-            </motion.div>
+            </div>
           ))}
         </div>
-
-        {/* Call to action */}
-        <motion.div
-          className="mt-16 text-center"
-          initial={animations.flowContainer.initial}
-          whileInView={animations.flowContainer.whileInView}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.5 }}
-        ></motion.div>
       </div>
     </section>
   );

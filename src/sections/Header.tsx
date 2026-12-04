@@ -1,76 +1,69 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
+import * as m from 'framer-motion/m';
 import logo from '/assets/Icons/logo.svg';
 import NavDropdown from '@/sections/NavDropdown';
-import { navigationData } from '@/constants/Header';
+import { isPathActive, navigationData } from '@/constants/Header';
 import DarkModeToggle from '@/components/shared/DarkModeToggle';
 
+const ctaClasses =
+  'inline-flex items-center justify-center font-semibold text-white bg-brand-600 hover:bg-brand-700 transition-colors duration-150 dark:bg-brand-400 dark:text-gray-950 dark:hover:bg-brand-300';
+
 const Header: React.FC = () => {
-  const location = useLocation();
-  const [isScrolled, setIsScrolled] = useState(false);
+  const { pathname } = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  // Desktop dropdowns and the mobile accordion keep separate state: the
+  // hidden desktop dropdown's outside-click listener would otherwise close a
+  // mobile section on pointerdown, and the tap's click would reopen it.
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  //
-  // Handle scroll effect
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+  const [mobileSection, setMobileSection] = useState<string | null>(null);
+
+  // Close everything when navigating
+  const handleNavigation = useCallback(() => {
+    setIsMobileMenuOpen(false);
+    setActiveDropdown(null);
+    setMobileSection(null);
   }, []);
 
-  // Handle window resize to close mobile menu on larger screens
+  // Also close on route changes that don't go through a menu link (back/forward)
+  useEffect(handleNavigation, [pathname, handleNavigation]);
+
+  // Close mobile menu when the viewport grows to desktop
   useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 1024) {
-        setIsMobileMenuOpen(false);
-        setActiveDropdown(null);
-      }
+    const mql = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) handleNavigation();
     };
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, [handleNavigation]);
 
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  // Handle body scroll lock when mobile menu is open
+  // Lock page scroll behind the mobile menu. iOS Safari needs overflow
+  // hidden on both <html> and <body>.
   useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!isMobileMenuOpen) return;
+    const { documentElement: html, body } = document;
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = '';
+      html.style.overflow = '';
+      body.style.overflow = '';
     };
   }, [isMobileMenuOpen]);
 
   // Close dropdown and menu on escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setActiveDropdown(null);
-        setIsMobileMenuOpen(false);
-      }
+      if (e.key === 'Escape') handleNavigation();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
-  // Close everything when navigating
-  const handleNavigation = () => {
-    setIsMobileMenuOpen(false);
-    setActiveDropdown(null);
-  };
+  }, [handleNavigation]);
 
   return (
     <>
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled
-            ? 'backdrop-blur-md bg-white/90 dark:bg-gray-900/80 shadow-lg'
-            : 'bg-white dark:bg-gray-900'
-        }`}
-      >
+      <header className="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16 md:h-20">
             {/* Logo */}
@@ -82,32 +75,36 @@ const Header: React.FC = () => {
               <img
                 src={logo}
                 alt="Sugar Labs"
-                className="h-8 md:h-12 w-auto transition-transform hover:scale-105"
+                width={144}
+                height={48}
+                className="h-8 md:h-12 w-auto"
               />
             </Link>
 
             {/* Mobile menu toggle button (visible below lg) */}
             <button
-              className="lg:hidden relative w-10 h-10 focus:outline-none z-50"
+              type="button"
+              className="lg:hidden relative w-11 h-11 -mr-2 rounded z-50"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label="Toggle menu"
+              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-menu"
             >
               <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
                 <span
-                  className={`block w-6 h-0.5 bg-gray-600 dark:bg-gray-200 transition-all duration-300 ${
+                  className={`block w-6 h-0.5 bg-gray-600 dark:bg-gray-200 transition-transform duration-200 ${
                     isMobileMenuOpen
                       ? 'rotate-45 translate-y-1.5'
                       : 'translate-y-[-4px]'
                   }`}
                 />
                 <span
-                  className={`block w-6 h-0.5 bg-gray-600 dark:bg-gray-200 transition-all duration-300 mt-1 ${
+                  className={`block w-6 h-0.5 bg-gray-600 dark:bg-gray-200 transition-opacity duration-200 mt-1 ${
                     isMobileMenuOpen ? 'opacity-0' : ''
                   }`}
                 />
                 <span
-                  className={`block w-6 h-0.5 bg-gray-600 dark:bg-gray-200 transition-all duration-300 mt-1 ${
+                  className={`block w-6 h-0.5 bg-gray-600 dark:bg-gray-200 transition-transform duration-200 mt-1 ${
                     isMobileMenuOpen
                       ? '-rotate-45 -translate-y-1.5'
                       : 'translate-y-[4px]'
@@ -117,7 +114,10 @@ const Header: React.FC = () => {
             </button>
 
             {/* Desktop Navigation (visible from lg and up) */}
-            <nav className="hidden lg:flex lg:items-center lg:space-x-4">
+            <nav
+              aria-label="Main"
+              className="hidden lg:flex lg:items-center lg:space-x-4"
+            >
               {/* Dropdown menus */}
               {Object.entries(navigationData.dropdowns).map(
                 ([key, dropdown]) => (
@@ -135,16 +135,15 @@ const Header: React.FC = () => {
 
               {/* Regular links */}
               {navigationData.links.map((link) => {
-                const isActive =
-                  location.pathname === link.path ||
-                  location.pathname.startsWith(link.path + '/');
+                const isActive = isPathActive(pathname, link.path);
                 return (
                   <Link
                     key={link.label}
                     to={link.path}
-                    className={`px-2 lg:px-2 py-2 font-medium rounded-md
-                              transition-all duration-200 hover:bg-gray-50 dark:hover:bg-gray-800 text-sm lg:text-sm whitespace-nowrap
-                              ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-700 dark:text-gray-200 hover:text-blue-600'}`}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`px-2 py-2 font-medium rounded text-sm whitespace-nowrap
+                              transition-colors duration-150 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-brand-600 dark:hover:text-brand-300
+                              ${isActive ? 'text-brand-600 dark:text-brand-300' : 'text-gray-700 dark:text-gray-200'}`}
                     onClick={handleNavigation}
                   >
                     {link.label}
@@ -155,13 +154,10 @@ const Header: React.FC = () => {
               <div className="flex items-center gap-3">
                 <DarkModeToggle />
 
-                {/* CTA Button (slightly reduced padding at lg so it fits tighter layouts) */}
+                {/* CTA Button */}
                 <Link
                   to="/try-sugar"
-                  className="inline-flex items-center px-3 lg:px-4 py-2 rounded-full font-semibold text-white
-                            bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800
-                            transition-all duration-300 transform hover:scale-105 hover:shadow-lg
-                            focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 text-sm"
+                  className={`${ctaClasses} px-3 lg:px-4 py-2 rounded text-sm`}
                   onClick={handleNavigation}
                 >
                   TRY NOW
@@ -175,7 +171,7 @@ const Header: React.FC = () => {
       {/* Mobile Navigation Overlay */}
       <AnimatePresence>
         {isMobileMenuOpen && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -189,8 +185,9 @@ const Header: React.FC = () => {
       {/* Mobile Navigation Drawer */}
       <MobileNavDrawer
         isOpen={isMobileMenuOpen}
-        activeDropdown={activeDropdown}
-        setActiveDropdown={setActiveDropdown}
+        pathname={pathname}
+        activeDropdown={mobileSection}
+        setActiveDropdown={setMobileSection}
         onClose={handleNavigation}
       />
 
@@ -203,47 +200,61 @@ const Header: React.FC = () => {
 // Mobile Navigation Drawer component to keep the main component cleaner
 const MobileNavDrawer: React.FC<{
   isOpen: boolean;
+  pathname: string;
   activeDropdown: string | null;
   setActiveDropdown: (id: string | null) => void;
   onClose: () => void;
-}> = ({ isOpen, activeDropdown, setActiveDropdown, onClose }) => {
+}> = ({ isOpen, pathname, activeDropdown, setActiveDropdown, onClose }) => {
   return (
     <AnimatePresence>
       {isOpen && (
-        <motion.div
-          initial={{ opacity: 0, x: '100%' }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: '100%' }}
-          transition={{ type: 'tween', duration: 0.3 }}
-          className="fixed lg:hidden top-0 right-0 bottom-0 w-[80%] max-w-sm bg-white dark:bg-gray-900 shadow-xl z-40 flex flex-col h-full"
+        <m.div
+          id="mobile-menu"
+          initial={{ x: '100%' }}
+          animate={{ x: 0 }}
+          exit={{ x: '100%' }}
+          transition={{ type: 'tween', duration: 0.2 }}
+          className="fixed lg:hidden top-16 md:top-20 right-0 bottom-0 w-[85%] max-w-sm bg-white dark:bg-gray-900 shadow-lg z-40 flex flex-col"
         >
-          <div className="flex flex-col h-full">
-            {/* Space to avoid overlay with main header */}
-            <div className="h-16" />
-
-            {/* Scrollable content area */}
-            <div className="flex-1 overflow-y-auto py-2">
-              <div className="space-y-4">
-                {/* Dropdown menus */}
-                {Object.entries(navigationData.dropdowns).map(
-                  ([key, dropdown]) => (
-                    <div key={key} className="space-y-1 px-2">
+          {/* Scrollable content area */}
+          <nav
+            aria-label="Main"
+            className="flex-1 overflow-y-auto overscroll-contain py-3"
+          >
+            <div className="space-y-1">
+              {/* Dropdown menus */}
+              {Object.entries(navigationData.dropdowns).map(
+                ([key, dropdown]) => {
+                  const isOpenSection = activeDropdown === key;
+                  const panelId = `mobile-menu-${key}`;
+                  return (
+                    <div key={key} className="px-2">
                       <button
+                        type="button"
                         onClick={() =>
-                          setActiveDropdown(activeDropdown === key ? null : key)
+                          setActiveDropdown(isOpenSection ? null : key)
                         }
-                        className="flex items-center justify-between w-full text-left px-2 py-2
-                              text-gray-700 dark:text-gray-200 font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800"
-                        aria-expanded={activeDropdown === key}
+                        className={`flex items-center justify-between w-full min-h-11 text-left px-2
+                              font-medium rounded hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-150
+                              ${
+                                dropdown.items.some((item) =>
+                                  isPathActive(pathname, item.path),
+                                )
+                                  ? 'text-brand-600 dark:text-brand-300'
+                                  : 'text-gray-700 dark:text-gray-200'
+                              }`}
+                        aria-expanded={isOpenSection}
+                        aria-controls={panelId}
                       >
                         <span>{dropdown.label}</span>
                         <svg
                           className={`w-5 h-5 transition-transform duration-200 ${
-                            activeDropdown === key ? 'rotate-180' : ''
+                            isOpenSection ? 'rotate-180' : ''
                           }`}
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor"
+                          aria-hidden="true"
                         >
                           <path
                             strokeLinecap="round"
@@ -254,9 +265,10 @@ const MobileNavDrawer: React.FC<{
                         </svg>
                       </button>
 
-                      <AnimatePresence>
-                        {activeDropdown === key && (
-                          <motion.div
+                      <AnimatePresence initial={false}>
+                        {isOpenSection && (
+                          <m.div
+                            id={panelId}
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
@@ -265,70 +277,70 @@ const MobileNavDrawer: React.FC<{
                           >
                             <div className="pl-4 space-y-1 pb-2">
                               {dropdown.items.map((item) => {
-                                const isItemActive =
-                                  window.location.pathname === item.path ||
-                                  window.location.pathname.startsWith(
-                                    item.path + '/',
-                                  );
+                                const isItemActive = isPathActive(
+                                  pathname,
+                                  item.path,
+                                );
                                 return (
                                   <Link
                                     key={item.path}
                                     to={item.path}
                                     onClick={onClose}
-                                    className={`flex items-center px-4 py-2 text-sm rounded-lg
-                                        hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-blue-600
-                                        ${isItemActive ? 'text-blue-600 dark:text-blue-400 bg-gray-50 dark:bg-gray-800' : 'text-gray-600 dark:text-gray-300'}`}
+                                    aria-current={
+                                      isItemActive ? 'page' : undefined
+                                    }
+                                    className={`flex items-center min-h-11 px-4 rounded transition-colors duration-150
+                                        hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-brand-600 dark:hover:text-brand-300
+                                        ${isItemActive ? 'text-brand-600 dark:text-brand-300 bg-gray-50 dark:bg-gray-800' : 'text-gray-600 dark:text-gray-300'}`}
                                   >
                                     {item.label}
                                   </Link>
                                 );
                               })}
                             </div>
-                          </motion.div>
+                          </m.div>
                         )}
                       </AnimatePresence>
                     </div>
-                  ),
-                )}
+                  );
+                },
+              )}
 
-                {/* Regular links */}
-                {navigationData.links.map((link) => {
-                  const isActive =
-                    window.location.pathname === link.path ||
-                    window.location.pathname.startsWith(link.path + '/');
-                  return (
+              {/* Regular links */}
+              {navigationData.links.map((link) => {
+                const isActive = isPathActive(pathname, link.path);
+                return (
+                  <div key={link.label} className="px-2">
                     <Link
-                      key={link.label}
                       to={link.path}
                       onClick={onClose}
-                      className={`block px-4 py-2 font-medium rounded-lg
-                              hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-blue-600
-                              ${isActive ? 'text-blue-600 dark:text-blue-400 bg-gray-50 dark:bg-gray-800' : 'text-gray-700 dark:text-gray-200'}`}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`flex items-center min-h-11 px-2 font-medium rounded transition-colors duration-150
+                              hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-brand-600 dark:hover:text-brand-300
+                              ${isActive ? 'text-brand-600 dark:text-brand-300 bg-gray-50 dark:bg-gray-800' : 'text-gray-700 dark:text-gray-200'}`}
                     >
                       {link.label}
                     </Link>
-                  );
-                })}
-              </div>
-              <div className="px-4 py-2">
-                <DarkModeToggle />
-              </div>
+                  </div>
+                );
+              })}
             </div>
+            <div className="px-4 py-3">
+              <DarkModeToggle />
+            </div>
+          </nav>
 
-            {/* CTA button footer */}
-            <div className="p-4 border-t border-gray-200 dark:border-gray-700 sticky bottom-0 bg-white dark:bg-gray-900">
-              <Link
-                to="/try-sugar"
-                onClick={onClose}
-                className="flex items-center justify-center px-6 py-3 rounded-xl font-semibold
-                        text-white bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700
-                        hover:to-blue-800 transition-all duration-300 w-full"
-              >
-                TRY NOW
-              </Link>
-            </div>
+          {/* CTA button footer */}
+          <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
+            <Link
+              to="/try-sugar"
+              onClick={onClose}
+              className={`${ctaClasses} px-6 py-3 rounded w-full`}
+            >
+              TRY NOW
+            </Link>
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

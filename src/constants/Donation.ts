@@ -56,22 +56,22 @@ export const FINANCIAL_FILINGS = [
   },
   {
     year: '2023',
-    link: 'assets/tax-filings/2023-Form-990EZ.pdf',
+    link: '/assets/tax-filings/2023-Form-990EZ.pdf',
   },
   {
     year: '2022',
-    link: 'assets/tax-filings/2022-Form-990EZ.pdf',
+    link: '/assets/tax-filings/2022-Form-990EZ.pdf',
   },
   {
     year: '2021',
-    link: 'assets/tax-filings/2021-Form-990EZ.pdf',
+    link: '/assets/tax-filings/2021-Form-990EZ.pdf',
   },
   {
     year: '2020',
-    link: 'assets/tax-filings/2020-Form-990EZ.pdf',
+    link: '/assets/tax-filings/2020-Form-990EZ.pdf',
   },
   {
     year: '2019',
-    link: 'assets/tax-filings/2019-Form-990EZ.pdf',
+    link: '/assets/tax-filings/2019-Form-990EZ.pdf',
   },
 ];

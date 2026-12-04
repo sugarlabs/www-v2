@@ -1,21 +1,24 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { paragraphAnimations } from '@/styles/Animations';
-import DOMPurify from 'dompurify';
 import { renderContentWithLinks } from '@/utils/renderlinks-utils';
 
 interface ParagraphProps {
   title: string;
   content: string;
   button?: string | null;
-  buttonLink?: string | URL;
+  buttonLink?: string;
   links?: { text: string; url: string }[] | null;
 }
+
+// Content comes from trusted, static constants, so it is not sanitized.
+const html = (text: string, links: ParagraphProps['links']) => ({
+  __html: renderContentWithLinks(text, links),
+});
 
 const Paragraph: React.FC<ParagraphProps> = ({
   title,
   content,
   button,
+  buttonLink = 'https://musicblocks.sugarlabs.org/',
   links,
 }) => {
   const contentPoints = content.includes('\n')
@@ -23,70 +26,40 @@ const Paragraph: React.FC<ParagraphProps> = ({
     : [content];
 
   return (
-    <motion.section
-      className="w-[90%] mx-auto text-center my-10"
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.2 }}
-      variants={paragraphAnimations.section}
-    >
+    <section data-reveal className="w-[90%] mx-auto text-center my-10">
       {/* Styled Title */}
-      <motion.h2
-        className="text-4xl font-semibold border-b-2 border-gray-300 dark:border-gray-600 inline-block pb-2 font-[Caveat] dark:text-white"
-        variants={paragraphAnimations.text}
-      >
+      <h2 className="text-3xl sm:text-4xl font-semibold border-b-2 border-gray-300 dark:border-gray-600 inline-block pb-2 font-[Caveat] dark:text-white">
         {title}
-      </motion.h2>
+      </h2>
 
       {/* Render Content as a List if Multiple Lines Exist */}
       {contentPoints.length > 1 ? (
         <ul className="text-gray-700 dark:text-gray-300 mt-4 list-disc list-inside text-left">
           {contentPoints.map((point, index) => (
-            <motion.li
-              key={index}
-              className="mb-2"
-              custom={index}
-              variants={paragraphAnimations.listItem(index)}
-            >
-              <span
-                dangerouslySetInnerHTML={{
-                  __html: DOMPurify.sanitize(
-                    renderContentWithLinks(point.trim(), links),
-                  ),
-                }}
-              />
-            </motion.li>
+            <li key={index} className="mb-2">
+              <span dangerouslySetInnerHTML={html(point.trim(), links)} />
+            </li>
           ))}
         </ul>
       ) : (
-        <motion.p
+        <p
           className="text-gray-700 dark:text-gray-300 mt-4"
-          variants={paragraphAnimations.text}
-        >
-          <span
-            dangerouslySetInnerHTML={{
-              __html: DOMPurify.sanitize(
-                renderContentWithLinks(content, links),
-              ),
-            }}
-          />
-        </motion.p>
+          dangerouslySetInnerHTML={html(content, links)}
+        />
       )}
 
       {/* Conditional Button Rendering */}
       {button && (
-        <motion.button
-          className="mt-4 bg-blue-600 text-white font-bold py-2 px-6 rounded-full shadow-lg hover:bg-blue-700 transition"
-          whileHover="hover"
-          variants={paragraphAnimations.button}
-          onClick={() =>
-            window.open('https://musicblocks.sugarlabs.org/', '_blank')
-          }
+        <a
+          href={buttonLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 inline-flex min-h-11 items-center bg-blue-600 text-white font-bold px-6 rounded shadow-sm hover:bg-blue-700 transition-colors duration-150"
         >
           {button}
-        </motion.button>
+        </a>
       )}
-    </motion.section>
+    </section>
   );
 };
 

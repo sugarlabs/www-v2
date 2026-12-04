@@ -7,7 +7,9 @@ export const raspberrydata = {
     '“Programming should be on every child’s low shelf, within reach for frequent use.” — Walter Bender, Sugar Labs founder',
   description:
     'Raspberry Pi are a series of small, low cost, low power computers. The Sugar Desktop Environment can be run on a Raspberry Pi. You will need a display, keyboard, and a mouse.',
-  images: [{ src: 'assets/TryNowImages/raspberry.webp', alt: 'RaspberryPi 1' }],
+  images: [
+    { src: '/assets/TryNowImages/raspberry.webp', alt: 'RaspberryPi 1' },
+  ],
 };
 
 export const raspberrySections = [
@@ -43,19 +45,19 @@ export const raspberrySections = [
 
 export const raspberryLogoCards = [
   {
-    logo: 'assets/TryMoreSvgs/trisquel-desktop.svg',
+    logo: '/assets/TryMoreSvgs/trisquel-desktop.svg',
     title: 'using Raspbian',
   },
   {
-    logo: 'assets/TryMoreSvgs/fedora.svg',
+    logo: '/assets/TryMoreSvgs/fedora.svg',
     title: 'using Fedora',
   },
   {
-    logo: 'assets/TryMoreSvgs/debian.svg',
+    logo: '/assets/TryMoreSvgs/debian.svg',
     title: 'using Debian',
   },
   {
-    logo: 'assets/TryMoreSvgs/ubuntu.svg',
+    logo: '/assets/TryMoreSvgs/ubuntu.svg',
     title: 'using Ubuntu',
   },
 ];
@@ -75,28 +77,28 @@ export const raspberrySteps: steps[] = [
             url: 'https://www.raspberrypi.com/software/',
           },
         ],
-        image: 'assets/TryNowImages/raspbian-step1.webp',
+        image: '/assets/TryNowImages/raspbian-step1.webp',
       },
       {
         step: 2,
         title: 'Flash the OS to an SD Card',
         description:
           'You can use Raspberry app interface and select desired models to be flashed.',
-        image: 'assets/TryNowImages/raspbian-step2.webp',
+        image: '/assets/TryNowImages/raspbian-step2.webp',
       },
       {
         step: 3,
         title: 'Boot Raspberry Pi',
         description:
           'Insert the microSD card into your Raspberry Pi and power it on. Follow the on-screen prompts to set up the Raspberry Pi OS.',
-        image: 'assets/TryNowImages/raspbian-step3.webp',
+        image: '/assets/TryNowImages/raspbian-step3.webp',
       },
       {
         step: 4,
         title: 'Update System Packages',
         description: 'Once Raspberry Pi OS is up, update the system packages:',
         commands: 'sudo apt update; sudo apt upgrade',
-        image: 'assets/TryNowImages/raspbian-step4.webp',
+        image: '/assets/TryNowImages/raspbian-step4.webp',
       },
       {
         step: 5,
@@ -104,14 +106,14 @@ export const raspberrySteps: steps[] = [
         description:
           'Run the following commands to install the Sugar desktop environment:',
         commands: 'sudo apt install sucrose',
-        image: 'assets/TryNowImages/raspberry-install.webp',
+        image: '/assets/TryNowImages/raspberry-install.webp',
       },
       {
         step: 6,
         title: 'Configure Sugar',
         description: 'Configure Sugar as the default desktop environment:',
         commands: 'sudo update-alternatives --config x-session-manager',
-        image: 'assets/TryNowImages/raspbian-step6.webp',
+        image: '/assets/TryNowImages/raspbian-step6.webp',
       },
       {
         step: 7,
@@ -119,14 +121,14 @@ export const raspberrySteps: steps[] = [
         description:
           'Reboot your Raspberry Pi to apply the changes and start using Sugar:',
         commands: 'sudo reboot',
-        image: 'assets/TryNowImages/raspberry-reboot.webp',
+        image: '/assets/TryNowImages/raspberry-reboot.webp',
       },
       {
         step: 8,
         title: 'Enjoy Sugar',
         description:
           'After rebooting, your Raspberry Pi should boot into the Sugar desktop environment. You can now explore and use Sugar activities!',
-        image: 'assets/TryNowImages/step7.webp',
+        image: '/assets/TryNowImages/step7.webp',
       },
     ],
   },
@@ -144,7 +146,7 @@ export const raspberrySteps: steps[] = [
             url: 'https://getfedora.org/en/workstation/download/',
           },
         ],
-        image: 'assets/TryNowImages/fedora-step1.webp',
+        image: '/assets/TryNowImages/fedora-step1.webp',
       },
       {
         step: 2,
@@ -152,7 +154,7 @@ export const raspberrySteps: steps[] = [
         description:
           'Open a terminal and run the following command to install Sugar:',
         commands: 'sudo dnf install sugar',
-        image: 'assets/TryNowImages/fedora-step2.webp',
+        image: '/assets/TryNowImages/fedora-step2.webp',
       },
       {
         step: 3,
@@ -161,21 +163,21 @@ export const raspberrySteps: steps[] = [
           'If you are using another desktop environment, you can install Sugar with the following command:',
         commands:
           'sudo dnf group install sugar-desktop; sudo dnf install sugar-runner; sugar-runner --set-default',
-        image: 'assets/TryNowImages/fedora-step3.webp',
+        image: '/assets/TryNowImages/fedora-step3.webp',
       },
       {
         step: 4,
         title: 'Reboot Fedora',
         description: 'Reboot your Fedora system to apply the changes',
         commands: 'sudo reboot',
-        image: 'assets/TryNowImages/raspberry-reboot.webp',
+        image: '/assets/TryNowImages/raspberry-reboot.webp',
       },
       {
         step: 5,
         title: 'Enjoy Sugar',
         description:
           'After rebooting, your Fedora system should boot into the Sugar desktop environment. You can now explore and use Sugar activities!',
-        image: 'assets/TryNowImages/step7.webp',
+        image: '/assets/TryNowImages/step7.webp',
       },
     ],
   },
@@ -193,7 +195,7 @@ export const raspberrySteps: steps[] = [
             url: 'https://www.debian.org/',
           },
         ],
-        image: 'assets/TryNowImages/debian-step1.webp',
+        image: '/assets/TryNowImages/debian-step1.webp',
       },
       {
         step: 2,
@@ -201,27 +203,27 @@ export const raspberrySteps: steps[] = [
         description:
           'Open a terminal and run the following command to install Sugar:',
         commands: 'sudo apt install sucrose',
-        image: 'assets/TryNowImages/raspberry-install.webp',
+        image: '/assets/TryNowImages/raspberry-install.webp',
       },
       {
         step: 3,
         title: 'Reboot Debian',
         description: 'Reboot your Debian system to apply the changes.',
-        image: 'assets/TryNowImages/raspberry-reboot.webp',
+        image: '/assets/TryNowImages/raspberry-reboot.webp',
       },
       {
         step: 4,
         title: 'Login with Sugar',
         description:
           'At the login screen, select Sugar from the session options before logging in.',
-        image: 'assets/TryNowImages/debian-step4.webp',
+        image: '/assets/TryNowImages/debian-step4.webp',
       },
       {
         step: 5,
         title: 'Enjoy Sugar',
         description:
           'After rebooting, your Debian system should boot into the Sugar desktop environment. You can now explore and use Sugar activities!',
-        image: 'assets/TryNowImages/step7.webp',
+        image: '/assets/TryNowImages/step7.webp',
       },
     ],
   },
@@ -239,7 +241,7 @@ export const raspberrySteps: steps[] = [
             url: 'https://ubuntu.com/download/raspberry-pi',
           },
         ],
-        image: 'assets/TryNowImages/ubuntu-step1.webp',
+        image: '/assets/TryNowImages/ubuntu-step1.webp',
       },
       {
         step: 2,
@@ -247,27 +249,27 @@ export const raspberrySteps: steps[] = [
         description:
           'Open a terminal and run the following command to install Sugar:',
         commands: 'sudo apt update; sudo apt install sucrose',
-        image: 'assets/TryNowImages/raspberry-install.webp',
+        image: '/assets/TryNowImages/raspberry-install.webp',
       },
       {
         step: 3,
         title: 'Reboot Ubuntu',
         description: 'Reboot your Ubuntu system to apply the changes',
-        image: 'assets/TryNowImages/raspberry-reboot.webp',
+        image: '/assets/TryNowImages/raspberry-reboot.webp',
       },
       {
         step: 4,
         title: 'Login with Sugar',
         description:
           'At the login screen, select Sugar from the session options before logging in.',
-        image: 'assets/TryNowImages/ubuntu-step4.webp',
+        image: '/assets/TryNowImages/ubuntu-step4.webp',
       },
       {
         step: 5,
         title: 'Enjoy Sugar',
         description:
           'After rebooting, your Ubuntu system should boot into the Sugar desktop environment. You can now explore and use Sugar activities!',
-        image: 'assets/TryNowImages/step7.webp',
+        image: '/assets/TryNowImages/step7.webp',
       },
     ],
   },

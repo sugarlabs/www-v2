@@ -1,185 +1,163 @@
-import React, { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import type { CSSProperties } from 'react';
 import { roadmapItems, roadmapContent } from '@/constants/aboutUs/roadmap';
+import { cn } from '@/lib/utils';
 
-const RoadmapSection: React.FC = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const timelineRef = useRef<HTMLDivElement>(null);
-  const mobileTimelineRef = useRef<HTMLDivElement>(null);
+/** Per-step accent, keyed by the colour in `stepColor` (e.g. bg-red-500). */
+const ACCENTS: Record<string, { dot: string; label: string; hover: string }> = {
+  red: {
+    dot: 'bg-red-500',
+    label: 'text-red-600 dark:text-red-400',
+    hover: 'hover:border-red-300 dark:hover:border-red-500/50',
+  },
+  purple: {
+    dot: 'bg-purple-500',
+    label: 'text-purple-600 dark:text-purple-400',
+    hover: 'hover:border-purple-300 dark:hover:border-purple-500/50',
+  },
+  blue: {
+    dot: 'bg-blue-500',
+    label: 'text-blue-600 dark:text-blue-400',
+    hover: 'hover:border-blue-300 dark:hover:border-blue-500/50',
+  },
+};
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
+const accentFor = (stepColor?: string) =>
+  ACCENTS[/bg-(\w+)-/.exec(stepColor ?? '')?.[1] ?? ''] ?? ACCENTS.blue;
 
-  const progressHeight = useTransform(
-    scrollYProgress,
-    [0, 0.8],
-    ['0%', '100%'],
-  );
+const stepLabel = (index: number) =>
+  `Step ${String(index + 1).padStart(2, '0')}`;
 
-  const mobileProgressHeight = useTransform(
-    scrollYProgress,
-    [0, 0.8],
-    ['0%', '100%'],
-  );
+const card =
+  'rounded-lg border border-gray-200 bg-white p-5 shadow-sm transition-colors duration-200 dark:border-gray-700 dark:bg-gray-800';
 
+const Node = ({ index, className }: { index: number; className?: string }) => {
+  const accent = accentFor(roadmapItems[index].stepColor);
   return (
-    <section
-      ref={sectionRef}
-      id={roadmapContent.sectionId}
-      className="w-full py-24 bg-white dark:bg-gray-900"
+    <span
+      aria-hidden="true"
+      className={cn(
+        'z-10 flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold text-white shadow-sm ring-4 ring-white dark:ring-gray-900',
+        accent.dot,
+        className,
+      )}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section header */}
-        <div className="text-center mb-16">
-          <motion.h2
-            className="text-4xl font-semibold sm:text-5xl mb-4 tracking-tight"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <span className="text-blue-600 dark:text-blue-400 font-medium">
-              {roadmapContent.title.prefix}
-            </span>{' '}
-            <span className="text-red-600 dark:text-red-400 font-medium">
-              {roadmapContent.title.highlight}
-            </span>
-          </motion.h2>
-
-          <motion.div
-            className="h-0.5 w-24 bg-gradient-to-r from-blue-500 to-red-500 dark:from-blue-400 dark:to-red-400 mx-auto mb-8"
-            initial={{ width: 0 }}
-            whileInView={{ width: 96 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          />
-
-          <motion.p
-            className="text-base sm:text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-          >
-            {roadmapContent.description}
-          </motion.p>
-        </div>
-
-        <div
-          ref={timelineRef}
-          className="hidden md:block relative w-full mt-20"
-        >
-          <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-gray-200 dark:bg-gray-600/50 transform -translate-x-1/2" />
-          <motion.div
-            className="absolute top-0 left-1/2 w-0.5 bg-gradient-to-b from-blue-500 via-purple-500 to-red-500 transform -translate-x-1/2 origin-top"
-            style={{ height: progressHeight }}
-          />
-
-          {/* Roadmap items */}
-          <div className="relative">
-            {roadmapItems.map((item, index) => (
-              <motion.div
-                key={index}
-                className={`flex mb-10 ${
-                  index % 2 === 0 ? 'justify-start' : 'justify-end'
-                } relative`}
-                initial={{ opacity: 0, x: index % 2 === 0 ? -30 : 30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.2 * index }}
-              >
-                {/* Content */}
-                <div className={`w-3/7 ${index % 2 === 0 ? 'pr-1' : 'pl-1'}`}>
-                  <div
-                    className={`p-5 bg-white dark:bg-gray-800 rounded-lg shadow-md dark:shadow-xl dark:shadow-black/20 
-                    border-t-2 ${item.borderColor || 'border-blue-600 dark:border-blue-400'} 
-                    transition-all duration-300 hover:shadow-lg dark:hover:shadow-2xl dark:hover:shadow-black/30`}
-                  >
-                    <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-2 pb-2 border-b border-gray-100 dark:border-gray-700">
-                      {item.title}
-                    </h3>
-                    <p className="text-gray-600 dark:text-gray-300 text-sm">
-                      {item.description || 'Milestone in our journey'}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Center node */}
-                <div className="absolute top-5 left-1/2 transform -translate-x-1/2">
-                  <motion.div
-                    className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold shadow-sm z-10
-                      ${item.stepColor || 'bg-blue-600'}`}
-                    initial={{ scale: 0 }}
-                    whileInView={{ scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: 0.3 + 0.1 * index }}
-                  >
-                    {index + 1}
-                  </motion.div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-
-        {/* Mobile Timeline - Single Column */}
-        <div
-          ref={mobileTimelineRef}
-          className="md:hidden relative w-full mt-16"
-        >
-          <div className="flex flex-col items-start space-y-12">
-            <div
-              className="absolute top-0 bottom-0 left-5 w-0.5 bg-slate-200 dark:bg-gray-700 h-full"
-              style={{ zIndex: 1 }}
-            />
-            <motion.div
-              className="absolute top-0 left-5 w-0.5 bg-gradient-to-b from-blue-500 via-purple-500 to-red-500 origin-top"
-              style={{ height: mobileProgressHeight, zIndex: 2 }}
-            />
-            {roadmapItems.map((item, index) => (
-              <motion.div
-                key={index}
-                className="relative w-full flex items-start space-x-4 pl-4 pr-2"
-                style={{ zIndex: 2 }}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: 0.1 * index }}
-              >
-                {/* Step number */}
-                <motion.div
-                  className={`w-10 h-10 flex-shrink-0 rounded-full flex items-center justify-center text-white font-semibold shadow-sm
-                    ${item.stepColor || 'bg-blue-600'}`}
-                  initial={{ scale: 0 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: 0.2 }}
-                >
-                  {index + 1}
-                </motion.div>
-
-                {/* Card */}
-                <div
-                  className={`flex-grow p-5 bg-white dark:bg-gray-800/90 rounded-lg shadow-md dark:shadow-xl dark:shadow-black/20 
-                  border-l-2 ${item.borderColor ? item.borderColor.replace('border-', 'border-') + ' dark:' + item.borderColor.replace('blue', 'blue').replace('red', 'red') : 'border-blue-600 dark:border-blue-400'} 
-                  backdrop-blur-sm`}
-                >
-                  <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-2 pb-2 border-b border-gray-100 dark:border-gray-700">
-                    {item.title}
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-300 text-sm">
-                    {item.description || 'Milestone in our journey'}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
+      {index + 1}
+    </span>
   );
 };
+
+const CardBody = ({ index }: { index: number }) => {
+  const item = roadmapItems[index];
+  const accent = accentFor(item.stepColor);
+  return (
+    <>
+      <p
+        className={cn(
+          'mb-1 text-xs font-semibold tracking-wider uppercase',
+          accent.label,
+        )}
+      >
+        {stepLabel(index)}
+      </p>
+      <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+        {item.title}
+      </h3>
+      {item.description && (
+        <p className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+          {item.description}
+        </p>
+      )}
+    </>
+  );
+};
+
+/** Spine with soft ends, fading red → purple → blue like the step dots. */
+const spine =
+  'absolute top-0 bottom-0 w-0.5 bg-linear-to-b from-red-300 via-purple-300 to-blue-300 mask-t-from-85% mask-b-from-85% dark:from-red-500/50 dark:via-purple-500/50 dark:to-blue-500/50';
+
+const RoadmapSection = () => (
+  <section
+    id={roadmapContent.sectionId}
+    className="w-full bg-white py-16 md:py-24 dark:bg-gray-900"
+  >
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      {/* Section header */}
+      <div data-reveal className="mb-12 text-center md:mb-16">
+        <h2 className="mb-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <span className="font-medium text-blue-600 dark:text-blue-400">
+            {roadmapContent.title.prefix}
+          </span>{' '}
+          <span className="font-medium text-red-600 dark:text-red-400">
+            {roadmapContent.title.highlight}
+          </span>
+        </h2>
+
+        <p className="mx-auto max-w-3xl text-base text-gray-600 sm:text-lg dark:text-gray-300">
+          {roadmapContent.description}
+        </p>
+      </div>
+
+      {/* Desktop: a tight zig-zag. Each card overlaps the previous one
+          vertically and reaches the spine with a short connector. */}
+      <div className="relative hidden md:block">
+        <div className={cn(spine, 'left-1/2 -translate-x-1/2')} />
+
+        <ol className="relative py-6">
+          {roadmapItems.map((item, index) => {
+            const left = index % 2 === 0;
+            return (
+              <li
+                key={item.title}
+                data-reveal
+                style={{ '--i': index } as CSSProperties}
+                className={cn(
+                  'relative w-1/2',
+                  left ? 'pr-14' : 'ml-auto pl-14',
+                  index > 0 && '-mt-12',
+                )}
+              >
+                {/* Connector from card to spine */}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'absolute top-11 h-px w-14 bg-gray-300 dark:bg-gray-600',
+                    left ? 'right-0' : 'left-0',
+                  )}
+                />
+                <Node
+                  index={index}
+                  className={cn(
+                    'absolute top-6',
+                    left
+                      ? 'right-0 translate-x-1/2'
+                      : 'left-0 -translate-x-1/2',
+                  )}
+                />
+                <div className={cn(card, accentFor(item.stepColor).hover)}>
+                  <CardBody index={index} />
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      {/* Mobile: single column along a left spine */}
+      <div className="relative md:hidden">
+        <div className={cn(spine, 'left-5')} />
+        <ol className="relative flex flex-col gap-6 py-4">
+          {roadmapItems.map((item, index) => (
+            <li key={item.title} data-reveal className="flex items-start gap-4">
+              <Node index={index} className="relative mt-4 shrink-0" />
+              <div className={cn(card, 'min-w-0 flex-1')}>
+                <CardBody index={index} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+);
 
 export default RoadmapSection;

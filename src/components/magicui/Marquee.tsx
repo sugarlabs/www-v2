@@ -1,90 +1,77 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { ComponentPropsWithoutRef, useState } from 'react';
 
-interface MarqueeProps extends ComponentPropsWithoutRef<'div'> {
-  /**
-   * Optional CSS class name to apply custom styles
-   */
+interface MarqueeProps {
+  children: ReactNode;
   className?: string;
-  /**
-   * Whether to reverse the animation direction
-   * @default false
-   */
+  /** Scroll right-to-left (default) or left-to-right. */
   reverse?: boolean;
-  /**
-   * Whether to pause the animation on hover
-   * @default false
-   */
+  /** Pause while hovered or while a child has keyboard focus. */
   pauseOnHover?: boolean;
-  /**
-   * Content to be displayed in the marquee
-   */
-  children: React.ReactNode;
-  /**
-   * Whether to animate vertically instead of horizontally
-   * @default false
-   */
   vertical?: boolean;
   /**
-   * Number of times to repeat the content
-   * @default 4
+   * How many copies of the content to render. Two is enough for a seamless
+   * loop as long as one copy is at least as wide as the viewport.
    */
   repeat?: number;
 }
 
+/**
+ * CSS-only marquee. It animates `transform` only (compositor thread), and
+ * pauses itself whenever it is scrolled out of view or the tab is hidden,
+ * so an off-screen marquee costs nothing.
+ */
 export function Marquee({
+  children,
   className,
   reverse = false,
   pauseOnHover = false,
-  children,
   vertical = false,
-  repeat = 4,
-  ...props
+  repeat = 2,
 }: MarqueeProps) {
-  const [isPaused, setIsPaused] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
 
-  const handleTouchStart = () => {
-    if (pauseOnHover) {
-      setIsPaused(true);
-    }
-  };
-
-  const handleTouchEnd = () => {
-    if (pauseOnHover) {
-      setIsPaused(false);
-    }
-  };
+  useEffect(() => {
+    // Inside a 3D-transformed parent the observer can't see the element
+    // itself, so a wrapper can opt in as the visibility target.
+    const el = ref.current?.closest('[data-marquee-viewport]') ?? ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: '100px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div
-      {...props}
+      ref={ref}
       className={cn(
-        'group flex overflow-hidden p-2 [--duration:40s] [--gap:1rem] [gap:var(--gap)]',
-        {
-          'flex-row': !vertical,
-          'flex-col': vertical,
-        },
+        'group flex overflow-hidden [--duration:40s] [--gap:1rem] [gap:var(--gap)]',
+        vertical ? 'flex-col' : 'flex-row',
         className,
       )}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
     >
-      {Array(repeat)
-        .fill(0)
-        .map((_, i) => (
-          <div
-            key={i}
-            className={cn('flex shrink-0 justify-around [gap:var(--gap)]', {
-              'animate-marquee flex-row': !vertical,
-              'animate-marquee-vertical flex-col': vertical,
-              'group-hover:[animation-play-state:paused]': pauseOnHover,
-              '[animation-play-state:paused]': pauseOnHover && isPaused,
-              '[animation-direction:reverse]': reverse,
-            })}
-          >
-            {children}
-          </div>
-        ))}
+      {Array.from({ length: repeat }, (_, i) => (
+        <div
+          key={i}
+          aria-hidden={i > 0 || undefined}
+          className={cn(
+            'flex shrink-0 justify-around [gap:var(--gap)] will-change-transform',
+            vertical
+              ? 'animate-marquee-vertical flex-col'
+              : 'animate-marquee flex-row',
+            reverse && '[animation-direction:reverse]',
+            pauseOnHover &&
+              'group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]',
+            !visible && '[animation-play-state:paused]',
+          )}
+        >
+          {children}
+        </div>
+      ))}
     </div>
   );
 }

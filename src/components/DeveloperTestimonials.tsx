@@ -1,174 +1,93 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Marquee } from '@/components/magicui/Marquee';
 import { developertestimonials } from '@/constants/VolunteerAndDev/DeveloperTestimonials';
 import { stats } from '@/constants/Stats';
-import {
-  testimonialCard,
-  testimonialHeading,
-  decorativeElement,
-  testimonialText,
-  avatarReveal,
-  marqueeContainer,
-} from '@/styles/Animations';
+import { Marquee } from '@/components/magicui/Marquee';
+import Avatar from '@/components/ui/Avatar';
 
 const ReviewCard = ({
   img,
   name,
   username,
   body,
-  delay = 0,
 }: {
   img: string;
   name: string;
   username: string;
   body: string;
-  delay?: number;
 }) => {
-  const [imgError, setImgError] = React.useState(false);
-
-  // First initial of name
-  const initial = name?.charAt(0).toUpperCase() || '?';
-
   return (
-    <motion.div
-      className="bg-white dark:bg-gray-900 rounded-xl p-6 flex flex-col items-center text-center min-h-[250px] h-auto w-[350px] shadow-md border border-gray-200 dark:border-gray-700 m-2 justify-between"
-      variants={testimonialCard}
-      initial="hidden"
-      whileInView="visible"
-      whileHover="hover"
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ delay }}
-    >
-      {/* Quote Icon */}
-      <motion.img
+    <figure className="m-2 flex min-h-[250px] w-[300px] flex-col items-center justify-between rounded-md border border-gray-200 bg-white p-6 text-center shadow-sm sm:w-[350px] dark:border-gray-700 dark:bg-gray-900">
+      <img
         src={stats.apostrophie}
-        alt="double-quotes"
-        className="w-10 h-10 self-start opacity-70"
-        variants={decorativeElement}
+        alt=""
+        width={40}
+        height={40}
+        loading="lazy"
+        className="h-10 w-10 self-start opacity-70"
       />
 
-      {/* Feedback Text */}
-      <motion.p
-        className="text-gray-700 dark:text-gray-300 mt-2"
-        variants={testimonialText}
-      >
+      <blockquote className="mt-2 text-gray-700 dark:text-gray-300">
         {body}
-      </motion.p>
+      </blockquote>
 
-      {/* User Info */}
-      <div className="flex items-center mt-4 space-x-3 text-left">
-        {!imgError ? (
-          <motion.img
-            src={img}
-            alt={name}
-            className="w-12 h-12 rounded-full border border-gray-300 object-cover"
-            variants={avatarReveal}
-            onError={() => setImgError(true)}
-          />
-        ) : (
-          <motion.div
-            className="w-12 h-12 flex items-center justify-center rounded-full border border-gray-300 bg-gray-400 text-white text-lg font-bold"
-            variants={avatarReveal}
-          >
-            {initial}
-          </motion.div>
-        )}
-
-        <motion.div variants={testimonialText}>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+      <figcaption className="mt-4 flex items-center gap-3 self-stretch text-left">
+        <Avatar src={img} name={name} />
+        <div className="min-w-0">
+          <p className="text-lg font-semibold text-gray-900 dark:text-white">
             {name}
-          </h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          </p>
+          <p className="text-sm break-words text-gray-500 dark:text-gray-400">
             @{username}
           </p>
-        </motion.div>
-      </div>
-    </motion.div>
+        </div>
+      </figcaption>
+    </figure>
   );
 };
 
 export function DeveloperTestimonials() {
   return (
-    <div className="w-full p-6">
-      {/* Heading Section with Hearts */}
-      <motion.div
-        className="flex items-center justify-center gap-4 md:gap-6 mb-12"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.6 }}
-        variants={marqueeContainer}
+    <div className="w-full py-6">
+      {/* Heading with hearts */}
+      <div
+        data-reveal
+        className="mb-12 flex items-center justify-center gap-4 md:gap-6"
       >
-        {/* Left Heart */}
-        <motion.img
-          src={stats.leftHeart}
-          alt="Heart Left"
-          className="w-8 md:w-12 lg:w-16 fill-current text-red-500 border-none shadow-none"
-          variants={decorativeElement}
-          animate="float"
-          custom={1}
-        />
+        <img src={stats.leftHeart} alt="" className="w-8 md:w-12 lg:w-16" />
 
         <div className="relative flex items-center justify-center gap-4 md:gap-6 lg:gap-8">
-          {/* Left Apostrophe */}
-          <motion.img
+          <img
             src={stats.apostrophie}
-            alt="Apostrophe Left"
-            className="w-8 md:w-12 lg:w-16 -translate-y-2 block max-[400px]:hidden"
-            variants={decorativeElement}
-            custom={2}
+            alt=""
+            className="block w-8 -translate-y-2 max-[400px]:hidden md:w-12 lg:w-16"
           />
 
-          <motion.h2
-            className="font-bold tracking-wider font-Caveat text-3xl md:text-5xl lg:text-6xl text-gray-800 dark:text-gray-200 text-center"
-            variants={testimonialHeading}
-          >
-            <span className="text-5xl font-bold font-[Caveat]">
-              What do developers say
-              <br />
-              about their journey?
-            </span>
-          </motion.h2>
+          <h2 className="text-center font-Caveat text-4xl font-bold tracking-wider text-gray-800 md:text-5xl dark:text-gray-200">
+            What do developers say
+            <br />
+            about their journey?
+          </h2>
 
-          {/* Right Apostrophe */}
-          <motion.img
+          <img
             src={stats.apostrophie}
-            alt="Apostrophe Right"
-            className="w-8 md:w-12 lg:w-16 -translate-y-2 scale-x-[-1] block max-[400px]:hidden"
-            variants={decorativeElement}
-            custom={3}
+            alt=""
+            className="block w-8 -translate-y-2 scale-x-[-1] max-[400px]:hidden md:w-12 lg:w-16"
           />
         </div>
 
-        {/* Right Heart */}
-        <motion.img
-          src={stats.rightHeart}
-          alt="Heart Right"
-          className="w-8 md:w-12 lg:w-16 fill-current text-red-500 border-none shadow-none"
-          variants={decorativeElement}
-          animate="float"
-          custom={4}
-        />
-      </motion.div>
+        <img src={stats.rightHeart} alt="" className="w-8 md:w-12 lg:w-16" />
+      </div>
 
-      {/* Testimonials Section */}
-      <motion.div
-        className="relative flex flex-col items-center justify-center w-full overflow-hidden mt-6 mask-r-from-80% mask-l-from-80%"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.1 }}
-        variants={marqueeContainer}
+      {/* Testimonials */}
+      <div
+        data-reveal
+        className="relative mt-6 flex w-full flex-col items-center justify-center overflow-hidden mask-r-from-80% mask-l-from-80%"
       >
-        <Marquee pauseOnHover className="w-full flex">
-          {developertestimonials.map((review, index) => (
-            <ReviewCard
-              key={review.username}
-              {...review}
-              delay={index * 0.05}
-            />
+        <Marquee pauseOnHover className="w-full">
+          {developertestimonials.map((review) => (
+            <ReviewCard key={review.username} {...review} />
           ))}
         </Marquee>
-      </motion.div>
+      </div>
     </div>
   );
 }

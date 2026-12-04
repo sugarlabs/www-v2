@@ -3,79 +3,60 @@ import Footer from '@/sections/Footer';
 import { DeveloperTestimonials } from '@/components/DeveloperTestimonials';
 import DeveloperLinks from '@/components/DeveloperLinks';
 import JoinToggle from '@/components/JoinToggle';
-import { motion } from 'framer-motion';
-import { slideInBottom } from '@/styles/Animations';
-import { useEffect } from 'react';
 
-const JoinDevelopment = () => {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+const JoinDevelopment = () => (
+  <div className="bg-linear-to-b from-white to-rose-50/40 text-gray-800 dark:from-gray-900 dark:to-ember-900 dark:text-gray-200">
+    <Header />
+    <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col items-center justify-center px-4 py-6 sm:px-6 lg:px-8">
+      <JoinToggle />
 
-  return (
-    <div className="bg-gradient-to-b from-white to-red-50 dark:from-gray-900 dark:to-gray-800 text-gray-800 dark:text-gray-200">
-      <Header />
-      <main className="container mx-auto flex flex-col items-center justify-center min-h-screen p-6">
-        <JoinToggle />
+      {/* Getting Involved Section */}
+      <div
+        data-reveal
+        className="mt-16 flex max-w-4xl flex-col items-center text-center md:mt-20"
+      >
+        <h2 className="font-[Caveat] text-4xl font-bold md:text-5xl dark:text-white">
+          Before Beginning to Contribute
+        </h2>
 
-        {/* Getting Involved Section */}
-        <motion.div
-          className="mt-20 max-w-4xl flex flex-col items-center text-center px-6"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
-          <h2 className="text-5xl font-bold font-[Caveat] dark:text-white">
-            Before Beginning to Contribute
-          </h2>
-          <hr className="w-32 border-t-2 border-gray-400 dark:border-gray-600 mx-auto mt-2" />
+        <p className="mt-6 font-[Inter] text-base leading-relaxed text-gray-700 md:text-lg dark:text-gray-300">
+          As a developer, whether you are just starting out or you've
+          participated in other development before, there are a few things you
+          need to know about our community. This page has important information
+          on not just where to find the code, documentation, and how to reach
+          us, but it also has information on our philosophy and a link to our
+          Code of Conduct.
+        </p>
+      </div>
 
-          <p className="text-lg text-gray-700 dark:text-gray-300 font-[Inter] mt-6 leading-relaxed">
-            As a developer, whether you are just starting out or you've
-            participated in other development before, there are a few things you
-            need to know about our community. This page has important
-            information on not just where to find the code, documentation, and
-            how to reach us, but it also has information on our philosophy and a
-            link to our Code of Conduct.
-          </p>
-        </motion.div>
+      {/* Testimonials Section */}
+      <div className="mt-16 w-full">
+        <DeveloperTestimonials />
+      </div>
 
-        {/* Testimonials Section */}
-        <div className="w-full mt-16">
-          <DeveloperTestimonials />
+      {/* Important Links Section with Anchor */}
+      <section className="w-full scroll-mt-20 py-16" id="links">
+        <div className="mx-auto max-w-5xl">
+          <div data-reveal className="mb-8 text-center">
+            <span className="mb-4 inline-block rounded bg-red-100 px-2 py-0.5 text-sm font-semibold text-red-700 dark:bg-red-500/10 dark:text-red-300">
+              Resources
+            </span>
+            <h2 className="mb-4 font-[Caveat] text-4xl font-bold md:text-5xl dark:text-white">
+              Important Links for Developers
+            </h2>
+            <p className="mx-auto max-w-2xl text-base text-gray-700 md:text-lg dark:text-gray-300">
+              Essential resources for people interested in making development
+              contributions to Sugar Labs
+            </p>
+          </div>
+
+          <DeveloperLinks />
         </div>
+      </section>
+    </main>
 
-        {/* Important Links Section with Anchor */}
-        <section className="py-16 w-full" id="links">
-          <motion.div
-            className="max-w-5xl mx-auto"
-            variants={slideInBottom}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
-          >
-            <div className="text-center mb-8">
-              <span className="inline-block px-3 py-1 bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300 rounded-full text-sm font-semibold mb-4">
-                Resources
-              </span>
-              <h2 className="text-4xl md:text-5xl font-bold font-[Caveat] mb-4 dark:text-white">
-                Important Links for Developers
-              </h2>
-              <div className="w-24 h-1 bg-red-700 dark:bg-red-500 rounded mx-auto mb-6"></div>
-              <p className="text-lg text-gray-700 dark:text-gray-300 max-w-2xl mx-auto">
-                Essential resources for people interested in making development
-                contributions to Sugar Labs
-              </p>
-            </div>
-
-            <DeveloperLinks />
-          </motion.div>
-        </section>
-      </main>
-
-      <Footer />
-    </div>
-  );
-};
+    <Footer />
+  </div>
+);
 
 export default JoinDevelopment;

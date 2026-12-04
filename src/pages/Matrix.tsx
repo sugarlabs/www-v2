@@ -1,442 +1,325 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import type { CSSProperties, ReactNode } from 'react';
 import {
-  ExternalLink,
-  Code,
-  Terminal,
+  ArrowUpRight,
   Building,
+  Code,
+  Globe,
+  Lock,
   MessageCircle,
-  ChevronRight,
+  Network,
+  Terminal,
 } from 'lucide-react';
 import { matrixLinks } from '@/constants/matrixLinks';
 import Header from '@/sections/Header';
 import Footer from '@/sections/Footer';
-import {
-  fadeIn,
-  subtleRise,
-  staggerContainer,
-  statCard,
-  headerReveal,
-  simpleFadeIn,
-  lineAnimation,
-} from '@/styles/Animations';
+import Container from '@/components/ui/Container';
+import { ButtonLink } from '@/components/ui/Button';
+import { buttonClasses } from '@/components/ui/styles';
+import { cn } from '@/lib/utils';
 
-interface TimelineStepProps {
-  step: number;
+const ICONS: Record<string, ReactNode> = {
+  code: <Code className="h-5 w-5" aria-hidden="true" />,
+  terminal: <Terminal className="h-5 w-5" aria-hidden="true" />,
+  building: <Building className="h-5 w-5" aria-hidden="true" />,
+  message: <MessageCircle className="h-5 w-5" aria-hidden="true" />,
+};
+
+/** "#sugar:matrix.org" from a matrix.to link. */
+const roomAddress = (url: string) =>
+  decodeURIComponent(url.split('#/')[1] ?? '');
+
+/** One accent per room, echoing the site palette. */
+const ROOM_ACCENTS = [
+  'bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400',
+  'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400',
+  'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400',
+  'bg-green-50 text-green-600 dark:bg-green-500/15 dark:text-green-400',
+];
+
+const features = [
+  {
+    icon: Globe,
+    title: 'Open standard',
+    text: 'An open source project publishing the Matrix standard and Apache-licensed reference implementations.',
+  },
+  {
+    icon: Network,
+    title: 'Decentralized',
+    text: 'A global open federation of servers with no single point of control. Pick any homeserver you like.',
+  },
+  {
+    icon: Lock,
+    title: 'Secure and real-time',
+    text: 'Messaging, calls and more over open APIs, with the full history and current state of every room.',
+  },
+];
+
+const steps: {
   title: string;
   description: string;
-  icon: React.ReactNode;
-  isLeft: boolean;
-  link?: {
-    url: string;
-    text: string;
-  };
-}
+  link?: { url: string; text: string };
+}[] = [
+  {
+    title: 'Choose a client',
+    description:
+      'Element is the most popular Matrix client, on web, desktop, iOS and Android.',
+    link: { url: 'https://element.io/get-started', text: 'Get Element' },
+  },
+  {
+    title: 'Create an account',
+    description:
+      'Sign up on the matrix.org homeserver or any other public homeserver with a username and password.',
+  },
+  {
+    title: 'Join our rooms',
+    description:
+      'Use the room links above, or search for the room addresses from inside your client.',
+  },
+  {
+    title: 'Say hello',
+    description:
+      'Introduce yourself, ask questions and share what you know. Everyone started as a newcomer.',
+  },
+];
 
-const TimelineStep: React.FC<TimelineStepProps> = ({
-  step,
-  title,
-  description,
-  icon,
-  isLeft,
-  link,
-}) => (
-  <motion.div variants={subtleRise} className="relative">
-    <div className="md:hidden relative pl-12 pb-10">
-      <div className="absolute left-0 top-0 w-8 h-8 rounded-full bg-[#D4B062] flex items-center justify-center z-10">
-        <span className="text-white font-bold">{step}</span>
-      </div>
-      <div className="absolute left-4 top-8 h-full w-[1px] bg-[#D4B062]/30"></div>
-      <div className="bg-[#D4B062] p-2 rounded-full border-2 border-[#D4B062] text-white mb-3 inline-flex">
-        {icon}
-      </div>
-      <div className="bg-white dark:bg-gray-800 p-5 rounded-lg shadow-md">
-        <h3 className="text-lg font-bold text-magazine-navy dark:text-gray-100 mb-2">
-          {title}
-        </h3>
-        <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">
-          {description}
-          {link && (
-            <a
-              href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#D4B062] hover:underline hover:text-[#e0c17d] dark:text-[#e0c17d] dark:hover:text-[#f0d18d] ml-1 inline-flex items-center"
-            >
-              {link.text} <ChevronRight className="h-3 w-3 ml-1" />
-            </a>
-          )}
-        </p>
-      </div>
-    </div>
-
-    <div className="hidden md:flex flex-row items-center">
-      {isLeft ? (
-        <>
-          <div className="w-1/2 pr-8 mb-0 text-right">
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
-              <h3 className="text-xl font-bold text-magazine-navy dark:text-gray-100 mb-2">
-                {title}
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                {description}
-                {link && (
-                  <a
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#D4B062] hover:text-[#e0c17d] dark:text-[#e0c17d] dark:hover:text-[#f0d18d] hover:underline ml-1 inline-flex items-center"
-                  >
-                    {link.text} <ChevronRight className="h-3 w-3 ml-1" />
-                  </a>
-                )}
-              </p>
-            </div>
-          </div>
-          <div className="absolute left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full bg-[#D4B062] flex items-center justify-center z-10">
-            <span className="text-white font-bold">{step}</span>
-          </div>
-          <div className="w-1/2 pl-8 text-left">
-            <motion.div className="flex items-center" whileHover={{ x: 5 }}>
-              <div className="bg-[#D4B062] p-2 rounded-full border-2 border-[#D4B062] text-white mr-3">
-                {icon}
-              </div>
-              <span className="text-magazine-navy dark:text-gray-100 font-bold text-lg">
-                {title.split(' ')[0]}
-              </span>
-            </motion.div>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="w-1/2 pr-8 mb-0 text-right">
-            <motion.div
-              className="flex items-center justify-end"
-              whileHover={{ x: -5 }}
-            >
-              <span className="text-magazine-navy dark:text-gray-100 font-bold text-lg mr-3">
-                {title.split(' ')[0]}
-              </span>
-              <div className="bg-[#D4B062] p-2 rounded-full border-2 border-[#D4B062] text-white">
-                {icon}
-              </div>
-            </motion.div>
-          </div>
-          <div className="absolute left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full bg-[#D4B062] flex items-center justify-center z-10">
-            <span className="text-white font-bold">{step}</span>
-          </div>
-          <div className="w-1/2 pl-8">
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
-              <h3 className="text-xl font-bold text-magazine-navy dark:text-gray-100 mb-2">
-                {title}
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                {description}
-                {link && (
-                  <a
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#D4B062] hover:text-[#e0c17d] dark:text-[#e0c17d] dark:hover:text-[#f0d18d] hover:underline ml-1 inline-flex items-center"
-                  >
-                    {link.text} <ChevronRight className="h-3 w-3 ml-1" />
-                  </a>
-                )}
-              </p>
-            </div>
-          </div>
-        </>
-      )}
-    </div>
-  </motion.div>
-);
-
-interface RoomCardProps {
-  link: {
-    id: string;
-    title: string;
-    description: string;
-    url: string;
-    icon?: string;
-  };
-  getIcon: (iconName?: string) => React.ReactNode;
-}
-
-const RoomCard: React.FC<RoomCardProps> = ({ link, getIcon }) => (
-  <motion.div
-    key={link.id}
-    variants={statCard}
-    whileHover="hover"
-    className="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden border border-gray-100 dark:border-gray-700 hover:shadow-lg transition-all duration-300 h-full"
+/** A small chat-client window listing the real rooms (decorative). */
+const RoomsPreview = () => (
+  <div
+    aria-hidden="true"
+    className="overflow-hidden rounded-lg bg-[#1c1c20] shadow-xl ring-1 shadow-black/10 ring-black/10 dark:ring-white/10"
   >
-    <div className="p-4 sm:p-6 flex flex-col h-full">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="bg-[#D4B062] p-2 sm:p-3 rounded-full text-white flex-shrink-0">
-          {getIcon(link.icon)}
-        </div>
-        <h3 className="font-bold text-lg sm:text-xl text-magazine-navy dark:text-gray-100">
-          {link.title}
-        </h3>
-      </div>
-      <p className="text-gray-600 dark:text-gray-300 mb-4 sm:mb-6 leading-relaxed text-sm sm:text-base flex-grow">
-        {link.description}
-      </p>
-      <motion.a
-        href={link.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center text-[#D4B062] hover:text-[#e0c17d] dark:text-[#e0c17d] dark:hover:text-[#f0d18d] transition-colors font-medium mt-auto"
-        whileHover={{ x: 5 }}
-      >
-        Join Room <ExternalLink className="ml-2 h-4 w-4" />
-      </motion.a>
+    <div className="flex items-center gap-2 border-b border-white/5 bg-[#26262b] px-4 py-3">
+      <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
+      <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
+      <span className="h-3 w-3 rounded-full bg-[#28c840]" />
+      <span className="flex-1 text-center font-mono text-xs text-gray-400">
+        Sugar Labs on Matrix
+      </span>
     </div>
-  </motion.div>
+    <ul className="divide-y divide-white/5">
+      {matrixLinks.map((link, i) => (
+        <li key={link.id} className="flex items-center gap-3 px-4 py-3">
+          <span
+            className={cn(
+              'flex h-8 w-8 shrink-0 items-center justify-center rounded-md',
+              ROOM_ACCENTS[i % ROOM_ACCENTS.length],
+            )}
+          >
+            {ICONS[link.icon ?? 'message']}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-medium text-gray-100">
+              {link.title}
+            </span>
+            <span className="block truncate font-mono text-xs text-gray-500">
+              {roomAddress(link.url)}
+            </span>
+          </span>
+          {i === 0 && (
+            <span className="h-2 w-2 shrink-0 rounded-full bg-green-400" />
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
 );
 
-const Matrix: React.FC = () => {
-  const getIcon = (iconName?: string) => {
-    switch (iconName) {
-      case 'code':
-        return <Code className="h-5 w-5 sm:h-6 sm:w-6" />;
-      case 'terminal':
-        return <Terminal className="h-5 w-5 sm:h-6 sm:w-6" />;
-      case 'building':
-        return <Building className="h-5 w-5 sm:h-6 sm:w-6" />;
-      case 'message':
-        return <MessageCircle className="h-5 w-5 sm:h-6 sm:w-6" />;
-      default:
-        return <ExternalLink className="h-5 w-5 sm:h-6 sm:w-6" />;
-    }
-  };
-
-  const timelineSteps = [
-    {
-      step: 1,
-      title: 'Choose a Matrix client',
-      description:
-        'Element is the most popular Matrix client, available on web, desktop, iOS, and Android.',
-      icon: <Terminal className="h-5 w-5" />,
-      isLeft: true,
-      link: {
-        url: 'https://element.io/get-started',
-        text: 'element.io',
-      },
-    },
-    {
-      step: 2,
-      title: 'Create an account',
-      description:
-        "You can create an account on the Matrix.org homeserver or any other public homeserver. You'll need to provide a username and password.",
-      icon: <Building className="h-5 w-5" />,
-      isLeft: false,
-    },
-    {
-      step: 3,
-      title: 'Join our rooms',
-      description:
-        'Use the links in the section above to join our community rooms. You can also search for rooms within your Matrix client using the room addresses.',
-      icon: <MessageCircle className="h-5 w-5" />,
-      isLeft: true,
-    },
-    {
-      step: 4,
-      title: 'Engage with the community',
-      description:
-        'Introduce yourself, ask questions, share your expertise, and become an active part of our growing Matrix community.',
-      icon: <Code className="h-5 w-5" />,
-      isLeft: false,
-    },
-  ];
-
-  return (
-    <div className="min-h-screen flex flex-col font-sans bg-[#FFFEF9] dark:bg-gray-900">
-      <Header />
-      <main className="flex-grow">
-        {/* Hero Section*/}
-        <motion.section
-          initial="hidden"
-          animate="visible"
-          variants={subtleRise}
-          className="relative py-16 sm:py-20 md:py-28 overflow-hidden bg-gradient-to-b from-black via-gray-800 to-white"
-        >
-          <div className="absolute inset-0 z-0 overflow-hidden">
-            <div className="absolute inset-0 opacity-10"></div>
-            <div
-              className="absolute inset-0"
-              style={{
-                backgroundImage:
-                  'radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px)',
-                backgroundSize: '20px 20px',
-              }}
-            ></div>
-          </div>
-          <div className="container mx-auto px-4 md:px-6">
-            <div className="flex flex-col items-center text-center z-10 relative">
-              <motion.h1
-                className="font-black text-4xl sm:text-5xl md:text-6xl lg:text-7xl mb-4 sm:mb-6 text-white"
-                variants={headerReveal}
-              >
-                Matrix <span className="text-[#D4B062]">Chat</span>
-              </motion.h1>
-              <motion.div
-                className="w-16 sm:w-24 h-1 bg-[#D4B062] mb-4 sm:mb-6 rounded-full"
-                initial={{ width: 0 }}
-                animate={{ width: 96 }}
-                transition={{ duration: 0.8, delay: 0.3 }}
-              ></motion.div>
-              <motion.p
-                className="text-base sm:text-lg md:text-xl mb-8 sm:mb-10 text-gray-300 max-w-2xl leading-relaxed px-4"
-                variants={simpleFadeIn}
-              >
-                Connect with our vibrant community through Matrix — an open
-                network for secure, decentralized communication that puts you in
-                control.
-              </motion.p>
-              <motion.a
+const Matrix = () => (
+  <div className="flex min-h-screen flex-col bg-white dark:bg-gray-900">
+    <Header />
+    <main className="flex-grow">
+      {/* Hero */}
+      <section className="bg-linear-to-b from-white via-rose-50/70 to-white py-14 md:py-20 dark:from-gray-900 dark:via-ember-900 dark:to-gray-900">
+        <Container className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <div data-reveal className="text-center lg:text-left">
+            <p className="text-sm font-semibold tracking-wider text-red-600 uppercase dark:text-red-400">
+              Community chat
+            </p>
+            <h1 className="mt-3 text-gray-900 dark:text-white">
+              <span className="font-Caveat text-5xl font-bold md:text-6xl">
+                Chat with us on{' '}
+              </span>
+              <span className="font-Pacifico text-5xl text-red-500 md:text-6xl">
+                Matrix
+              </span>
+            </h1>
+            <p className="mx-auto mt-5 max-w-xl text-lg text-gray-600 lg:mx-0 dark:text-gray-300">
+              Our community talks on Matrix, an open network for secure,
+              decentralized communication that puts you in control.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
+              <a
                 href="#matrix-rooms"
-                className="bg-[#D4B062] hover:bg-white hover:text-black text-black font-medium px-6 sm:px-8 py-2.5 sm:py-3 rounded-full transition-all duration-300 shadow-lg hover:shadow-xl text-sm sm:text-base"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={(e) => {
-                  e.preventDefault();
-                  const element = document.getElementById('matrix-rooms');
-                  if (element) {
-                    element.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'start',
-                    });
-                  }
-                }}
+                className={buttonClasses('primary', 'lg')}
               >
-                Get Started
-              </motion.a>
+                Join a room
+              </a>
+              <a
+                href="#get-started"
+                className={buttonClasses('secondary', 'lg')}
+              >
+                New to Matrix?
+              </a>
             </div>
           </div>
-        </motion.section>
-
-        {/* Matrix Info */}
-        <motion.section
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          variants={fadeIn}
-          className="py-12 sm:py-16 bg-[#FFFEF9] dark:bg-gray-900"
-        >
-          <div className="container mx-auto px-4 md:px-6">
-            <div className="max-w-3xl mx-auto">
-              <motion.h2
-                className="text-2xl sm:text-3xl font-bold mb-6 text-magazine-navy dark:text-gray-100 border-b-2 border-[#D4B062] pb-2 inline-block"
-                variants={fadeIn}
-              >
-                What is Matrix?
-              </motion.h2>
-              <motion.div
-                className="space-y-4 text-base sm:text-lg leading-relaxed"
-                variants={fadeIn}
-              >
-                <p>
-                  Matrix is an open source project that publishes the Matrix
-                  open standard for secure, decentralized, real-time
-                  communication, and its Apache licensed reference
-                  implementations.
-                </p>
-                <p>
-                  It defines a set of open APIs for decentralized communication,
-                  suitable for securely publishing, persisting and subscribing
-                  to data over a global open federation of servers with no
-                  single point of control.
-                </p>
-                <p>
-                  Matrix can be used for instant messaging, VoIP/WebRTC
-                  signaling, IoT communication, and anywhere you need a standard
-                  HTTP API for publishing and subscribing to data while tracking
-                  the history and the current state.
-                </p>
-              </motion.div>
-            </div>
+          <div
+            data-reveal
+            style={{ '--i': 1 } as CSSProperties}
+            className="mx-auto w-full max-w-md"
+          >
+            <RoomsPreview />
           </div>
-        </motion.section>
+        </Container>
+      </section>
 
-        {/* Matrix Rooms */}
-        <motion.section
-          id="matrix-rooms"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          variants={staggerContainer}
-          className="py-12 sm:py-16 md:py-24 bg-[#FFFEF9] dark:bg-gray-900"
-        >
-          <div className="container mx-auto px-4 md:px-6">
-            <motion.div className="text-center mb-8 sm:mb-12" variants={fadeIn}>
-              <h2 className="text-2xl sm:text-3xl font-bold mb-3 text-magazine-navy dark:text-gray-100">
-                Join Our Matrix Rooms
-              </h2>
-              <div className="w-16 h-1 bg-[#D4B062] mx-auto rounded-full"></div>
-            </motion.div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
-              {matrixLinks.map((link) => (
-                <RoomCard key={link.id} link={link} getIcon={getIcon} />
-              ))}
-            </div>
+      {/* What is Matrix */}
+      <section className="py-14 md:py-20">
+        <Container>
+          <div data-reveal className="mx-auto mb-10 max-w-2xl text-center">
+            <h2 className="text-3xl font-semibold tracking-tight text-gray-900 md:text-4xl dark:text-white">
+              What is{' '}
+              <span className="text-red-600 dark:text-red-400">Matrix</span>?
+            </h2>
+            <p className="mt-3 text-gray-600 md:text-lg dark:text-gray-400">
+              A standard HTTP API for publishing and subscribing to data, used
+              for chat, calls and more, while keeping the history and current
+              state of every conversation.
+            </p>
           </div>
-        </motion.section>
+          <ul className="grid gap-4 md:grid-cols-3">
+            {features.map(({ icon: Icon, title, text }, i) => (
+              <li
+                key={title}
+                data-reveal
+                style={{ '--i': i } as CSSProperties}
+                className="rounded-xl border border-gray-200 bg-white p-6 transition-colors duration-200 hover:border-red-300 dark:border-gray-700/70 dark:bg-gray-800/50 dark:hover:border-red-500/50"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#FBEFE4] text-red-600 dark:bg-red-500/15 dark:text-red-400">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-4 text-lg font-semibold text-gray-900 dark:text-gray-100">
+                  {title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                  {text}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
 
-        {/* How to Get Started */}
-        <motion.section
-          id="get-started"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          variants={staggerContainer}
-          className="py-12 sm:py-16 bg-[#FFFEF9] dark:bg-gray-900"
-        >
-          <div className="container mx-auto px-4 md:px-6">
-            <motion.div className="text-center mb-8 sm:mb-12" variants={fadeIn}>
-              <h2 className="text-2xl sm:text-3xl font-bold mb-3 text-magazine-navy dark:text-gray-100">
-                How to Get Started with Matrix
-              </h2>
-              <div className="w-16 h-1 bg-[#D4B062] mx-auto rounded-full"></div>
-            </motion.div>
+      {/* Rooms */}
+      <section
+        id="matrix-rooms"
+        className="scroll-mt-20 bg-[#FDF6F0] py-14 md:py-20 dark:bg-ember-950"
+      >
+        <Container>
+          <div data-reveal className="mb-10 text-center">
+            <h2 className="font-Caveat text-5xl font-bold text-gray-900 md:text-6xl dark:text-white">
+              Join our rooms
+            </h2>
+            <p className="mt-2 text-gray-600 dark:text-gray-400">
+              Pick a room and say hello. Links open in your Matrix client.
+            </p>
+          </div>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {matrixLinks.map((link, i) => (
+              <li
+                key={link.id}
+                data-reveal
+                style={{ '--i': i } as CSSProperties}
+              >
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex h-full items-start gap-4 rounded-xl border border-gray-200 bg-white p-5 transition-colors duration-200 hover:border-red-300 dark:border-gray-700/70 dark:bg-gray-800/60 dark:hover:border-red-500/50"
+                >
+                  <span
+                    className={cn(
+                      'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg',
+                      ROOM_ACCENTS[i % ROOM_ACCENTS.length],
+                    )}
+                  >
+                    {ICONS[link.icon ?? 'message']}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2 text-lg font-semibold text-gray-900 transition-colors group-hover:text-red-600 dark:text-gray-100 dark:group-hover:text-red-400">
+                      {link.title}
+                      <ArrowUpRight
+                        className="h-4 w-4 text-gray-400 transition-colors group-hover:text-red-500"
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <span className="mt-0.5 block font-mono text-xs text-gray-500 dark:text-gray-400">
+                      {roomAddress(link.url)}
+                    </span>
+                    <span className="mt-2 block text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                      {link.description}
+                    </span>
+                  </span>
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
 
-            <div className="max-w-4xl mx-auto">
-              {/* Timeline container */}
-              <div className="relative">
-                <motion.div
-                  className="absolute left-1/2 transform -translate-x-1/2 w-1 bg-orange-500/70 hidden md:block"
-                  variants={lineAnimation}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true }}
-                  style={{
-                    background:
-                      'linear-gradient(to bottom, rgba(212,176,98,0.1), rgba(212,176,98,0.7), rgba(212,176,98,0.1))',
-                  }}
-                ></motion.div>
-
-                {/* Timeline items */}
-                <div className="space-y-8 md:space-y-16">
-                  {timelineSteps.map((step, index) => (
-                    <TimelineStep
-                      key={index}
-                      step={step.step}
-                      title={step.title}
-                      description={step.description}
-                      icon={step.icon}
-                      isLeft={step.isLeft}
-                      link={step.link}
-                    />
-                  ))}
+      {/* Getting started */}
+      <section id="get-started" className="scroll-mt-20 py-14 md:py-20">
+        <Container>
+          <div data-reveal className="mb-12 text-center">
+            <h2 className="text-3xl font-semibold tracking-tight text-gray-900 md:text-4xl dark:text-white">
+              New to{' '}
+              <span className="text-red-600 dark:text-red-400">Matrix</span>?
+            </h2>
+            <p className="mt-2 text-gray-600 dark:text-gray-400">
+              Four steps and you&apos;re in.
+            </p>
+          </div>
+          <ol className="relative grid gap-8 md:grid-cols-4 md:gap-6">
+            {/* Connector behind the step numbers (desktop) */}
+            <span
+              aria-hidden="true"
+              className="absolute top-5 right-[12.5%] left-[12.5%] hidden h-px bg-linear-to-r from-red-300 via-purple-300 to-blue-300 md:block dark:from-red-500/50 dark:via-purple-500/50 dark:to-blue-500/50"
+            />
+            {steps.map((step, i) => (
+              <li
+                key={step.title}
+                data-reveal
+                style={{ '--i': i } as CSSProperties}
+                className="relative flex gap-4 md:flex-col md:items-center md:text-center"
+              >
+                <span className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-500 text-sm font-semibold text-white ring-4 ring-white dark:ring-gray-900">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900 md:mt-4 dark:text-gray-100">
+                    {step.title}
+                  </h3>
+                  <p className="mt-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                    {step.description}
+                  </p>
+                  {step.link && (
+                    <ButtonLink
+                      href={step.link.url}
+                      variant="secondary"
+                      className="mt-3"
+                    >
+                      {step.link.text}
+                    </ButtonLink>
+                  )}
                 </div>
-              </div>
-            </div>
-          </div>
-        </motion.section>
-      </main>
-      <Footer />
-    </div>
-  );
-};
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </section>
+    </main>
+    <Footer />
+  </div>
+);
 
 export default Matrix;

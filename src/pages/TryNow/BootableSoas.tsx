@@ -1,8 +1,8 @@
+import { useState, type CSSProperties } from 'react';
+import { Link } from 'react-router-dom';
 import Header from '@/sections/Header';
 import Footer from '@/sections/Footer';
 import FeatureSection from '@/components/TryNow/FeatureSection';
-import { motion } from 'framer-motion';
-import { zoomFadeInAnimation } from '@/styles/Animations';
 import {
   bootableSoasData,
   logocardsdata,
@@ -12,7 +12,6 @@ import {
 import StepsToUse from '@/components/TryNow/StepsToUse';
 import { useScroll } from '@/components/TryNow/useScroll';
 import LogoCard from '@/components/TryNow/LogoCard';
-import { useState } from 'react';
 
 const BootableSoasPage = () => {
   const [selectedSteps, setSelectedSteps] = useState(SugarSteps[0]);
@@ -21,65 +20,68 @@ const BootableSoasPage = () => {
   return (
     <div>
       <Header />
-      <main className="container mx-auto px-4 sm:px-6 md:px-8 py-6">
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
         <FeatureSection data={bootableSoasData} />
 
-        <motion.img
+        <img
           src={mockupImage.path}
-          alt="BootableSoasMockup"
-          variants={zoomFadeInAnimation}
-          initial="initial"
-          animate="animate"
+          alt="Sugar on a Stick mockup"
+          loading="lazy"
+          decoding="async"
+          data-reveal
           className="w-[80%] mx-auto"
         />
 
-        <h2 className="text-3xl sm:text-4xl font-semibold border-b-2 border-gray-300 pb-2 font-[Caveat] text-center mx-auto w-fit mt-10">
+        <h2
+          data-reveal
+          className="text-3xl sm:text-4xl font-semibold border-b-2 border-gray-300 dark:border-gray-600 pb-2 font-[Caveat] text-center mx-auto w-fit mt-10 dark:text-white"
+        >
           Try it now!
         </h2>
 
-        <section className="w-[90%] mx-auto py-6 grid grid-cols-2 gap-6">
-          {logocardsdata.map((card, idx) => {
+        <section className="w-[90%] mx-auto py-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+          {logocardsdata.map((card, index) => {
             const key = card.title.replace(/^using\s+/i, '').toLowerCase();
-            const isSelected =
-              selectedSteps?.heading.toLowerCase().includes(key) || false;
             return (
-              <LogoCard
-                key={idx}
-                logo={card.logo}
-                title={card.title}
-                selected={isSelected}
-                onClick={() => {
-                  const found = SugarSteps.find(
-                    (g) =>
-                      g.heading.toLowerCase().includes(key) || g.is === key,
-                  );
-                  if (found) {
-                    setSelectedSteps(found);
-                    requestAnimationFrame(() => scrollToSteps());
-                  }
-                }}
-              />
+              <div
+                key={card.title}
+                data-reveal
+                style={{ '--i': index } as CSSProperties}
+                className="flex"
+              >
+                <LogoCard
+                  logo={card.logo}
+                  title={card.title}
+                  selected={selectedSteps.heading.toLowerCase().includes(key)}
+                  onClick={() => {
+                    const found = SugarSteps.find(
+                      (g) =>
+                        g.heading.toLowerCase().includes(key) || g.is === key,
+                    );
+                    if (found) {
+                      setSelectedSteps(found);
+                      requestAnimationFrame(scrollToSteps);
+                    }
+                  }}
+                />
+              </div>
             );
           })}
         </section>
-        {/* SugarSteps is an array; pass the first group object to StepsToUse */}
-        <div ref={stepsRef}>
-          <StepsToUse
-            key={selectedSteps?.heading || 'steps'}
-            {...selectedSteps}
-          />
+
+        <div ref={stepsRef} className="scroll-mt-20">
+          <StepsToUse key={selectedSteps.heading} {...selectedSteps} />
         </div>
-        <motion.div>
-          <p className="justify-self-center mt-4 text-2xl text-gray-700">
-            Cut to the chase and get your pre-installed Sugar on a Stick{' '}
-            <a
-              className="text-blue-700 hover:underline font-semibold"
-              href={'/Products'}
-            >
-              now!
-            </a>
-          </p>
-        </motion.div>
+
+        <p className="mt-4 text-center text-xl md:text-2xl text-gray-700 dark:text-gray-300">
+          Cut to the chase and get your pre-installed Sugar on a Stick{' '}
+          <Link
+            className="link-underline text-blue-700 font-semibold dark:text-blue-400"
+            to="/products"
+          >
+            now!
+          </Link>
+        </p>
       </main>
       <Footer />
     </div>

@@ -1,9 +1,15 @@
 /**
- * More page utility functions
- * Optimized version using shared utilities
+ * "More" page utility functions.
+ *
+ * The handful of "more" pages are loaded in parallel once per session and
+ * cached as a promise so concurrent callers share a single load.
  */
 
-import { parseFrontmatter } from '@/utils/posts-utils';
+import {
+  fileNameFromPath,
+  frontmatterToString,
+  parseFrontmatter,
+} from '@/utils/frontmatter';
 
 export interface MorePage {
   id: string;
@@ -16,93 +22,83 @@ export interface MorePage {
   category?: string;
 }
 
-/**
- * Convert frontmatter value to string
- */
-const frontmatterToString = (
-  value: string | string[] | undefined,
-  fallback = '',
-): string =>
-  Array.isArray(value) ? value.join(' ').trim() : value?.trim() || fallback;
+const moreFiles = import.meta.glob<string>(
+  '@/constants/MarkdownFiles/more/*.md',
+  { query: '?raw', import: 'default' },
+);
 
-/**
- * Fetch and parse all markdown files for more pages
- */
-export const fetchMorePages = async (): Promise<MorePage[]> => {
-  try {
-    const markdownFiles = import.meta.glob(
-      '@/constants/MarkdownFiles/more/*.md',
-      {
-        query: '?raw',
-        import: 'default',
+let pagesPromise: Promise<MorePage[]> | null = null;
+
+const loadPages = async (): Promise<MorePage[]> => {
+  const pages = await Promise.all(
+    Object.entries(moreFiles).map(
+      async ([filePath, load]): Promise<MorePage | null> => {
+        try {
+          const { frontmatter, content } = parseFrontmatter(await load());
+          const id = fileNameFromPath(filePath);
+          return {
+            id,
+            title: frontmatterToString(frontmatter.title, 'Untitled'),
+            content,
+            slug: frontmatterToString(frontmatter.slug, id),
+            category: frontmatterToString(
+              frontmatter.category,
+              'Uncategorized',
+            ),
+          };
+        } catch (error) {
+          console.error(`Error processing ${filePath}:`, error);
+          return null;
+        }
       },
-    );
+    ),
+  );
 
-    const allPages: MorePage[] = [];
-
-    for (const [filePath, importFn] of Object.entries(markdownFiles)) {
-      try {
-        const fileContent = await importFn();
-        const { frontmatter, content } = parseFrontmatter(
-          fileContent as string,
-        );
-        const fileName = filePath.split('/').pop()?.replace('.md', '') || '';
-
-        const page: MorePage = {
-          id: fileName,
-          title: frontmatterToString(frontmatter.title, 'Untitled'),
-          content,
-          slug: frontmatterToString(frontmatter.slug, fileName),
-          category: frontmatterToString(frontmatter.category, 'Uncategorized'),
-        };
-
-        allPages.push(page);
-      } catch (error) {
-        console.error(`Error processing ${filePath}:`, error);
-      }
-    }
-
-    return allPages.sort((a, b) => a.title.localeCompare(b.title));
-  } catch (error) {
-    console.error('Error fetching more pages:', error);
-    return [];
-  }
+  return pages
+    .filter((page): page is MorePage => page !== null)
+    .sort((a, b) => a.title.localeCompare(b.title));
 };
 
 /**
- * Get a single more page by its slug
+ * All "more" pages, sorted by title. Cached for the session.
+ */
+export const fetchMorePages = async (): Promise<MorePage[]> => {
+  if (!pagesPromise) {
+    pagesPromise = loadPages().catch((error) => {
+      console.error('Error fetching more pages:', error);
+      pagesPromise = null;
+      return [];
+    });
+  }
+  // Return a copy so callers can sort/mutate without touching the cache.
+  return [...(await pagesPromise)];
+};
+
+/**
+ * Get a single "more" page by its slug.
  */
 export const getMorePageBySlug = async (
   slug: string,
-): Promise<MorePage | null> => {
-  const allPages = await fetchMorePages();
-  return allPages.find((page) => page.slug === slug) || null;
-};
+): Promise<MorePage | null> =>
+  (await fetchMorePages()).find((page) => page.slug === slug) ?? null;
 
 /**
- * Group more pages by categories
+ * Group "more" pages by category. Includes an "All" bucket.
  */
 export const getMorePagesByCategory = async (): Promise<
   Record<string, MorePage[]>
 > => {
   const allPages = await fetchMorePages();
   const pagesByCategory: Record<string, MorePage[]> = { All: allPages };
-
-  allPages.forEach((page) => {
+  for (const page of allPages) {
     const category = page.category || 'Uncategorized';
-    if (!pagesByCategory[category]) {
-      pagesByCategory[category] = [];
-    }
-    pagesByCategory[category].push(page);
-  });
-
+    (pagesByCategory[category] ??= []).push(page);
+  }
   return pagesByCategory;
 };
 
 /**
- * Get default page slug (first page alphabetically)
+ * Default page slug (first page alphabetically).
  */
-export const getDefaultMorePageSlug = async (): Promise<string | null> => {
-  const allPages = await fetchMorePages();
-  return allPages.length > 0 ? allPages[0].slug : null;
-};
+export const getDefaultMorePageSlug = async (): Promise<string | null> =>
+  (await fetchMorePages())[0]?.slug ?? null;

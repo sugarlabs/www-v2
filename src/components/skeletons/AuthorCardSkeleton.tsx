@@ -1,26 +1,8 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 
-interface AuthorCardSkeletonProps {
-  index?: number;
-}
-
-const AuthorCardSkeleton: React.FC<AuthorCardSkeletonProps> = ({
-  index = 0,
-}) => {
+const AuthorCardSkeleton: React.FC = () => {
   return (
-    <motion.div
-      className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl dark:shadow-2xl dark:shadow-black/20 flex flex-col relative overflow-hidden"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: 0.5,
-        delay: index * 0.1,
-      }}
-    >
-      {/* Shimmer effect overlay */}
-      <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/10 dark:via-white/5 to-transparent" />
-
+    <div className="bg-white dark:bg-gray-800 rounded-md shadow-sm flex flex-col">
       <div className="flex flex-col items-center p-6 text-center flex-1">
         {/* Avatar skeleton */}
         <div className="flex-shrink-0 mb-4">
@@ -45,11 +27,11 @@ const AuthorCardSkeleton: React.FC<AuthorCardSkeletonProps> = ({
 
         {/* Stats badges skeleton */}
         <div className="flex flex-wrap justify-center gap-2 mt-auto">
-          <div className="h-7 bg-gray-300 dark:bg-gray-700 rounded-full w-28 animate-pulse" />
-          <div className="h-7 bg-gray-300 dark:bg-gray-700 rounded-full w-24 animate-pulse" />
+          <div className="h-7 bg-gray-300 dark:bg-gray-700 rounded w-28 animate-pulse" />
+          <div className="h-7 bg-gray-300 dark:bg-gray-700 rounded w-24 animate-pulse" />
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 
