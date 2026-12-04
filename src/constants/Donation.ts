@@ -26,7 +26,7 @@ export const donationData: donationData = {
 
 export const IMPACT_STATS = [
   {
-    value: '300+',
+    value: '380+',
     title: 'Educational Tools',
     description:
       "We've created over three-hundred tools for learning that are used around the globe, helping students develop critical thinking and technical skills.",
@@ -46,6 +46,10 @@ export const IMPACT_STATS = [
 ];
 
 export const FINANCIAL_FILINGS = [
+  {
+    year: '2025',
+    link: '/assets/990s/2025-Form-990EZ-client-copy.pdf',
+  },
   {
     year: '2024',
     link: '/assets/990s/2024-Form-990EZ.pdf',

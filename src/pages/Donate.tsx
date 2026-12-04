@@ -181,15 +181,22 @@ const Donate = () => {
                 Our 990 Tax Filings
               </h3>
 
-              {/* Six filings: 2 / 3 / 6 columns all divide evenly, no orphans */}
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+              {/* The latest filing is a wide tile so the rest fill whole rows. */}
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
                 {FINANCIAL_FILINGS.map((filing, index) => (
-                  <li key={filing.year}>
+                  <li
+                    key={filing.year}
+                    className={index === 0 ? 'col-span-2' : undefined}
+                  >
                     <a
                       href={filing.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group relative flex h-full flex-col rounded-lg border border-gray-200 bg-white p-4 transition-colors duration-200 hover:border-red-300 focus-visible:border-red-300 dark:border-gray-700/70 dark:bg-gray-800/50 dark:hover:border-red-500/50"
+                      className={`group relative flex h-full flex-col rounded-lg border p-4 transition-colors duration-200 hover:border-red-300 focus-visible:border-red-300 dark:hover:border-red-500/50 ${
+                        index === 0
+                          ? 'border-rose-200 bg-linear-to-br from-[#FDF4EC] to-[#F8DCCB] dark:border-gray-700/70 dark:from-ember-900 dark:to-gray-800/60'
+                          : 'border-gray-200 bg-white dark:border-gray-700/70 dark:bg-gray-800/50'
+                      }`}
                     >
                       <span className="flex items-center justify-between">
                         <span className="inline-flex items-center gap-1 rounded bg-[#FBEFE4] px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-red-600 uppercase transition-colors duration-200 group-hover:bg-red-100 dark:bg-red-500/15 dark:text-red-400">

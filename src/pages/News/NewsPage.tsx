@@ -15,10 +15,13 @@ import {
 } from '@/utils/posts-utils';
 import Header from '@/sections/Header';
 import Footer from '@/sections/Footer';
-import { Grid3X3, List, Search, Tag, Info, X } from 'lucide-react';
+import { Grid3X3, List, Mail, Search, Tag, Info, X } from 'lucide-react';
 import PostCard from '@/components/PostCard';
 import Pagination from '@/components/Pagination';
 import { categoryToPath } from '@/components/news/postPath';
+
+/** Category of the Sweet Spot newsletter, pinned after All with a label. */
+const NEWSLETTER_CATEGORY = 'SWEET SPOT';
 
 type ViewMode = 'grid' | 'list';
 const VIEW_KEY = 'sugarlabs_news_view_preference';
@@ -122,10 +125,14 @@ const NewsPage: React.FC = () => {
   }, []);
 
   const sortedCategories = useMemo(() => {
+    // The newsletter (Sweet Spot) sits right after All.
     const others = categories
-      .filter((c) => c !== 'All')
+      .filter((c) => c !== 'All' && c !== NEWSLETTER_CATEGORY)
       .sort((a, b) => a.localeCompare(b));
-    return ['All', ...others];
+    const newsletter = categories.includes(NEWSLETTER_CATEGORY)
+      ? [NEWSLETTER_CATEGORY]
+      : [];
+    return ['All', ...newsletter, ...others];
   }, [categories]);
 
   // Filtering runs on a deferred copy so typing stays responsive.
@@ -329,13 +336,32 @@ const NewsPage: React.FC = () => {
                       type="button"
                       onClick={() => handleCategoryClick(cat)}
                       aria-pressed={activeCategory === cat}
-                      className={`shrink-0 whitespace-nowrap min-h-11 px-4 py-2 rounded text-sm font-medium cursor-pointer transition-colors duration-150 ${
+                      className={`inline-flex items-center shrink-0 whitespace-nowrap min-h-11 px-4 py-2 rounded text-sm font-medium cursor-pointer transition-colors duration-150 ${
                         activeCategory === cat
                           ? 'bg-brand-600 text-white'
                           : 'bg-gray-100 dark:bg-gray-700 dark:text-gray-300 text-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600'
                       }`}
                     >
-                      {cat}
+                      {cat === NEWSLETTER_CATEGORY ? (
+                        <span className="inline-flex items-center gap-2">
+                          <Mail
+                            className={`h-4 w-4 ${activeCategory === cat ? 'text-white' : 'text-red-500 dark:text-red-400'}`}
+                            aria-hidden="true"
+                          />
+                          {cat}
+                          <span
+                            className={`border-l pl-2 text-[10px] font-semibold tracking-widest uppercase ${
+                              activeCategory === cat
+                                ? 'border-white/30 text-white/80'
+                                : 'border-gray-300 text-red-600 dark:border-gray-500 dark:text-red-400'
+                            }`}
+                          >
+                            Newsletter
+                          </span>
+                        </span>
+                      ) : (
+                        cat
+                      )}
                       {activeCategory === cat && (
                         <span className="ml-2 text-xs bg-white/25 text-white rounded px-2 py-0.5">
                           {(postsByCategory[cat] || []).length}
@@ -371,7 +397,7 @@ const NewsPage: React.FC = () => {
               <h2 className="text-4xl md:text-5xl font-Caveat text-blue-600 dark:text-blue-400 mb-2 break-words">
                 {activeCategory} {searchTerm && `· "${searchTerm}"`}
               </h2>
-              <p className="text-gray-600 dark:text-gray-400 flex items-center justify-center gap-2">
+              <p className="text-gray-600 dark:text-gray-400 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
                 <span>{filteredPosts.length} articles found</span>
                 {searchTerm && (
                   <button
@@ -380,6 +406,15 @@ const NewsPage: React.FC = () => {
                     className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 underline text-sm"
                   >
                     Clear search
+                  </button>
+                )}
+                {activeCategory !== 'All' && (
+                  <button
+                    type="button"
+                    onClick={() => handleCategoryClick('All')}
+                    className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 underline text-sm"
+                  >
+                    Remove filters
                   </button>
                 )}
               </p>
@@ -422,15 +457,26 @@ const NewsPage: React.FC = () => {
                           ? `No articles match "${searchTerm}" in this category.`
                           : 'There are no articles in this category yet.'}
                       </p>
-                      {searchTerm && (
-                        <button
-                          type="button"
-                          onClick={() => updateSearch('')}
-                          className="px-6 py-3 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
-                        >
-                          Clear Search
-                        </button>
-                      )}
+                      <div className="flex flex-wrap items-center justify-center gap-3">
+                        {searchTerm && (
+                          <button
+                            type="button"
+                            onClick={() => updateSearch('')}
+                            className="px-6 py-3 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                          >
+                            Clear Search
+                          </button>
+                        )}
+                        {activeCategory !== 'All' && (
+                          <button
+                            type="button"
+                            onClick={() => handleCategoryClick('All')}
+                            className="px-6 py-3 bg-gray-100 text-gray-800 rounded hover:bg-gray-200 transition-colors dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                          >
+                            Remove filters
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ) : (

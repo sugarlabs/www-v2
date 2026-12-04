@@ -80,9 +80,6 @@ const Donation: React.FC = () => {
 
         {/* Newsletter Subscription Section */}
         <div className="mt-16">
-          <p className="mb-4 inline-block rounded-full bg-red-600 px-3 py-1 text-xs font-extrabold tracking-widest text-white uppercase">
-            Our newsletter
-          </p>
           <label
             htmlFor="newsletter-email"
             className="block text-lg text-gray-800 dark:text-gray-300"

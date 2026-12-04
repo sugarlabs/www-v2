@@ -106,16 +106,16 @@ const NavDropdown = ({
         {isActive && (
           // pt-2 instead of a margin keeps the hover area continuous.
           <m.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 10 }}
-            transition={{ duration: 0.2 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.15 }}
             className="absolute top-full left-0 z-50 pt-2"
           >
             <ul
               id={menuId}
               role="menu"
-              className="w-56 overflow-hidden rounded-xl bg-white py-2 shadow-xl ring-1 ring-black dark:bg-gray-800 dark:ring-white/15"
+              className="w-56 rounded-md border border-gray-200 bg-white py-2 shadow-lg dark:border-gray-700 dark:bg-gray-800"
             >
               {items.map((item, index) => {
                 const active = isPathActive(pathname, item.path);
@@ -135,20 +135,12 @@ const NavDropdown = ({
                         }
                       }}
                       aria-current={active ? 'page' : undefined}
-                      className={`group flex min-h-11 items-center px-4 text-sm transition-colors duration-200 hover:bg-gray-50 hover:text-blue-600 dark:hover:bg-gray-700 dark:hover:text-blue-400 ${
+                      className={`flex min-h-11 items-center px-4 text-sm transition-colors duration-150 hover:bg-gray-50 hover:text-brand-600 dark:hover:bg-gray-700 dark:hover:text-brand-300 ${
                         active
-                          ? 'bg-gray-50 text-blue-600 dark:bg-gray-700 dark:text-blue-400'
+                          ? 'bg-brand-50 font-medium text-brand-700 dark:bg-gray-700 dark:text-brand-300'
                           : 'text-gray-700 dark:text-gray-300'
                       }`}
                     >
-                      <span
-                        aria-hidden="true"
-                        className={`mr-2 h-2 w-2 rounded-full bg-blue-600 transition-all duration-200 dark:bg-blue-400 ${
-                          active
-                            ? 'scale-100 opacity-100'
-                            : 'scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100'
-                        }`}
-                      />
                       {item.label}
                     </Link>
                   </li>

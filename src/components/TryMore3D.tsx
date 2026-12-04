@@ -1,24 +1,33 @@
 import { Marquee } from '@/components/magicui/Marquee';
 import { tryMoreActivities } from '@/constants/TryMore3D';
 
-/** Four columns for the tilted 3D marquee. */
-const COLUMN_COUNT = 4;
-const columns = Array.from({ length: COLUMN_COUNT }, (_, c) =>
-  tryMoreActivities.filter((_, i) => i % COLUMN_COUNT === c),
-);
+/** Four dense columns (each holds half the list) for the tilted marquee. */
+const half = Math.ceil(tryMoreActivities.length / 2);
+const firstHalf = tryMoreActivities.slice(0, half);
+const secondHalf = tryMoreActivities.slice(half);
+const columns = [
+  firstHalf,
+  secondHalf,
+  firstHalf.slice().reverse(),
+  secondHalf.slice().reverse(),
+];
+
+const ACTIVITIES_URL = 'https://v4.activities.sugarlabs.org/';
 
 const ActivityTile = ({
   img,
   title,
   description,
+  buttonText,
 }: {
   img: string;
   title: string;
   description: string;
+  buttonText: string;
 }) => (
-  <figure className="w-36 overflow-hidden rounded-md border p-4 border-gray-950/10 bg-white/60 dark:border-gray-50/10 dark:bg-gray-50/10 flex flex-col items-center text-center">
+  <figure className="flex w-36 flex-col items-center overflow-hidden rounded-xl border border-gray-950/10 bg-gray-950/[.01] p-4 text-center transition-colors duration-200 hover:bg-gray-950/5 dark:border-gray-50/10 dark:bg-gray-50/10 dark:hover:bg-gray-50/15">
     <img
-      className="w-12 h-12 mb-2"
+      className="mb-2 h-12 w-12"
       alt=""
       src={img}
       width={48}
@@ -29,9 +38,20 @@ const ActivityTile = ({
     <figcaption className="text-lg font-semibold text-gray-900 dark:text-white">
       {title}
     </figcaption>
-    <p className="text-xs font-medium text-gray-600 dark:text-white/60">
+    <p className="text-xs font-medium text-gray-600 dark:text-white/50">
       {description}
     </p>
+    {/* The marquee repeats every card, so these stay out of the tab order;
+        the "Go to Sugar Activity page" link is the keyboard route. */}
+    <a
+      href={ACTIVITIES_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      tabIndex={-1}
+      className="mt-4 rounded-lg border border-gray-950 px-3 py-1 text-sm font-medium text-gray-900 transition-colors duration-150 hover:bg-gray-950 hover:text-white dark:border-gray-50 dark:text-white dark:hover:bg-gray-50 dark:hover:text-gray-900"
+    >
+      {buttonText}
+    </a>
   </figure>
 );
 
@@ -63,7 +83,10 @@ export function TryMore() {
         </div>
 
         {/* Mobile/tablet: one horizontal row */}
-        <div className="lg:hidden w-full overflow-hidden mask-r-from-80% mask-l-from-80%">
+        <div
+          aria-hidden="true"
+          className="lg:hidden w-full overflow-hidden mask-r-from-80% mask-l-from-80%"
+        >
           <Marquee pauseOnHover className="[--duration:50s]">
             {tryMoreActivities.map((activity) => (
               <ActivityTile key={activity.title} {...activity} />
@@ -72,21 +95,24 @@ export function TryMore() {
         </div>
 
         {/* Desktop: four vertical marquees, tilted in 3D (the original look) */}
-        <div className="hidden lg:flex relative w-1/2 h-[30rem] items-center justify-center overflow-hidden [perspective:300px] mask-t-from-75% mask-b-from-75% mask-l-from-85% mask-r-from-85%">
+        <div
+          aria-hidden="true"
+          className="hidden lg:flex relative w-1/2 h-[30rem] items-center justify-center overflow-hidden [perspective:300px] mask-t-from-85% mask-b-from-85%"
+        >
           <div
             className="flex gap-4"
             style={{
-              transform:
-                'translateX(-30px) translateZ(-60px) rotateX(10deg) rotateY(-5deg) rotateZ(10deg)',
+              transform: 'rotateX(10deg) rotateY(-5deg) rotateZ(10deg)',
             }}
           >
             {columns.map((column, c) => (
               <Marquee
                 key={c}
                 vertical
-                reverse={c % 2 === 1}
+                reverse={c === 1 || c === 2}
                 pauseOnHover
-                className="[--duration:25s]"
+                repeat={4}
+                className="[--duration:20s]"
               >
                 {column.map((activity) => (
                   <ActivityTile key={activity.title} {...activity} />
