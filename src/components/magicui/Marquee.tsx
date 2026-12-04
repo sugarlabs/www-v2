@@ -33,7 +33,9 @@ export function Marquee({
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const el = ref.current;
+    // Inside a 3D-transformed parent the observer can't see the element
+    // itself, so a wrapper can opt in as the visibility target.
+    const el = ref.current?.closest('[data-marquee-viewport]') ?? ref.current;
     if (!el) return;
     const observer = new IntersectionObserver(
       ([entry]) => setVisible(entry.isIntersecting),

@@ -97,6 +97,7 @@ export function TryMore() {
         {/* Desktop: four vertical marquees, tilted in 3D (the original look) */}
         <div
           aria-hidden="true"
+          data-marquee-viewport
           className="hidden lg:flex relative w-1/2 h-[30rem] items-center justify-center overflow-hidden [perspective:300px] mask-t-from-85% mask-b-from-85%"
         >
           <div
