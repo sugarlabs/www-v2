@@ -1,0 +1,1 @@
+var e=(e,t)=>!t?.length||!e?e:[...t].sort((e,t)=>t.text.length-e.text.length).reduce((e,{text:t,url:n})=>{let r=t.replace(/[.*+?^${}()|[\]\\]/g,`\\$&`),i=new RegExp(r,`g`);return e.replace(i,`<a href="${n}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline dark:text-blue-400">${t}</a>`)},e);export{e as t};

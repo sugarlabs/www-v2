@@ -1,0 +1,2 @@
+var e=e=>{let t=/^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/.exec(e);if(!t)return{frontmatter:{},content:e};let[,n,r]=t,i={};for(let e of n.split(`
+`)){let t=e.indexOf(`:`);if(t===-1)continue;let n=e.slice(0,t).trim(),r=e.slice(t+1).trim();(r.startsWith(`"`)&&r.endsWith(`"`)||r.startsWith(`'`)&&r.endsWith(`'`))&&(r=r.slice(1,-1)),i[n]=n===`tags`&&r?r.split(`,`).map(e=>e.trim()):r}return{frontmatter:i,content:r}},t=(e,t=``)=>Array.isArray(e)?e.join(` `).trim():e?.trim()||t,n=e=>e.split(`/`).pop()?.replace(/\.md$/,``)||``;export{t as n,e as r,n as t};
