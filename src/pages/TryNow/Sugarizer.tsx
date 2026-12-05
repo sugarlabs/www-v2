@@ -9,18 +9,18 @@ import {
 } from '@/constants/TryNowData/sugarizerData';
 
 const SugarizerPage = () => (
-  <div className="relative">
-    {/* Decorative illustration (hidden on small screens where it overlaps text) */}
-    <img
-      src="/assets/FloatingSVGs/sugarizer-1.svg"
-      alt=""
-      aria-hidden="true"
-      className="hidden md:block absolute top-[28vh] left-[30vw] z-[-1] pointer-events-none w-[clamp(100px,10vw,180px)]"
-    />
-
+  <div>
     <Header />
     <main className="page-fade mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-      <FeatureSection data={sugarizerData} />
+      <FeatureSection
+        data={sugarizerData}
+        decorations={[
+          {
+            src: '/assets/FloatingSVGs/sugarizer-1.svg',
+            className: '-top-14 -left-8 w-[clamp(80px,8vw,140px)]',
+          },
+        ]}
+      />
 
       <img
         src={mockupImage.path}

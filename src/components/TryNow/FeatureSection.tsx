@@ -11,7 +11,19 @@ interface FeatureData {
   note?: string;
 }
 
-const FeatureSection = ({ data }: { data: FeatureData }) => (
+/** Decorative image tucked behind a corner of the carousel. */
+export interface Decoration {
+  src: string;
+  className: string;
+}
+
+const FeatureSection = ({
+  data,
+  decorations = [],
+}: {
+  data: FeatureData;
+  decorations?: Decoration[];
+}) => (
   <section className="w-[90%] mx-auto py-10 flex flex-col md:flex-row items-center gap-10">
     {/* Left Side: Text Content */}
     <div className="w-full md:w-1/2 text-center md:text-left">
@@ -29,15 +41,29 @@ const FeatureSection = ({ data }: { data: FeatureData }) => (
       </p>
     </div>
 
-    {/* Right Side: Image Carousel */}
-    <div className="w-full md:w-1/2">
-      {data.images && data.images.length > 0 ? (
-        <ImageCarousel images={data.images} priority />
-      ) : (
-        <div className="w-full max-w-lg h-64 bg-gray-300 dark:bg-gray-700 rounded-md flex items-center justify-center">
-          <p className="text-gray-500 dark:text-gray-400">No Image Available</p>
-        </div>
-      )}
+    {/* Right Side: Image Carousel. Decorations are anchored to it, so they
+        stay clear of the text at every screen size. */}
+    <div className="relative w-full md:w-1/2">
+      {decorations.map((decoration) => (
+        <img
+          key={decoration.src}
+          src={decoration.src}
+          alt=""
+          aria-hidden="true"
+          className={`pointer-events-none absolute hidden md:block ${decoration.className}`}
+        />
+      ))}
+      <div className="relative">
+        {data.images && data.images.length > 0 ? (
+          <ImageCarousel images={data.images} priority />
+        ) : (
+          <div className="w-full max-w-lg h-64 bg-gray-300 dark:bg-gray-700 rounded-md flex items-center justify-center">
+            <p className="text-gray-500 dark:text-gray-400">
+              No Image Available
+            </p>
+          </div>
+        )}
+      </div>
     </div>
 
     {/* Optional Note */}
