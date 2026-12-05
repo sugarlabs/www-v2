@@ -15,9 +15,10 @@ const pages: RouteObject[] = [
   { path: '/leadership', lazy: page(() => import('@/pages/About/Leadership')) },
   { path: '/contact-us', lazy: page(() => import('@/pages/About/ContactUs')) },
   { path: '/faqs', lazy: page(() => import('@/pages/About/FAQs')) },
-  { path: '/news', lazy: page(() => import('@/pages/News/NewsPage')) },
+  // One route for /news and /news/:category, so moving between them (the
+  // search box writes /news/all?q=...) keeps the page mounted and focused.
   {
-    path: '/news/:category',
+    path: '/news/:category?',
     lazy: page(() => import('@/pages/News/NewsPage')),
   },
   {

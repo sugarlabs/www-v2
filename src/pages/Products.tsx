@@ -7,10 +7,22 @@ const ProductsPage = () => (
     <Header />
     <main>
       <div className="bg-linear-to-b from-[#FDF1E8] to-white dark:from-ember-900 dark:to-gray-900">
-        <h1 className="mx-auto max-w-7xl px-4 pt-10 pb-4 text-center font-[Oswald] text-6xl font-extralight tracking-wide sm:px-6 sm:text-7xl md:pt-14 md:text-8xl lg:px-8 lg:text-9xl">
-          <span className="text-black dark:text-white">OUR</span>{' '}
-          <span className="text-red-500 dark:text-red-400">MERCHANDISE</span>
-        </h1>
+        <div className="mx-auto max-w-7xl px-4 pt-12 pb-2 text-center sm:px-6 md:pt-16 lg:px-8">
+          <p className="font-AnonymousPro text-sm tracking-wide text-[#975555] md:text-base dark:text-[#E8B9A0]">
+            wear sugar labs
+          </p>
+          <h1 className="mt-2 text-gray-900 dark:text-white">
+            <span className="font-Pacifico text-5xl text-red-500 md:text-6xl dark:text-red-400">
+              Our
+            </span>{' '}
+            <span className="font-Caveat text-6xl font-bold md:text-7xl">
+              merchandise
+            </span>
+          </h1>
+          <p className="mx-auto mt-4 max-w-xl font-Roboto text-base leading-relaxed text-gray-600 md:text-lg dark:text-gray-400">
+            Every purchase supports Sugar Labs, a US-based 501(c)(3) nonprofit.
+          </p>
+        </div>
       </div>
       <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
         <Product />
