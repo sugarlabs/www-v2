@@ -189,7 +189,7 @@ const NewsPage: React.FC = () => {
     return (
       <>
         <Header />
-        <div className="min-h-screen bg-linear-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-950 dark:to-ember-900">
+        <div className="min-h-screen page-fade">
           <div className="container mx-auto px-4 py-20 text-center">
             <h1 className="text-5xl md:text-6xl font-bold font-Caveat text-blue-600 dark:text-blue-400 mb-8">
               NEWS
@@ -230,7 +230,7 @@ const NewsPage: React.FC = () => {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-linear-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-950 dark:to-ember-900">
+      <main className="min-h-screen page-fade">
         <section className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
           <div className="container mx-auto px-4 pt-12 pb-8 md:pt-20 md:pb-12">
             <div className="text-center max-w-4xl mx-auto">

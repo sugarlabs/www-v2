@@ -10,7 +10,7 @@ const TrySugar = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-grow bg-white dark:bg-gray-900 px-4 py-4">
+      <main className="page-fade flex-grow bg-white dark:bg-gray-900 px-4 py-4">
         <div className="max-w-6xl mx-auto space-y-8">
           <button
             type="button"
@@ -21,7 +21,7 @@ const TrySugar = () => {
             Back
           </button>
 
-          <Try />
+          <Try headingLevel="h1" />
         </div>
       </main>
       <Footer />

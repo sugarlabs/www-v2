@@ -148,6 +148,10 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    /* Paint the canvas in the page colour and stop the rubber-band bounce,
+       so phones never flash a blank strip past the header or footer. */
+    background-color: var(--background);
+    overscroll-behavior-y: none;
   }
 
   body {
@@ -238,37 +242,22 @@ html.theme-reveal.theme-collapse::view-transition-old(root) {
   animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Ring riding the circle's edge, fading as it travels. */
-#theme-ring {
-  position: fixed;
-  z-index: 2147483647;
-  pointer-events: none;
-  border: 6px solid #3a6cf0;
-  border-radius: 50%;
-  opacity: 0;
+/* Soft peach wash at the top of inner pages, fading into whatever page
+   colour sits below. A border-image fill paints edge to edge from any box
+   (boxed or full width) without creating a stacking context. */
+:root {
+  --page-fade: #fdf1e8;
 }
-
-#theme-ring.theme-ring--out {
-  animation: theme-ring 600ms cubic-bezier(0.33, 0, 0.2, 1) both;
+.dark {
+  --page-fade: #2c1f1a;
 }
-
-#theme-ring.theme-ring--in {
-  animation: theme-ring 600ms cubic-bezier(0.33, 0, 0.2, 1) reverse both;
-}
-
-@keyframes theme-ring {
-  from {
-    transform: scale(0);
-    opacity: 0.8;
-  }
-  to {
-    transform: scale(1);
-    opacity: 0;
-  }
+.page-fade {
+  border-image: linear-gradient(var(--page-fade), transparent 28rem) fill 0 /
+    0 / 0 100vw;
 }
 
 /* Freeze the live page underneath while the snapshot animates. */
-html.theme-reveal *:not(#theme-ring),
+html.theme-reveal *,
 html.theme-reveal *::before,
 html.theme-reveal *::after {
   transition: none !important;

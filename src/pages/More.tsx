@@ -82,7 +82,7 @@ const MorePage: React.FC = () => {
   return (
     <>
       <Header />
-      <div className="container mx-auto px-4 py-8 mt-10">
+      <div className="page-fade container mx-auto px-4 pt-18 pb-8">
         {/* Navigation Header */}
         <div className="mb-8">
           <Link
@@ -92,9 +92,9 @@ const MorePage: React.FC = () => {
             <ArrowLeft className="h-5 w-5 mr-2" aria-hidden="true" />
             Back to Home
           </Link>
-          <h2 className="text-3xl font-bold border-b-2 border-red-500 pb-2 text-gray-900 dark:text-gray-100 break-words">
+          <h1 className="text-3xl font-bold border-b-2 border-red-500 pb-2 text-gray-900 dark:text-gray-100 break-words">
             {page ? page.title : 'Page Not Found'}
-          </h2>
+          </h1>
         </div>
 
         <div className="flex flex-col md:flex-row gap-8">

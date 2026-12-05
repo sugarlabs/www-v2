@@ -13,7 +13,7 @@ const AboutUs = () => (
   <div className="min-h-screen bg-white dark:bg-gray-900">
     <Header />
 
-    <main className="w-full">
+    <main className="page-fade w-full">
       <HeroSection />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

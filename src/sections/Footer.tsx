@@ -77,7 +77,7 @@ const Footer = () => {
             </h2>
 
             {/* Social Links */}
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4 md:gap-6 mb-6 sm:mb-8">
+            <div className="mb-6 grid w-fit grid-cols-4 gap-3 sm:mb-8 sm:grid-cols-8">
               {socialLinks.map((social) => (
                 <a
                   key={social.href}

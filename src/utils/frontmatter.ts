@@ -20,7 +20,21 @@ export const parseFrontmatter = (
   const [, frontmatterString, mainContent] = match;
   const frontmatter: Frontmatter = {};
 
+  let listKey: string | null = null;
+
   for (const line of frontmatterString.split('\n')) {
+    // YAML block list under an empty key, e.g.
+    //   tags:
+    //     - gsoc25
+    const item = /^\s+-\s+(.*)$/.exec(line);
+    if (listKey && item) {
+      const value = item[1].trim().replace(/^(["'])(.*)\1$/, '$2');
+      const list = frontmatter[listKey];
+      frontmatter[listKey] = [...(Array.isArray(list) ? list : []), value];
+      continue;
+    }
+    listKey = null;
+
     const colonIndex = line.indexOf(':');
     if (colonIndex === -1) continue;
 
@@ -33,6 +47,8 @@ export const parseFrontmatter = (
     ) {
       value = value.slice(1, -1);
     }
+
+    if (!value) listKey = key;
 
     frontmatter[key] =
       key === 'tags' && value
