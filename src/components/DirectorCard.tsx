@@ -173,7 +173,7 @@ const DirectorCard = ({ director }: DirectorCardProps) => {
             // focus ring flashes on open (Tab still reaches the button).
             dialog.focus();
           }}
-          className="link-underline mt-auto self-start text-sm font-medium text-blue-600 dark:text-blue-400"
+          className="link-underline mt-auto self-start py-1.5 text-sm font-medium text-blue-600 dark:text-blue-400"
         >
           Read full bio
         </button>

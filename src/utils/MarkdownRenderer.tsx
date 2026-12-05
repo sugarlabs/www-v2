@@ -431,7 +431,7 @@ const CodeBlock = (props: React.ComponentPropsWithoutRef<'pre'>) => {
           <span aria-live="polite">{copied ? 'Copied!' : 'Copy'}</span>
         </button>
       </div>
-      <div className="overflow-x-auto [scrollbar-color:rgb(255_255_255/.2)_transparent]">
+      <div className="relative overflow-x-auto [scrollbar-color:rgb(255_255_255/.2)_transparent]">
         <pre
           {...rest}
           ref={preRef}
@@ -532,7 +532,7 @@ const COMPONENTS: Components = {
   ),
   img: MarkdownImage,
   table: (props) => (
-    <div className="my-6 overflow-x-auto rounded-md border border-gray-200 shadow-sm dark:border-gray-700">
+    <div className="relative my-6 overflow-x-auto rounded-md border border-gray-200 shadow-sm dark:border-gray-700">
       <table
         {...omitNode(props)}
         className="min-w-full divide-y divide-gray-200 dark:divide-gray-700"
