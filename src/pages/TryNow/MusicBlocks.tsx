@@ -14,21 +14,16 @@ import {
   musicBlocksLogoCards,
   teamMembers,
   numberedCards1,
-  numberedCards2,
 } from '@/constants/TryNowData/musicBlocksData';
 
-const floatingSvgs = [
+const heroDecorations = [
   {
     src: '/assets/FloatingSVGs/music-block-1.svg',
-    className: 'top-[10vh] left-[30vw] w-[clamp(100px,10vw,180px)]',
-  },
-  {
-    src: '/assets/FloatingSVGs/music-block-2.svg',
-    className: 'top-[65vh] right-[50vw] w-[clamp(80px,9vw,160px)]',
+    className: '-top-12 -left-6 w-[clamp(80px,8vw,140px)]',
   },
   {
     src: '/assets/FloatingSVGs/music-block-3.svg',
-    className: 'top-[10vh] right-[15vw] w-[clamp(90px,10vw,170px)]',
+    className: '-top-8 -right-8 w-[clamp(80px,8vw,140px)]',
   },
 ];
 
@@ -36,21 +31,10 @@ const headingClasses =
   'text-3xl sm:text-4xl font-semibold border-b-2 border-gray-300 dark:border-gray-600 pb-2 font-[Caveat] text-center mx-auto w-fit mt-10 dark:text-white';
 
 const MusicBlocksPage = () => (
-  <div className="relative">
-    {/* Decorative illustrations (hidden on small screens where they overlap text) */}
-    {floatingSvgs.map((svg) => (
-      <img
-        key={svg.src}
-        src={svg.src}
-        alt=""
-        aria-hidden="true"
-        className={`hidden md:block absolute z-[-1] pointer-events-none ${svg.className}`}
-      />
-    ))}
-
+  <div>
     <Header />
     <main className="page-fade mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-      <FeatureSection data={musicBlocksData} />
+      <FeatureSection data={musicBlocksData} decorations={heroDecorations} />
 
       <p className="flex justify-center flex-wrap">
         <span className="text-[#436EA6]">Learn music</span>
@@ -72,7 +56,13 @@ const MusicBlocksPage = () => (
         />
       </div>
 
-      <div data-reveal className="w-[80%] mx-auto flex justify-center">
+      <div data-reveal className="relative w-[64%] mx-auto">
+        <img
+          src="/assets/FloatingSVGs/music-block-2.svg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-6 -left-12 hidden w-[clamp(70px,7vw,130px)] md:block"
+        />
         <img
           src={mockupImage.path}
           alt="Music Blocks mockup"
@@ -80,7 +70,7 @@ const MusicBlocksPage = () => (
           height={1185}
           loading="lazy"
           decoding="async"
-          className="w-[80%] mx-auto"
+          className="relative w-full"
         />
       </div>
 
@@ -115,21 +105,19 @@ const MusicBlocksPage = () => (
         child's education
       </h2>
 
-      {[numberedCards1, numberedCards2].map((cards, row) => (
-        <div key={row} className="grid md:grid-cols-3 gap-8 mt-12">
-          {cards.map((card, index) => (
-            <NumberedCard
-              key={card.number}
-              index={index}
-              number={card.number}
-              title={card.title}
-              description={card.description}
-              image={card.image}
-              borderColor={card.borderColor}
-            />
-          ))}
-        </div>
-      ))}
+      <div className="grid md:grid-cols-3 gap-8 mt-12">
+        {numberedCards1.map((card, index) => (
+          <NumberedCard
+            key={card.number}
+            index={index}
+            number={card.number}
+            title={card.title}
+            description={card.description}
+            image={card.image}
+            borderColor={card.borderColor}
+          />
+        ))}
+      </div>
 
       <TeamSection members={teamMembers} />
 

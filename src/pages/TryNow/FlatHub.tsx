@@ -29,25 +29,23 @@ const steps: { title: string; cards: StepCard[] }[] = [
 ];
 
 const FlatHubPage = () => (
-  <div className="relative">
-    {/* Decorative illustrations (hidden on small screens where they overlap text) */}
-    <img
-      src="/assets/FloatingSVGs/flathub-1.svg"
-      alt=""
-      aria-hidden="true"
-      className="hidden md:block absolute top-[15vh] left-[35vw] z-[-1] pointer-events-none w-[clamp(100px,10vw,150px)]"
-    />
-    <img
-      src="/assets/FloatingSVGs/flathub-2.svg"
-      alt=""
-      aria-hidden="true"
-      className="hidden md:block absolute top-[65vh] right-[50vw] z-[-1] pointer-events-none w-[clamp(40px,9vw,160px)]"
-    />
-
+  <div>
     <Header />
 
     <main className="page-fade mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-      <FeatureSection data={flathubData} />
+      <FeatureSection
+        data={flathubData}
+        decorations={[
+          {
+            src: '/assets/FloatingSVGs/flathub-1.svg',
+            className: '-top-12 -left-6 w-[clamp(80px,8vw,130px)]',
+          },
+          {
+            src: '/assets/FloatingSVGs/flathub-2.svg',
+            className: '-bottom-10 -right-8 w-[clamp(60px,7vw,120px)]',
+          },
+        ]}
+      />
 
       {flathubSections.map((section, index) => (
         <Paragraph
