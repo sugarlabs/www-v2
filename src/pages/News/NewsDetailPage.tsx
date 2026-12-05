@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import ShareModal from '@/components/ShareModal';
 import { Share2 } from 'lucide-react';
-import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
+import { useParams, useLocation, Link } from 'react-router-dom';
+import { useGoBack } from '@/lib/useGoBack';
 import { getPostBySlug, Post } from '@/utils/posts-utils';
 import Header from '@/sections/Header';
 import Footer from '@/sections/Footer';
@@ -13,7 +14,6 @@ const NewsDetailPage: React.FC = () => {
   const [shareModalOpen, setShareModalOpen] = useState(false);
 
   const { slug, category } = useParams<{ slug?: string; category?: string }>();
-  const navigate = useNavigate();
   const location = useLocation();
   const [post, setPost] = useState<Post | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -52,16 +52,16 @@ const NewsDetailPage: React.FC = () => {
     loadPost();
   }, [slug]);
 
-  const handleGoBack = useCallback(() => {
-    const search = location.search || '';
-    // Prefer the category in the URL. If absent, derive from the post's category; fallback to 'all'.
-    const derivedCategory = category
-      ? category
-      : post?.category
+  // Back to wherever the reader came from (a tag, an author, a news page);
+  // opened directly, fall back to the post's category.
+  const handleGoBack = useGoBack(
+    `/news/${
+      category ??
+      (post?.category
         ? post.category.toLowerCase().replace(/\s+/g, '-')
-        : 'all';
-    navigate(`/news/${derivedCategory}${search}`);
-  }, [navigate, category, location.search, post?.category]);
+        : 'all')
+    }${location.search}`,
+  );
 
   if (isLoading && !post) {
     return (
@@ -101,7 +101,7 @@ const NewsDetailPage: React.FC = () => {
   return (
     <>
       <Header />
-      <article className="container mx-auto px-4 py-8 max-w-4xl bg-white dark:bg-gray-900 mt-10 rounded-md">
+      <article className="page-fade container mx-auto px-4 pt-18 pb-8 max-w-4xl bg-white dark:bg-gray-900 rounded-md">
         {/* Back button */}
         <button
           type="button"

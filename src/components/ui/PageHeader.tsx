@@ -21,10 +21,7 @@ const PageHeader = ({
   className,
 }: PageHeaderProps) => (
   <header
-    className={cn(
-      'border-b border-gray-200 bg-gray-50 py-12 md:py-16 dark:border-gray-800 dark:bg-gray-900',
-      className,
-    )}
+    className={cn('bg-gray-50 py-12 md:py-16 dark:bg-gray-900', className)}
   >
     <Container>
       {eyebrow && (

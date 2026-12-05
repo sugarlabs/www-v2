@@ -26,7 +26,7 @@ const Volunteer = () => {
   return (
     <div className="min-h-screen bg-linear-to-b from-white to-rose-50/40 dark:from-gray-900 dark:to-ember-900">
       <Header />
-      <main className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center px-4 py-6 sm:px-6 lg:px-8">
+      <main className="page-fade mx-auto flex w-full max-w-7xl flex-col items-center justify-center px-4 py-6 sm:px-6 lg:px-8">
         <JoinToggle />
 
         {/* Content Section */}

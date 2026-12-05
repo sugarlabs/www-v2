@@ -504,7 +504,14 @@ const styled = <T extends keyof React.JSX.IntrinsicElements>(
 };
 
 const COMPONENTS: Components = {
-  h1: createHeading('h1'),
+  // The page already renders the title as its h1, so a markdown "# ..."
+  // keeps the h1 look but is an h2 in the outline.
+  h1: Object.assign(
+    (props: React.ComponentPropsWithoutRef<'h2'>) => (
+      <h2 {...omitNode(props)} className={HEADING_CLASSES.h1} />
+    ),
+    { displayName: 'Markdown(h1)' },
+  ),
   h2: createHeading('h2'),
   h3: createHeading('h3'),
   h4: createHeading('h4'),

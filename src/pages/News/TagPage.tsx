@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useGoBack } from '@/lib/useGoBack';
 import { ArrowLeft, Tag, Filter, BookOpen, TrendingUp } from 'lucide-react';
 
 import Header from '@/sections/Header';
@@ -19,6 +20,7 @@ const ITEMS_PER_PAGE = 8;
 const TagPage: React.FC = () => {
   const { tag } = useParams<{ tag: string }>();
   const navigate = useNavigate();
+  const goBack = useGoBack('/news');
 
   const [posts, setPosts] = useState<PostMetaData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -108,12 +110,12 @@ const TagPage: React.FC = () => {
   return (
     <>
       <Header />
-      <div className="min-h-screen bg-linear-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <div className="min-h-screen page-fade">
         <div className="container mx-auto px-4 py-8 max-w-7xl">
           {/* Back Button */}
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={goBack}
             className="mb-6 px-4 py-2 min-h-11 flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors rounded hover:bg-blue-50 dark:hover:bg-blue-900/30"
           >
             <ArrowLeft className="h-5 w-5 mr-2" aria-hidden="true" />

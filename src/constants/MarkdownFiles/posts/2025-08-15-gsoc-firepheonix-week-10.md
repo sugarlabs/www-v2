@@ -8,7 +8,7 @@ author: "@/constants/MarkdownFiles/authors/shubham-singh.md"
 tags:   
   - gsoc25
   - sugarlabs
-  - week09
+  - week10
   - firepheonix
 image: "assets/Images/GSOC.webp"
 ---

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useGoBack } from '@/lib/useGoBack';
 import { ArrowLeft, BookOpen, User, Building } from 'lucide-react';
 
 import Header from '@/sections/Header';
@@ -31,6 +32,7 @@ const SORT_OPTIONS: SortOption[] = [
 const AuthorPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const goBack = useGoBack('/authors');
 
   const [author, setAuthor] = useState<Author | null>(null);
   const [posts, setPosts] = useState<PostMetaData[]>([]);
@@ -79,7 +81,7 @@ const AuthorPage: React.FC = () => {
     return (
       <>
         <Header />
-        <div className="min-h-screen bg-linear-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
+        <div className="min-h-screen page-fade">
           <div className="container mx-auto px-4 py-8 max-w-7xl">
             {/* Author Profile Skeleton */}
             <AuthorProfileSkeleton />
@@ -131,12 +133,12 @@ const AuthorPage: React.FC = () => {
   return (
     <>
       <Header />
-      <div className="min-h-screen bg-linear-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
+      <div className="min-h-screen page-fade">
         <div className="container mx-auto px-4 py-8 max-w-7xl">
           {/* Back Button */}
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={goBack}
             className="mb-6 px-4 py-2 min-h-11 flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors rounded hover:bg-blue-50 dark:hover:bg-blue-900/30"
           >
             <ArrowLeft className="h-5 w-5 mr-2" aria-hidden="true" />

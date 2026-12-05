@@ -64,6 +64,8 @@ const pages: RouteObject[] = [
 const router = createBrowserRouter([
   {
     Component: RootLayout,
+    // Pages are lazy chunks; render nothing for the moment they take to load.
+    HydrateFallback: () => null,
     children: [...redirectRoutes, ...pages],
   },
 ]);

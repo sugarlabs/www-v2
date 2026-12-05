@@ -6,7 +6,7 @@ import { ButtonLink } from '@/components/ui/Button';
 const NotFoundPage = () => (
   <div className="flex min-h-screen flex-col bg-[#FFFEF9] font-sans dark:bg-gray-900">
     <Header />
-    <main className="flex flex-grow items-center bg-linear-to-b from-white to-rose-50/40 dark:from-gray-900 dark:to-ember-900 py-16 md:py-24">
+    <main className="flex flex-grow items-center page-fade py-16 md:py-24">
       <Container className="text-center">
         <p className="font-Pacifico text-6xl text-red-500 md:text-7xl dark:text-red-400">
           404

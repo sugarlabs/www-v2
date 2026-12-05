@@ -97,14 +97,16 @@ const MobileCarousel = ({ items }: { items: ReactNode[] }) => {
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         </button>
 
-        <div className="flex flex-col items-center">
-          <div className="flex items-center">
+        {/* min-w-0 lets the dots squeeze on very narrow phones instead of
+            pushing the next arrow off-screen. */}
+        <div className="flex min-w-0 flex-col items-center">
+          <div className="flex max-w-full items-center">
             {items.map((_, index) => (
               <button
                 key={index}
                 type="button"
                 onClick={() => setCurrent(index)}
-                className="flex min-h-11 min-w-6 items-center justify-center"
+                className="flex min-h-11 w-6 min-w-0 shrink items-center justify-center"
                 aria-label={`Go to slide ${index + 1}`}
                 aria-current={current === index}
               >
@@ -145,21 +147,23 @@ const TryHeader = ({
   rest,
   quote,
   children,
+  as: Heading = 'h2',
 }: {
+  as?: 'h1' | 'h2';
   highlight: string;
   rest: string;
   quote: string;
   children: ReactNode;
 }) => (
   <header data-reveal className="space-y-3 sm:space-y-4 md:space-y-6">
-    <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold flex flex-col sm:flex-row items-start sm:items-center">
+    <Heading className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold flex flex-col sm:flex-row items-start sm:items-center">
       <span className="text-white bg-[#975555] px-2 py-1 rounded inline-block">
         {highlight}
       </span>
       <span className="text-black dark:text-white sm:ml-2 mt-1 sm:mt-0">
         {rest}
       </span>
-    </h2>
+    </Heading>
     <div className="space-y-2 sm:space-y-3 md:space-y-4">
       <p className="text-[#975555] dark:text-rose-300 text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold leading-tight">
         &quot;{quote}&quot;
@@ -171,7 +175,8 @@ const TryHeader = ({
   </header>
 );
 
-const Try: React.FC = () => {
+/** `headingLevel="h1"` when Try is the page itself (/try-sugar). */
+const Try = ({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2' }) => {
   const tryCards = TryCardData.map((card) => (
     <TryCard key={card.title} {...card} />
   ));
@@ -183,6 +188,7 @@ const Try: React.FC = () => {
     <div className="bg-[#F6DEC9] dark:bg-ember-950 px-4 sm:px-6 lg:px-8 py-12 md:py-16">
       <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
         <TryHeader
+          as={headingLevel}
           highlight="EXPERIENCE"
           rest="SUGAR"
           quote="Our educational tools can be experienced in a number of ways. Try the ones that are best for you!"

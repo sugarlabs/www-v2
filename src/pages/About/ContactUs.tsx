@@ -58,7 +58,7 @@ const ContactUs = () => {
   return (
     <div className="min-h-screen bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100">
       <Header />
-      <main className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <main className="page-fade mx-auto flow-root w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Hero Section */}
         <section className="mx-auto my-8 flex max-w-5xl flex-col items-center justify-between gap-6 md:flex-row">
           <div className="text-left md:w-1/2 md:pr-8">

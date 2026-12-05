@@ -129,7 +129,7 @@ const Matrix = () => (
     <Header />
     <main className="flex-grow">
       {/* Hero */}
-      <section className="bg-linear-to-b from-white via-rose-50/70 to-white py-14 md:py-20 dark:from-gray-900 dark:via-ember-900 dark:to-gray-900">
+      <section className="page-fade py-14 md:py-20">
         <Container className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div data-reveal className="text-center lg:text-left">
             <p className="text-sm font-semibold tracking-wider text-red-600 uppercase dark:text-red-400">

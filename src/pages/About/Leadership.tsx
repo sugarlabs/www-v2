@@ -28,7 +28,7 @@ const Leadership = () => {
   return (
     <div className="bg-white dark:bg-gray-900">
       <Header />
-      <main className="bg-white px-4 py-16 sm:px-6 md:py-24 lg:px-8 dark:bg-gray-900">
+      <main className="page-fade bg-white px-4 py-16 sm:px-6 md:py-24 lg:px-8 dark:bg-gray-900">
         <div className="mx-auto max-w-7xl">
           {/* Section header */}
           <div data-reveal className="mb-12 text-center md:mb-16">

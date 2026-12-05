@@ -276,7 +276,7 @@ const AuthorsPage: React.FC = () => {
   return (
     <div className="bg-white dark:bg-gray-900 min-h-screen">
       <Header />
-      <section className="py-16 md:py-24 px-4 bg-white dark:bg-gray-900">
+      <section className="page-fade py-16 md:py-24 px-4 bg-white dark:bg-gray-900">
         <div className="container mx-auto max-w-6xl">
           {/* Page Header */}
           <div className="text-center mb-16">

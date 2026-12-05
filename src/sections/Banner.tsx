@@ -115,7 +115,7 @@ const PromoBanner = ({
         />
       ))}
 
-      <Container className="relative flex items-end gap-2 py-3 md:items-center md:gap-6">
+      <Container className="relative flex items-center gap-6 py-3">
         {/* Full slide: the old message leaves one side while the new one
             comes in from the other (direction follows next/previous). */}
         <div className="grid min-w-0 flex-1 overflow-hidden">
@@ -143,7 +143,7 @@ const PromoBanner = ({
                     {current.title}
                   </p>
                   {current.description && (
-                    <p className="line-clamp-2 text-sm text-gray-700 md:line-clamp-1 dark:text-gray-300">
+                    <p className="line-clamp-3 text-sm text-gray-700 md:line-clamp-1 dark:text-gray-300">
                       {current.description}
                     </p>
                   )}
@@ -157,11 +157,17 @@ const PromoBanner = ({
                   {current.buttonText}
                 </ButtonLink>
               )}
+              {/* Phones: keep a bottom row for the controls even without a button */}
+              {!(current.buttonText && current.buttonLink) && (
+                <div aria-hidden="true" className="h-11 md:hidden" />
+              )}
             </m.div>
           </AnimatePresence>
         </div>
 
-        <div className="-mr-2 flex shrink-0 items-center">
+        {/* Phones: controls sit in the bottom row beside the button, so the
+            text above can use the full width. */}
+        <div className="absolute right-2 bottom-3 flex shrink-0 items-center sm:right-4 md:static md:-mr-2">
           {shouldRotate && (
             <>
               <button
