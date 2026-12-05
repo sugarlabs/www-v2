@@ -190,30 +190,3 @@ export const numberedCards1 = [
     borderColor: '#FFED51',
   },
 ];
-
-export const numberedCards2 = [
-  {
-    number: '1',
-    title: 'You can create music through programming!',
-    description:
-      'Rhythms and melodies can be created intuitively, so anyone can easily create original music.',
-    image: '',
-    borderColor: '#F8251F',
-  },
-  {
-    number: '2',
-    title: 'You can study math!',
-    description:
-      "Since musical elements such as 'note length' and 'performance speed' are controlled numerically, students will develop mathematical literacy.",
-    image: '',
-    borderColor: '#F8251F',
-  },
-  {
-    number: '3',
-    title: 'You can show your work all over the world!',
-    description:
-      'You can publish your work on a dedicated cloud. Download the work you like and collaborate with friends around the world.',
-    image: '',
-    borderColor: '#F8251F',
-  },
-];
