@@ -329,7 +329,7 @@ const NewsPage: React.FC = () => {
                   </h3>
                 </div>
                 {/* One scrollable row on mobile, wrapping rows from sm up. */}
-                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+                <div className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
                   {sortedCategories.map((cat) => (
                     <button
                       key={cat}

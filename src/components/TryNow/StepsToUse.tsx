@@ -21,7 +21,7 @@ const CommandBlock = ({ command }: { command: string }) => {
 
   return (
     <div className="mt-4 flex items-stretch rounded-md border border-gray-700 bg-gray-900 text-left text-gray-100">
-      <pre className="min-w-0 flex-1 overflow-x-auto px-4 py-3 font-mono text-sm">
+      <pre className="relative min-w-0 flex-1 overflow-x-auto px-4 py-3 font-mono text-sm">
         <code>{`$ ${command}`}</code>
       </pre>
       <button

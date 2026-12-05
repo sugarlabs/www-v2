@@ -26,12 +26,12 @@ const Footer = () => {
             <h2 className="mb-5 text-lg font-bold text-white sm:mb-6 sm:text-xl after:mt-2 after:block after:h-0.5 after:w-8 after:rounded-full after:bg-blue-500">
               Resources
             </h2>
-            <ul className="space-y-2 sm:space-y-3">
+            <ul className="sm:space-y-1">
               {resourceLinks.map((link) => (
                 <li key={link.to}>
                   <Link
                     to={`${link.to}`}
-                    className="link-underline hover:text-white"
+                    className="link-underline inline-block py-1 hover:text-white"
                   >
                     {link.text}
                   </Link>
@@ -45,7 +45,7 @@ const Footer = () => {
             <h2 className="mb-5 text-lg font-bold text-white sm:mb-6 sm:text-xl after:mt-2 after:block after:h-0.5 after:w-8 after:rounded-full after:bg-purple-500">
               Development
             </h2>
-            <ul className="space-y-2 sm:space-y-3">
+            <ul className="sm:space-y-1">
               {developmentLinks.map((link) => (
                 <li key={link.to || link.href}>
                   {link.href ? (
@@ -53,14 +53,14 @@ const Footer = () => {
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="link-underline hover:text-white"
+                      className="link-underline inline-block py-1 hover:text-white"
                     >
                       {link.text}
                     </a>
                   ) : (
                     <Link
                       to={`${link.to}`}
-                      className="link-underline hover:text-white"
+                      className="link-underline inline-block py-1 hover:text-white"
                     >
                       {link.text}
                     </Link>
@@ -139,7 +139,7 @@ const Footer = () => {
             <Link
               key={link.to}
               to={`${link.to}`}
-              className="link-underline justify-self-start hover:text-white text-xs sm:text-sm"
+              className="link-underline justify-self-start py-1 hover:text-white text-xs sm:text-sm"
             >
               {link.text}
             </Link>
