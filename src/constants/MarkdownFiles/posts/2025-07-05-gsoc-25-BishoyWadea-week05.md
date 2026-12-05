@@ -31,7 +31,7 @@ image: "assets/Images/GSOC.webp"
 
 1. **add video in help button**  
    - commit: [modify code to handle help videos](https://github.com/Bishoywadea/Soma-Cube/commit/63a7daaa8009f5f54791cdf9081e765846135f70)
-![illistration tutorial video](https://github.com/Bishoywadea/Soma-Cube/blob/main/help.mp4)
+[Watch the tutorial video](https://github.com/Bishoywadea/Soma-Cube/blob/05f7ae58de627720d165df7967624e7228fefd46/help.mp4)
 ---
 
 ### *Goal 2: Start implementing Fifteen Puzzle Game*
@@ -40,7 +40,7 @@ image: "assets/Images/GSOC.webp"
     - commit: [add basic board UI](https://github.com/Bishoywadea/FifteenPuzzle/commit/ee2a8ec0a87949a93f0093b558de5d760ef66d59)
     - commit: [add animation for the board](https://github.com/Bishoywadea/FifteenPuzzle/commit/a09f407451cb0772eff80d605509854d76522d17)
 
-![image for board UI](https://github.com/Bishoywadea/FifteenPuzzle/blob/main/screenshots/en/01.webp?raw=true)
+![image for board UI](https://raw.githubusercontent.com/Bishoywadea/FifteenPuzzle/556c277c963e36fa555b13af09cfc32c0014831d/screenshots/en/01.png)
 
 2. **Core Logic & Gameplay**
     - Added full logic for tile shifting, move counting, and puzzle completion detection.
@@ -50,8 +50,8 @@ image: "assets/Images/GSOC.webp"
     - Introduced help instructions and integrated the help button into the top toolbar for easier access.
     - commit: [add help button](https://github.com/Bishoywadea/FifteenPuzzle/commit/494f212f83e469fe2f3c24dd54e398c903a77dcc)
 
-![image for help panel](https://github.com/Bishoywadea/FifteenPuzzle/blob/main/screenshots/en/02.webp?raw=true)
-![image for success animation](https://github.com/Bishoywadea/FifteenPuzzle/blob/main/screenshots/en/03.webp?raw=true)
+![image for help panel](https://raw.githubusercontent.com/Bishoywadea/FifteenPuzzle/556c277c963e36fa555b13af09cfc32c0014831d/screenshots/en/02.png)
+![image for success animation](https://raw.githubusercontent.com/Bishoywadea/FifteenPuzzle/556c277c963e36fa555b13af09cfc32c0014831d/screenshots/en/03.png)
 
 
 ---

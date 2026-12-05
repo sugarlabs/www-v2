@@ -120,7 +120,7 @@ This week, I tested out different voices of Kokoro in two different ways:
 
     This could be super useful for building *personas* in Speak, as each persona could have a unique voice!
 
-    ![Image showing how the waveforms are combined](https://github.com/mebinthattil/Kokoro-FastAPI/raw/master/assets/voice_analysis.webp)
+    ![Image showing how the waveforms are combined](https://raw.githubusercontent.com/mebinthattil/Kokoro-FastAPI/a7bd383b2d1ac33cc1f3b62791bd13f97dd633c2/assets/voice_analysis.png)
 
 **Links:**
 - [Streamlit web app](https://newstreamlit-frontend.blackpond-9921706d.eastus.azurecontainerapps.io/)
