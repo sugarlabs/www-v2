@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{Rt as t,Vt as n}from"./index-ynlAdhSV.js";var r=e(n(),1),i=e=>{let n=t();return(0,r.useCallback)(()=>{(window.history.state?.idx??0)>0?n(-1):n(e)},[n,e])};export{i as t};
