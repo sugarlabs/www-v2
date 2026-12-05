@@ -7,6 +7,8 @@ export const redirectMap: Record<string, string> = {
   '/community-news': '/news/community-news',
   '/volunteering': '/volunteer',
   '/music-blocks': '/musicblocks',
+  // Posts credited to the organisation have no author page.
+  '/authors/sugar-labs': '/about-us',
 
   // Example redirects:
   // '/old-path-1': '/new-path-1',
