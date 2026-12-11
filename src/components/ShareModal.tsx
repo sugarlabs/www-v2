@@ -119,26 +119,18 @@ const ShareModal: React.FC<ShareModalProps> = ({
   excerpt,
 }) => {
   const titleId = useId();
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (!open) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
 
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
-
-    const handleEscKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-
-    window.addEventListener('keydown', handleEscKey);
-    return () => {
-      window.removeEventListener('keydown', handleEscKey);
-      previouslyFocused?.focus();
-    };
-  }, [open, onClose]);
-
-  if (!open) return null;
+    if (open && !dialog.open) {
+      dialog.showModal();
+    } else if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
 
   const handleWebShare = () => {
     if (navigator.share) {
@@ -149,20 +141,20 @@ const ShareModal: React.FC<ShareModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
       }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-md bg-transparent p-0 backdrop:bg-black/50"
     >
-      <div
-        className="relative w-full max-w-sm mx-auto bg-linear-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 rounded-md shadow-lg p-7 border border-blue-100 dark:border-gray-700"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-      >
+      <div className="relative bg-linear-to-br from-blue-50 via-white to-green-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 rounded-md shadow-lg p-7 border border-blue-100 dark:border-gray-700">
         <button
-          ref={closeRef}
           type="button"
           className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-300 rounded-full cursor-pointer transition-colors duration-150"
           onClick={onClose}
@@ -213,7 +205,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
           ))}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 };
 
