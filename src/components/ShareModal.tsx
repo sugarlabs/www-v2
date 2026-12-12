@@ -12,7 +12,14 @@ const shareOptions = [
   {
     name: 'Copy Link',
     action: async (url: string) => {
-      await navigator.clipboard.writeText(url);
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        toast.error(
+          'Could not copy the link. Select and copy it from the dialog.',
+        );
+        return;
+      }
       toast.success('Link copied to clipboard!', {
         duration: 3000,
         icon: null,
