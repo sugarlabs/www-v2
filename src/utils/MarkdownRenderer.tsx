@@ -656,8 +656,17 @@ const ImageLightbox = ({
 /* Renderer                                                           */
 /* ------------------------------------------------------------------ */
 
+/** Resolve a fragment even when it contains a literal percent sign. */
+const decodeFragment = (fragment: string): string => {
+  try {
+    return decodeURIComponent(fragment);
+  } catch {
+    return fragment;
+  }
+};
+
 const scrollToHash = () => {
-  const id = decodeURIComponent(window.location.hash.slice(1));
+  const id = decodeFragment(window.location.hash.slice(1));
   if (!id) return;
   document.getElementById(id)?.scrollIntoView({ block: 'start' });
 };
@@ -706,14 +715,15 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
 
       const anchor = target.closest<HTMLAnchorElement>('a[href^="#"]');
       if (anchor) {
-        const id = decodeURIComponent(anchor.getAttribute('href')!.slice(1));
+        const hash = anchor.hash;
+        const id = decodeFragment(hash.slice(1));
         const destination = id && document.getElementById(id);
         if (destination) {
           e.preventDefault();
           window.history.pushState(
             null,
             '',
-            `${window.location.pathname}${window.location.search}#${id}`,
+            `${window.location.pathname}${window.location.search}${hash}`,
           );
           destination.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
