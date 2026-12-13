@@ -16,7 +16,7 @@ export const developerLinks: DeveloperLink[] = [
   {
     name: 'Developer Guide',
     description: 'Set up your environment and make your first contribution.',
-    url: 'https://github.com/sugarlabs/sugar-docs/blob/master/README.md/',
+    url: 'https://github.com/sugarlabs/docs/blob/master/src/contributing.md',
     icon: '/assets/LinksLogos/github.svg',
   },
   {
@@ -46,7 +46,7 @@ export const developerLinks: DeveloperLink[] = [
   {
     name: 'Code of Conduct',
     description: 'How we work together and keep the community welcoming.',
-    url: 'https://github.com/sugarlabs/sugar-docs/blob/master/src/CODE_OF_CONDUCT.md',
+    url: 'https://github.com/sugarlabs/docs/blob/master/src/CODE_OF_CONDUCT.md',
     icon: '/assets/LinksLogos/conduct.svg',
   },
 ];
