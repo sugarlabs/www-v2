@@ -100,7 +100,7 @@ const faqs: FAQ[] = [
   {
     question: 'What is Sugar on a Stick?',
     answer:
-      'Sugar on a Stick (SoaS) is a version of Sugar that can run from a bootable USB drive. It allows users to try Sugar without installing anything on their computer. Learn more at https://www.sugarlabs.org/sugarizer/',
+      'Sugar on a Stick (SoaS) runs Sugar from a bootable USB drive so you can try it without installing it on your computer. Get the Fedora Sugar on a Stick Spin at https://fedoraproject.org/spins/soas/download/',
     category: 'installation',
   },
   {
