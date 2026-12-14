@@ -49,7 +49,6 @@ const NewsPage: React.FC = () => {
   >({});
   const [categories, setCategories] = useState<string[]>([]);
   const [activeCategory, setActiveCategory] = useState<string>('All');
-  const [currentPage, setCurrentPage] = useState<number>(1);
   const articlesRef = useRef<HTMLDivElement>(null);
   const itemsPerPage = 9;
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -99,7 +98,6 @@ const NewsPage: React.FC = () => {
     } else {
       setActiveCategory('All');
     }
-    setCurrentPage(1);
   }, [categoryParam, categories]);
 
   // Keep searchTerm in sync with the URL (?q=)
@@ -107,7 +105,6 @@ const NewsPage: React.FC = () => {
     const params = new URLSearchParams(location.search);
     const q = params.get('q') || '';
     setSearchTerm(q);
-    setCurrentPage(1);
   }, [location.search]);
 
   useEffect(() => {
@@ -150,6 +147,12 @@ const NewsPage: React.FC = () => {
   }, [postsByCategory, activeCategory, deferredSearch]);
 
   const totalPages = Math.ceil(filteredPosts.length / itemsPerPage);
+  const pageParam = new URLSearchParams(location.search).get('page');
+  const requestedPage =
+    pageParam && /^[1-9]\d*$/.test(pageParam) ? Number(pageParam) : 1;
+  const currentPage = Number.isSafeInteger(requestedPage)
+    ? Math.min(requestedPage, Math.max(1, totalPages))
+    : 1;
 
   const visiblePosts = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
@@ -171,7 +174,13 @@ const NewsPage: React.FC = () => {
   };
 
   const handlePageChange = (page: number) => {
-    setCurrentPage(page);
+    const params = new URLSearchParams(location.search);
+    if (page === 1) params.delete('page');
+    else params.set('page', String(page));
+    navigate(
+      { pathname: location.pathname, search: params.toString() },
+      { preventScrollReset: true },
+    );
     articlesRef.current?.scrollIntoView({ block: 'start' });
   };
 
