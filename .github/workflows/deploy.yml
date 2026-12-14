@@ -7,6 +7,18 @@ on:
   push:
     branches:
       - main
+  # Lets a maintainer redeploy main from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Every deploy force-updates the gh-pages branch, so two deploys running at
+# once race and the slower push is rejected. Run one at a time; when several
+# merges land together, the newest commit supersedes the queued ones.
+concurrency:
+  group: deploy-gh-pages
+  cancel-in-progress: true
 
 jobs:
   deploy:
@@ -16,15 +28,16 @@ jobs:
 
     steps:
       - name: Checkout the code base
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build the project
         run: npm run build
