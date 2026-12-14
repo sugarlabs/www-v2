@@ -94,17 +94,21 @@ export const SugarSteps: steps[] = [
     ],
   },
   {
-    heading: 'Steps to boot Sugar on MacOS',
+    heading: 'Steps to boot Sugar on macOS (Intel)',
     StepData: [
       {
         step: 1,
         title: 'Sugar On a Stick',
         description:
-          'To boot Sugar Labs OS on your Mac, you will need a bootable Sugar on Stick setup already. To see how to set it up, visit the wiki.',
+          'These steps are for Intel Macs. Download the x86_64 image from the Fedora Sugar on a Stick page and prepare a bootable USB drive. On an Apple Silicon Mac, try Sugarizer in your browser.',
         links: [
           {
-            text: 'wiki',
-            url: 'https://wiki.sugarlabs.org/go/Sugar_on_a_Stick/Installation',
+            text: 'Fedora Sugar on a Stick page',
+            url: 'https://fedoraproject.org/spins/soas/download/',
+          },
+          {
+            text: 'try Sugarizer in your browser',
+            url: 'https://try.sugarizer.org/',
           },
         ],
         image: '/assets/TryNowImages/step1.webp',
@@ -113,7 +117,7 @@ export const SugarSteps: steps[] = [
         step: 2,
         title: 'Insert the USB Drive',
         description:
-          'Plug the prepared Sugar on a Stick USB drive into an available USB port on your mac.',
+          'Plug the prepared Sugar on a Stick USB drive into an available USB port on your Mac.',
         image: '/assets/TryNowImages/step2.webp',
       },
       {
@@ -152,6 +156,6 @@ export const logocardsdata = [
   },
   {
     logo: '/assets/TryMoreSvgs/mac.svg',
-    title: 'MacOS',
+    title: 'macOS (Intel)',
   },
 ];
