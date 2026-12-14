@@ -139,11 +139,11 @@ export const raspberrySteps: steps[] = [
         step: 1,
         title: 'Download Fedora for Raspberry Pi',
         description:
-          'Download and install the Fedora for Raspberry Pi from the official Fedora website.',
+          'Check your model, choose a Fedora ARM image, and follow the SD card setup instructions in the Fedora Raspberry Pi guide.',
         links: [
           {
-            text: 'website',
-            url: 'https://getfedora.org/en/workstation/download/',
+            text: 'Fedora Raspberry Pi guide',
+            url: 'https://fedoraproject.org/wiki/Architectures/ARM/Raspberry_Pi',
           },
         ],
         image: '/assets/TryNowImages/fedora-step1.webp',
