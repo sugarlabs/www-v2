@@ -82,23 +82,23 @@ export const logoCardsData = [
     buttons: [
       {
         text: 'Download Sugarizer for Windows',
-        link: 'https://sugarizer.org/download/Sugarizer-Setup-1.8.0.exe',
+        link: 'https://sugarizer.org/download/Sugarizer-Setup-2.0.0.exe',
       },
     ],
   },
   {
     logo: '/assets/TryMoreSvgs/mac.svg',
-    title: 'MacOS',
+    title: 'macOS',
     description: [
-      'Run Sugarizer on your Apple desktop or laptop.',
-      'Get a taste of Sugar with Sugarizer on your MacOS laptop or desktop.',
+      'Run Sugarizer on a Mac with Apple Silicon.',
+      'On Intel Macs, try Sugarizer in your browser.',
       'Comes with the complete set of applications available on other platforms.',
-      'Installs within MacOS; no boot necessary.',
+      'Installs within macOS; no boot necessary.',
     ],
     buttons: [
       {
-        text: 'Download Sugarizer for MacOS',
-        link: 'https://sugarizer.org/download/Sugarizer-1.8.0.dmg',
+        text: 'Download Sugarizer for macOS (Apple Silicon)',
+        link: 'https://sugarizer.org/download/Sugarizer-2.0.0-arm64.dmg',
       },
     ],
   },
@@ -115,11 +115,11 @@ export const logoCardsData = [
     buttons: [
       {
         text: 'Download Sugarizer Debian file',
-        link: 'https://sugarizer.org/download/Sugarizer_1.8.0_amd64.deb',
+        link: 'https://sugarizer.org/download/Sugarizer_2.0.0_amd64.deb',
       },
       {
         text: 'Download Sugarizer AppImage file',
-        link: 'https://sugarizer.org/download/Sugarizer-1.8.0.AppImage',
+        link: 'https://sugarizer.org/download/Sugarizer-2.0.0.AppImage',
       },
     ],
   },
