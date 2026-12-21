@@ -9,6 +9,7 @@ import Footer from '@/sections/Footer';
 import MarkdownRenderer, { type ZoomedImage } from '@/utils/MarkdownRenderer';
 import Lightbox from '@/components/news/Lightbox';
 import ArticleSkeleton from '@/components/skeletons/ArticlesSkeleton';
+import { tagPath } from '@/components/news/postPath';
 
 const NewsDetailPage: React.FC = () => {
   const [shareModalOpen, setShareModalOpen] = useState(false);
@@ -201,7 +202,7 @@ const NewsDetailPage: React.FC = () => {
               {post.tags.map((tag) => (
                 <Link
                   key={tag}
-                  to={`/tags/${tag}`}
+                  to={tagPath(tag)}
                   className="text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-2 py-1 rounded hover:bg-blue-100 dark:hover:bg-gray-700 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
                 >
                   #{tag}
@@ -289,7 +290,7 @@ const NewsDetailPage: React.FC = () => {
               {post.tags.map((tag) => (
                 <Link
                   key={tag}
-                  to={`/tags/${tag}`}
+                  to={tagPath(tag)}
                   className="px-3 py-1 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded text-sm hover:bg-blue-100 dark:hover:bg-gray-700 hover:text-blue-700 dark:hover:text-blue-400 transition-colors"
                 >
                   #{tag}
