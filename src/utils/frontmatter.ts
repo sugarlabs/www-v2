@@ -14,7 +14,10 @@ export const parseFrontmatter = (
   frontmatter: Frontmatter;
   content: string;
 } => {
-  const match = /^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/.exec(content);
+  const match =
+    /^\uFEFF?---[ \t]*\r?\n((?:[^\n]*\n)*?)---[ \t]*(?:\r?\n|$)([\s\S]*)$/.exec(
+      content,
+    );
   if (!match) return { frontmatter: {}, content };
 
   const [, frontmatterString, mainContent] = match;
