@@ -24,7 +24,7 @@ image: "assets/Images/dmp_c4gt_logo.png"
 
 Week 09 closed with two threads left open: a handful of turtleactions and piemenus modules still needed mutation-coverage passes, and RhythmActions and IntervalsActions each had survivors deliberately deferred to keep their week 09 PRs focused. Week 10 closed both. Seven pull requests worked through MeterActions, OrnamentActions, DictActions, piemenuBlockContext, and VolumeActions for the first time, then returned to RhythmActions and IntervalsActions for second passes that closed far more ground than either file's first visit had. With the turtleactions/piemenus backlog cleared, the second half of the week opened a new kind of test entirely: instead of exercising an action module in isolation, six pull requests drove real blocks through the actual Logo interpreter via `Logo.runFromBlockNow`, verifying that pitch, volume articulation, scalar interval, meter, tone timbre, and ornament/dict blocks dispatch correctly through the real execution path rather than through mocks of it.
 
-This week I merged **13 pull requests**, changing roughly **3,328 additions and 37 deletions**. Every pull request stayed test-only, with one narrow exception — a CommonJS export added to `protoblocks.js` purely to open a test seam, with no change to browser build behavior — and every pull request reported its own local verification (Jest, plus ESLint and Prettier where noted in its description) before merging.
+This week I merged thirteen pull requests, changing roughly 3,328 additions and thirty-seven deletions. Every pull request stayed test-only, with one narrow exception — a CommonJS export added to `protoblocks.js` purely to open a test seam, with no change to browser build behavior — and every pull request reported its own local verification (Jest, plus ESLint and Prettier where noted in its description) before merging.
 
 ---
 
@@ -165,4 +165,4 @@ With the turtleactions and piemenus mutation-coverage backlog cleared and the fi
 
 ## Acknowledgements
 
-A special thank you to my mentor and the project maintainer, **Walter Bender**, for his guidance throughout the project and for reviewing and merging the pitch, volume articulation, scalar interval, and meter block dispatch integration tests this week. I would also like to thank the rest of the Sugar Labs community for their continued support during reviews.
+A special thank you to my mentor and the project maintainer, Walter Bender, for his guidance throughout the project and for reviewing and merging the pitch, volume articulation, scalar interval, and meter block dispatch integration tests this week. I would also like to thank the rest of the Sugar Labs community for their continued support during reviews.
