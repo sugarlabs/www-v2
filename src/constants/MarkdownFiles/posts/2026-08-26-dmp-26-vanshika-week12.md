@@ -26,7 +26,7 @@ This is the final week of my DMP '26 project, which also completes my C4GT and m
 
 The main piece of work was the safety layer for AST-generated tests: a static validator that rejects unsafe or low-quality generated Jest tests before they can reach disk, and a writer that only ever creates new `.generated.test.js` files under a controlled path. With that in place, I used the AST plans to find the real coverage gaps in a group of pure utility modules and wrote behavior-derived tests for them, then did the same for `rubrics.js` and `focus-cycle-manager.js`. The last two pull requests returned to the interpreter and the browser, with a transposition dispatch integration test and an end-to-end test for the Tempo widget.
 
-This week I merged **5 pull requests**, changing roughly **4,268 additions and 23 deletions**. All five were test-only or test-tooling changes. No production application code was modified.
+This week I merged five pull requests, changing roughly 4,268 additions and twenty-three deletions. All five were test-only or test-tooling changes. No production application code was modified.
 
 ---
 
@@ -149,4 +149,4 @@ This was the last week of the project, so the remaining items are the follow-ups
 
 ## Acknowledgements
 
-Thank you to my mentor and the project maintainer, **Walter Bender**, for his guidance and patient reviews throughout the project, and for reviewing and merging this week's AST validation, transposition dispatch, and Tempo widget pull requests. I would also like to thank **Sugar Labs** and the **C4GT** program for the opportunity, and the rest of the Sugar Labs community for their support and reviews over these twelve weeks.
+Thank you to my mentor and the project maintainer, Walter Bender, for his guidance and patient reviews throughout the project, and for reviewing and merging this week's AST validation, transposition dispatch, and Tempo widget pull requests. I would also like to thank Sugar Labs and the Code4GovTech (C4GT) program for the opportunity, and the rest of the Sugar Labs community for their support and reviews over these twelve weeks.
