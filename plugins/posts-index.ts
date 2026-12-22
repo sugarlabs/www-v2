@@ -19,6 +19,32 @@ const KEYS = [
   'image',
 ];
 
+/** A post's id (its file name without `.md`) and listing frontmatter. */
+export interface PostIndexEntry {
+  id: string;
+  frontmatter: Record<string, string | string[]>;
+}
+
+/**
+ * Read the listing frontmatter of every post in `dir`, in file name order.
+ * Shared with the news feed plugin so both read posts the same way.
+ */
+export const readPostsIndex = (dir: string): PostIndexEntry[] =>
+  fs
+    .readdirSync(dir)
+    .filter((file) => file.endsWith('.md'))
+    .sort()
+    .map((file) => {
+      const { frontmatter } = parseFrontmatter(
+        fs.readFileSync(path.join(dir, file), 'utf8').replace(/\r\n/g, '\n'),
+      );
+      const picked: Record<string, string | string[]> = {};
+      for (const key of KEYS) {
+        if (frontmatter[key] !== undefined) picked[key] = frontmatter[key];
+      }
+      return { id: fileNameFromPath(file), frontmatter: picked };
+    });
+
 /**
  * Exposes `virtual:posts-index`: the frontmatter of every post, read at build
  * time, so list pages (News, Authors, Tags) don't download every post body.
@@ -26,21 +52,7 @@ const KEYS = [
 export default function postsIndex(postsDir: string): Plugin {
   const dir = path.resolve(postsDir);
 
-  const build = () =>
-    fs
-      .readdirSync(dir)
-      .filter((file) => file.endsWith('.md'))
-      .sort()
-      .map((file) => {
-        const { frontmatter } = parseFrontmatter(
-          fs.readFileSync(path.join(dir, file), 'utf8').replace(/\r\n/g, '\n'),
-        );
-        const picked: Record<string, string | string[]> = {};
-        for (const key of KEYS) {
-          if (frontmatter[key] !== undefined) picked[key] = frontmatter[key];
-        }
-        return { id: fileNameFromPath(file), frontmatter: picked };
-      });
+  const build = () => readPostsIndex(dir);
 
   return {
     name: 'posts-index',
