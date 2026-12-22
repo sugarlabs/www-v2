@@ -26,7 +26,7 @@ Weeks 09 and 10 raised mutation coverage across turtleactions and piemenus and t
 
 Two pull requests step outside that pattern. One adds unit and Cypress coverage around the Tone.js `Transport` wrapper and playback clock, so a future Tone.js release that changes those APIs gets caught. The other begins the AST-based test-generation work from the Week 10 roadmap, with a deterministic extractor that produces a JSON test plan for a JavaScript module. The persistence test also turned up one real production bug in `js/blocks.js`, fixed in the same pull request.
 
-This week I merged **10 pull requests**, changing roughly **3,439 additions and 1 deletion** across them. Every pull request was test-only or tooling-only, with one exception: a one-line scheduling fix in `js/blocks.js` that the persistence test exposed.
+This week I merged ten pull requests, changing roughly 3,439 additions and one deletion across them. Every pull request was test-only or tooling-only, with one exception: a one-line scheduling fix in `js/blocks.js` that the persistence test exposed.
 
 ---
 
@@ -155,4 +155,4 @@ The next goals build on this week's work. For the AST-based test-generation work
 
 ## Acknowledgements
 
-A special thank you to my mentor and the project maintainer, **Walter Bender**, for his guidance throughout the project and for reviewing and merging nine of this week's pull requests, from the project persistence test through the test-plan extractor, and for the suggestion to keep the playback test's project in the fixtures. I would also like to thank the rest of the Sugar Labs community for their continued support during reviews.
+A special thank you to my mentor and the project maintainer, Walter Bender, for his guidance throughout the project and for reviewing and merging nine of this week's pull requests, from the project persistence test through the test-plan extractor, and for the suggestion to keep the playback test's project in the fixtures. I would also like to thank the rest of the Sugar Labs community for their continued support during reviews.
