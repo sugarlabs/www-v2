@@ -1,7 +1,7 @@
 ---
 title: "La Plataforma de Aprendizaje Sugar y el Escritorio GNOME se distribuirán hoy en la One Laptop per Child modelo XO-1.5; también se ejecutará en el nuevo XO-HS High School Edition"
 category: "PRESS RELEASE"
-date: "2010-06-04"
+date: "2010-06-14"
 author: "Sugar Labs"
 
 ---

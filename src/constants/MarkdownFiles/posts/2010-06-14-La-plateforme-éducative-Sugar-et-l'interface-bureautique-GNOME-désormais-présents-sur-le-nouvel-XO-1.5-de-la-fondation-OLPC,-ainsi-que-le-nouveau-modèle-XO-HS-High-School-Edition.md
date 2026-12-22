@@ -1,7 +1,7 @@
 ---
 title: "La plateforme éducative Sugar et l'interface bureautique GNOME désormais présents sur le nouvel XO 1.5 de la fondation OLPC, ainsi que le nouveau modèle XO-HS High School Edition"
 category: "PRESS RELEASE"
-date: "2010-01-14"
+date: "2010-06-14"
 author: "Sugar Labs"
 
 ---
