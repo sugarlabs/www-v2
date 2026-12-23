@@ -185,11 +185,12 @@ const SANITIZE_SCHEMA = {
   attributes: {
     ...defaultSchema.attributes,
     mark: ['class', 'data-*'],
+    // hast property names (camelCase), not HTML attribute names.
     iframe: [
       'src',
       'allow',
-      'allowfullscreen',
-      'frameborder',
+      'allowFullScreen',
+      'frameBorder',
       'title',
       'style',
       'width',
