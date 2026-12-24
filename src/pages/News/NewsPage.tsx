@@ -15,7 +15,7 @@ import {
 } from '@/utils/posts-utils';
 import Header from '@/sections/Header';
 import Footer from '@/sections/Footer';
-import { Grid3X3, List, Mail, Search, Tag, Info, X } from 'lucide-react';
+import { Grid3X3, List, Mail, Rss, Search, Tag, Info, X } from 'lucide-react';
 import PostCard from '@/components/PostCard';
 import Pagination from '@/components/Pagination';
 import { categoryToPath } from '@/components/news/postPath';
@@ -251,6 +251,15 @@ const NewsPage: React.FC = () => {
                 Discover the latest innovations, community updates, and
                 educational insights from the Sugar Labs ecosystem
               </p>
+
+              {/* A plain link: the feed is a static file, not a route. */}
+              <a
+                href="/feed.xml"
+                className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-blue-600 hover:underline dark:text-blue-400"
+              >
+                <Rss size={16} aria-hidden="true" />
+                Subscribe with RSS
+              </a>
             </div>
           </div>
 
