@@ -1,7 +1,7 @@
 ---
 title: "Sugar Labs and Free Software Foundation Celebrate Software Freedom Day, Announce Joint Efforts to Promote the Sugar Learning Platform for Children Worldwide"
 category: "PRESS RELEASE"
-date: "2009-11-18"
+date: "2009-09-18"
 author: "Sugar Labs"
 
 ---
