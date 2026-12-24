@@ -8,6 +8,7 @@ import Footer from '@/sections/Footer';
 import { getPostsByTag, PostMetaData } from '@/utils/posts-utils';
 import TagPageSkeleton from '@/components/skeletons/TagPageSkeleton';
 import PostListing from '@/components/news/PostListing';
+import { tagPath } from '@/components/news/postPath';
 import {
   usePostFilters,
   byDateDesc,
@@ -214,7 +215,7 @@ const TagPage: React.FC = () => {
                     {relatedTags.map((relatedTag) => (
                       <Link
                         key={relatedTag}
-                        to={`/tags/${relatedTag}`}
+                        to={tagPath(relatedTag)}
                         className="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-blue-100 dark:hover:bg-blue-800 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
                       >
                         #{relatedTag}
