@@ -4,7 +4,7 @@ excerpt: "How we chose CodeRabbit, integrated automated AI code reviews into Mus
 category: "DEVELOPER NEWS"
 date: "2026-11-01"
 slug: "2026-11-01-building-a-better-pr-review-workflow-with-coderabbit"
-author: "Jetshree"
+author: "@/constants/MarkdownFiles/authors/jetshree-sharma.md"
 tags: "musicblocks,coderabbit,ai,code-review,open-source,developer-tools"
 image: "assets/Images/sugarnews.webp"
 ---
