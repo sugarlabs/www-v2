@@ -60,17 +60,17 @@ The initial phase focused on giving bricks a precise and scalable visual identit
 This phase established the geometry backbone of Masonry — making every brick type scalable, flexible, and ready for interaction.
 
 <p align="center">
-  <img src="../../../../public/assets/Images/simple.png" alt="Example of simple brick" width="500px"/>
+  <img src="/assets/Images/simple.png" alt="Example of simple brick" width="500px"/>
   <br>Simple brick SVG 
 </p>
 
 <p align="center">
-  <img src="../../../../public/assets/Images/expression.png" alt="Example of expression brick" width="500px"/>
+  <img src="/assets/Images/expression.png" alt="Example of expression brick" width="500px"/>
   <br>Expression brick SVG 
 </p>
 
 <p align="center">
-  <img src="../../../../public/assets/Images/compound.png" alt="Example of compound brick" width="500px"/>
+  <img src="/assets/Images/compound.png" alt="Example of compound brick" width="500px"/>
   <br>Compound brick SVG 
 </p>
 
@@ -93,17 +93,17 @@ The second phase centered on creating a clean architectural separation between t
 This phase gave Masonry a robust architectural backbone, where models handle logic and views focus purely on presentation enabling future features like towers, palettes, and drag-and-drop to build on a solid foundation
 
 <p align="center">
-  <img src="../../../../public/assets/Images/simple-brick.png" alt="Example of simple brick" width="500px"/>
+  <img src="/assets/Images/simple-brick.png" alt="Example of simple brick" width="500px"/>
   <br>Simple brick 
 </p>
 
 <p align="center">
-  <img src="../../../../public/assets/Images/expression-brick.png" alt="Example of expression brick" width="500px"/>
+  <img src="/assets/Images/expression-brick.png" alt="Example of expression brick" width="500px"/>
   <br>Expression brick 
 </p>
 
 <p align="center">
-  <img src="../../../../public/assets/Images/compound-brick.png" alt="Example of compound brick" width="500px"/>
+  <img src="/assets/Images/compound-brick.png" alt="Example of compound brick" width="500px"/>
   <br>Compound brick 
 </p>
 
@@ -131,7 +131,7 @@ Provided traversal and manipulation methods for adding, removing, and reordering
 **Verification** - Used Storybook to render example towers (flat stacks, nested structures, and expression-in-compound combinations) for visual validation.
 
 <p align="center">
-  <img src="../../../../public/assets/Images/Interactive-tower-1.png"alt="Example of simple brick" width="500px"/>
+  <img src="/assets/Images/Interactive-tower-1.png"alt="Example of simple brick" width="500px"/>
   <br>Interactive Tower 1
 </p>
 
@@ -247,7 +247,7 @@ function loadTower(towerPath: string): {
 ```
 
 <p align="center">
-  <img src="../../../../public/assets/Images/brick-connection-uml.png" controls width="500px"></img>
+  <img src="/assets/Images/brick-connection-uml.png" controls width="500px"></img>
   <br> UML Diagram for brick/tower connections
 </p>
 
@@ -265,8 +265,8 @@ function loadTower(towerPath: string): {
 | Week 6  | 2025-07-06 – 2025-07-12 | Integrated drag-and-drop in the workspace, added collision maps and snapping behavior for aligning towers and bricks.                            | [Week 6](https://www.sugarlabs.org/news/developer-news/2025-07-13-dmp-25-justin212407-week06) |
 | Week 7  | 2025-07-13 – 2025-07-20 | Implemented tower disconnection logic so subtrees could be detached into new towers and moved independently.                                     | [Week 7](https://www.sugarlabs.org/news/developer-news/2025-07-20-dmp-25-justin212407-week07) |
 | Week 8  | 2025-07-21 – 2025-07-27 | Extended functionality with tower connection handling, enabling independent structures to snap and merge correctly.                              | [Week 8](https://www.sugarlabs.org/news/developer-news/2025-07-27-dmp-25-justin212407-week08) |
-| Week 9  | 2025-07-28 – 2025-08-03 | Finalized brick/tower connection logic with reverse mapping, ensuring robust snapping and validated structure when merging towers.               | [Week 9](https://www.sugarlabs.org/news/developer-news/2025-07-27-dmp-25-justin212407-week09)                                                                                   |
-| Week 10 | 2025-08-04 – 2025-08-10 | Wrote documentation for Masonry’s architecture and pipeline, covering models, views, towers, and interactions for future contributors.           | [Week 10](https://www.sugarlabs.org/news/developer-news/2025-07-27-dmp-25-justin212407-week10)                                                                                  |
+| Week 9  | 2025-07-28 – 2025-08-03 | Finalized brick/tower connection logic with reverse mapping, ensuring robust snapping and validated structure when merging towers.               | [Week 9](https://www.sugarlabs.org/news/developer-news/2025-08-03-dmp-25-justin212407-week09)                                                                                   |
+| Week 10 | 2025-08-04 – 2025-08-10 | Wrote documentation for Masonry’s architecture and pipeline, covering models, views, towers, and interactions for future contributors.           | [Week 10](https://www.sugarlabs.org/news/developer-news/2025-08-10-dmp-25-justin212407-week10)                                                                                  |
 | Week 11 - 12 | 2025-08-11 – 2025-08-17 | Conducted integration testing of Masonry’s end-to-end flow, added plugin registration checks, AST parsing pipeline: translating towers into validated ASTs . | [Week 11-12](#)                                                                                                                       |
 
 ## Learning and Acknowledgements

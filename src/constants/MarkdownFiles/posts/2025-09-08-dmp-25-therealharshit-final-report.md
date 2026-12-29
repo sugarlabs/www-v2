@@ -16,7 +16,7 @@ image: "assets/Images/c4gt_DMP.webp"
 ## Contributor Details
 
 **Name:** Harshit Verma  
-**Email:** [therealharshit014@gmail.com](therealharshit014@gmail.com)  
+**Email:** [therealharshit014@gmail.com](mailto:therealharshit014@gmail.com)  
 **GitHub:** [therealharshit](https://github.com/therealharshit)   
 **Organization:** [Sugar Labs](https://www.sugarlabs.org/)  
 **Project:** [LLM-powered Debugger for Pippy](https://github.com/sugarlabs/Pippy/issues/95)  
