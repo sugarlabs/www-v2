@@ -7,7 +7,7 @@ author: "Sugar Labs"
 ---
 <!-- markdownlint-disable -->
 
-LinuxTag, Berlín, 24 de junio de 2009: Sugar Labs™, proveedor sin fines de lucro de la plataforma de aprendizaje de Sugar a más de un millón de niños en todo el mundo, anuncia la disponibilidad inmediata de Sugar on a Stick (SoaS) v1 Strawberry (Fresa). Disponible para su descarga gratuita en [www.sugarlabs.org](www.sugarlabs.org), SoaS se puede cargar en una pendrive USB de 1 GB y se utiliza para reiniciar casi cualquier PC, o usar directamente en el portátil y entrar a Sugar, el ambiente premiado de aprendizaje. Funciona en los últimos equipos Mac con la ayuda de un CD y en Windows usando la virtualización.
+LinuxTag, Berlín, 24 de junio de 2009: Sugar Labs™, proveedor sin fines de lucro de la plataforma de aprendizaje de Sugar a más de un millón de niños en todo el mundo, anuncia la disponibilidad inmediata de Sugar on a Stick (SoaS) v1 Strawberry (Fresa). Disponible para su descarga gratuita en [www.sugarlabs.org](https://www.sugarlabs.org), SoaS se puede cargar en una pendrive USB de 1 GB y se utiliza para reiniciar casi cualquier PC, o usar directamente en el portátil y entrar a Sugar, el ambiente premiado de aprendizaje. Funciona en los últimos equipos Mac con la ayuda de un CD y en Windows usando la virtualización.
 
 Sugar on a Stick está diseñado para trabajar con un servidor de colegio que puede proporcionar la distribución de contenidos, el recojo de tareas, los servicios de copia de seguridad, la integración de Moodle y la filtración del acceso a Internet. El Strawberry de hoy está listo para probarse en las escuelas. [Comentarios](mailto:feedback@sugarlabs.org) se incorporarán en la próxima versión, disponible a finales de 2009.
 

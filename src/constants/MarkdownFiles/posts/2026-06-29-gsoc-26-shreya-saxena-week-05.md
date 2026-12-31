@@ -109,7 +109,7 @@ Baseline measurements were collected before the four-commit `runFromBlockNow` op
 | Project | Baseline | Optimized |
 |---|---|---|
 | [Crab Canon](https://github.com/sugarlabs/musicblocks/blob/master/examples/crabcanon.html) | 303.5 ms | 255.1 ms |
-| [Zelda]((https://github.com/sugarlabs/musicblocks/blob/master/examples/zelda.html)) | 468.2 ms | 459.5 ms |
+| [Zelda](https://github.com/sugarlabs/musicblocks/blob/master/examples/zelda.html) | 468.2 ms | 459.5 ms |
 
 Smaller benchmark projects showed expected run-to-run variance from JIT compilation, garbage collection, and Electron scheduling; benchmark fingerprints stayed identical across runs, confirming identical workloads.
 
