@@ -62,9 +62,8 @@ export function TryMore() {
         {/* Left Side Content */}
         <div data-reveal className="w-full lg:w-1/2 text-center lg:text-left">
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#975555] dark:text-red-400">
-            Check out the <br className="hidden lg:block" />
-            remaining hundreds <br className="hidden lg:block" />
-            of activities!
+            Check out more <br className="hidden lg:block" />
+            activities!
           </h2>
           <p className="mt-4 text-base sm:text-lg text-gray-700 dark:text-gray-300">
             Important: Please know that in order to install and try them, you
