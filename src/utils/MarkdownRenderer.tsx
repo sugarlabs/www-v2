@@ -10,6 +10,7 @@ import React, {
 } from 'react';
 import { createPortal } from 'react-dom';
 import ReactMarkdown, { type Components } from 'react-markdown';
+import { useLocation } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
 import remarkSupersub from 'remark-supersub';
 import rehypeRaw from 'rehype-raw';
@@ -468,7 +469,13 @@ const ExternalLinkIcon = () => (
 );
 
 const MarkdownLink = (props: React.ComponentPropsWithoutRef<'a'>) => {
-  const { href = '#', children, className, ...rest } = omitNode(props);
+  const { href: rawHref = '#', children, className, ...rest } = omitNode(props);
+  const { pathname, search } = useLocation();
+  // index.html sets <base href="/">, so a bare "#section" would point to the
+  // homepage when the link is copied or opened in a new tab.
+  const href = rawHref.startsWith('#')
+    ? `${pathname}${search}${rawHref}`
+    : rawHref;
   // Heading permalinks come styled from rehype-autolink-headings.
   if (className) {
     return (
@@ -713,8 +720,15 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     (e: React.MouseEvent<HTMLDivElement>) => {
       const target = e.target as HTMLElement;
 
-      const anchor = target.closest<HTMLAnchorElement>('a[href^="#"]');
-      if (anchor) {
+      const anchor = target.closest<HTMLAnchorElement>('a[href*="#"]');
+      if (
+        anchor &&
+        anchor.origin === window.location.origin &&
+        anchor.pathname === window.location.pathname &&
+        anchor.search === window.location.search
+      ) {
+        // Let the browser open a new tab or window.
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         const hash = anchor.hash;
         const id = decodeFragment(hash.slice(1));
         const destination = id && document.getElementById(id);
