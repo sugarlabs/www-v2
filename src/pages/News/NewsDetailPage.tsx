@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import ShareModal from '@/components/ShareModal';
 import { Share2 } from 'lucide-react';
 import { useParams, useLocation, Link } from 'react-router-dom';
@@ -10,10 +10,10 @@ import MarkdownRenderer, { type ZoomedImage } from '@/utils/MarkdownRenderer';
 import Lightbox from '@/components/news/Lightbox';
 import ArticleSkeleton from '@/components/skeletons/ArticlesSkeleton';
 
-const NewsDetailPage: React.FC = () => {
+const NewsArticle = ({ slug }: { slug: string }) => {
   const [shareModalOpen, setShareModalOpen] = useState(false);
 
-  const { slug, category } = useParams<{ slug?: string; category?: string }>();
+  const { category } = useParams<{ category?: string }>();
   const location = useLocation();
   const [post, setPost] = useState<Post | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -25,12 +25,13 @@ const NewsDetailPage: React.FC = () => {
 
   // Load post data when slug changes
   useEffect(() => {
-    if (!slug) return;
+    let current = true;
 
     const loadPost = async () => {
       setIsLoading(true);
       try {
         const fetchedPost = await getPostBySlug(slug);
+        if (!current) return;
 
         if (!fetchedPost) {
           setError('Post not found');
@@ -41,15 +42,19 @@ const NewsDetailPage: React.FC = () => {
           document.title = fetchedPost.title || 'News Detail';
         }
       } catch (err) {
+        if (!current) return;
         console.error('Error loading post:', err);
         setError('Failed to load the post. Please try again later.');
         setPost(null);
       } finally {
-        setIsLoading(false);
+        if (current) setIsLoading(false);
       }
     };
 
     loadPost();
+    return () => {
+      current = false;
+    };
   }, [slug]);
 
   // Back to wherever the reader came from (a tag, an author, a news page);
@@ -315,6 +320,12 @@ const NewsDetailPage: React.FC = () => {
       <Footer />
     </>
   );
+};
+
+/** Give each article its own loading state and dialogs. */
+const NewsDetailPage = () => {
+  const { slug } = useParams<{ slug: string }>();
+  return slug ? <NewsArticle key={slug} slug={slug} /> : null;
 };
 
 export default NewsDetailPage;
