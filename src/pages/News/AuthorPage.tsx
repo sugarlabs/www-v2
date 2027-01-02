@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGoBack } from '@/lib/useGoBack';
 import { ArrowLeft, BookOpen, User, Building } from 'lucide-react';
@@ -29,8 +29,7 @@ const SORT_OPTIONS: SortOption[] = [
   { value: 'title', label: 'Sort by Title', compare: byTitle },
 ];
 
-const AuthorPage: React.FC = () => {
-  const { slug } = useParams<{ slug: string }>();
+const AuthorProfile = ({ slug }: { slug: string }) => {
   const navigate = useNavigate();
   const goBack = useGoBack('/authors');
 
@@ -48,9 +47,8 @@ const AuthorPage: React.FC = () => {
       .trim().length > 0;
 
   useEffect(() => {
+    let current = true;
     const loadAuthorData = async () => {
-      if (!slug) return;
-
       setIsLoading(true);
       try {
         const [authorData, authorPosts] = await Promise.all([
@@ -58,6 +56,7 @@ const AuthorPage: React.FC = () => {
           getPostsByAuthor(slug),
         ]);
 
+        if (!current) return;
         if (!authorData) {
           setError('Author not found');
           return;
@@ -67,14 +66,18 @@ const AuthorPage: React.FC = () => {
         setPosts(authorPosts);
         document.title = `${authorData.name} - SugarLabs`;
       } catch (err) {
+        if (!current) return;
         console.error('Error loading author:', err);
         setError('Failed to load author information');
       } finally {
-        setIsLoading(false);
+        if (current) setIsLoading(false);
       }
     };
 
     loadAuthorData();
+    return () => {
+      current = false;
+    };
   }, [slug]);
 
   if (isLoading) {
@@ -316,6 +319,12 @@ const AuthorPage: React.FC = () => {
       <Footer />
     </>
   );
+};
+
+/** Reset loading and filter state when navigating to a different author. */
+const AuthorPage = () => {
+  const { slug } = useParams<{ slug: string }>();
+  return slug ? <AuthorProfile key={slug} slug={slug} /> : null;
 };
 
 export default AuthorPage;
