@@ -266,6 +266,7 @@ const Contributors = () => {
     null,
   );
   const [contributorSearch, setContributorSearch] = useState('');
+  const [contributorAttempt, setContributorAttempt] = useState(0);
 
   const mounted = useRef(true);
   useEffect(() => {
@@ -300,11 +301,10 @@ const Contributors = () => {
     loadRepos(1);
   }, [loadRepos]);
 
-  // The single place contributors are fetched: once per selected repo. The
-  // request itself is shared and cached, so switching away only ignores it.
+  // The request is shared and cached. Switching repos or retrying ignores
+  // results from the preceding attempt.
   useEffect(() => {
     let current = true;
-    setContributorSearch('');
     setContributorsError(null);
     setContributorsLoading(true);
     fetchContributors(selectedRepo)
@@ -324,7 +324,7 @@ const Contributors = () => {
     return () => {
       current = false;
     };
-  }, [selectedRepo]);
+  }, [selectedRepo, contributorAttempt]);
 
   // Typing stays responsive while long lists re-filter in the background.
   const repoQuery = useDeferredValue(repoSearch);
@@ -371,7 +371,14 @@ const Contributors = () => {
       );
     }
     if (repos.length === 0 && reposError) {
-      return <StatusMessage tone="error">{reposError}</StatusMessage>;
+      return (
+        <div className="text-center">
+          <StatusMessage tone="error">{reposError}</StatusMessage>
+          <Button variant="secondary" onClick={() => loadRepos(1)}>
+            Retry loading repositories
+          </Button>
+        </div>
+      );
     }
     if (filteredRepos.length === 0) {
       return (
@@ -391,7 +398,11 @@ const Contributors = () => {
               <button
                 type="button"
                 aria-pressed={selected}
-                onClick={() => setSelectedRepo(repo.name)}
+                onClick={() => {
+                  if (selected) return;
+                  setContributorSearch('');
+                  setSelectedRepo(repo.name);
+                }}
                 className={cn(
                   'group relative w-full rounded-lg py-3 pr-3 pl-4 text-left transition-colors duration-150 focus-visible:outline-offset-[-2px]',
                   selected
@@ -454,7 +465,17 @@ const Contributors = () => {
       );
     }
     if (contributorsError) {
-      return <StatusMessage tone="error">{contributorsError}</StatusMessage>;
+      return (
+        <div className="text-center">
+          <StatusMessage tone="error">{contributorsError}</StatusMessage>
+          <Button
+            variant="secondary"
+            onClick={() => setContributorAttempt((attempt) => attempt + 1)}
+          >
+            Retry loading contributors
+          </Button>
+        </div>
+      );
     }
     if (filteredContributors.length === 0) {
       return (
