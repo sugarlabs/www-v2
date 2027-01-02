@@ -51,7 +51,7 @@ const PromoBanner = ({
   // Pause while the banner is scrolled off-screen.
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(([entry]) =>
       setInView(entry.isIntersecting),
     );

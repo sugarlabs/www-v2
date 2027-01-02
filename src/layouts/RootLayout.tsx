@@ -7,6 +7,13 @@ import { Outlet, ScrollRestoration, useMatches } from 'react-router-dom';
  */
 function useScrollReveal() {
   useEffect(() => {
+    if (
+      typeof IntersectionObserver === 'undefined' ||
+      typeof MutationObserver === 'undefined'
+    ) {
+      return;
+    }
+
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -55,8 +62,10 @@ function useScrollReveal() {
       attributes: true,
       attributeFilter: ['data-reveal'],
     });
+    document.documentElement.setAttribute('data-scroll-reveal', '');
 
     return () => {
+      document.documentElement.removeAttribute('data-scroll-reveal');
       mo.disconnect();
       io.disconnect();
     };
