@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Play } from 'lucide-react';
 
 /**
@@ -8,10 +8,16 @@ import { Play } from 'lucide-react';
  */
 const YouTubeEmbed = ({ id, title }: { id: string; title: string }) => {
   const [playing, setPlaying] = useState(false);
+  const playerRef = useRef<HTMLIFrameElement>(null);
+
+  useEffect(() => {
+    if (playing) playerRef.current?.focus();
+  }, [playing]);
 
   if (playing) {
     return (
       <iframe
+        ref={playerRef}
         className="h-full w-full rounded-lg border-0"
         src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
         title={title}
