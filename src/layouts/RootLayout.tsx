@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { Outlet, ScrollRestoration, useMatches } from 'react-router-dom';
 
 /**
@@ -63,12 +63,25 @@ function useScrollReveal() {
   }, []);
 }
 
+/**
+ * Puts the site's title back whenever another page opens. Posts, authors, tags
+ * and the "More" pages set a title of their own, which would otherwise stay in
+ * the browser tab after leaving them.
+ */
+function useTitleReset(routeId?: string) {
+  // A layout effect runs before the effects in which those pages set theirs.
+  useLayoutEffect(() => {
+    document.title = 'Sugar Labs';
+  }, [routeId]);
+}
+
 const RootLayout = () => {
   useScrollReveal();
   // Keyed on the matched route (not the URL) so changing a filter or page
   // number within the same page doesn't replay the fade.
   const matches = useMatches();
   const routeId = matches[matches.length - 1]?.id;
+  useTitleReset(routeId);
 
   return (
     <>
