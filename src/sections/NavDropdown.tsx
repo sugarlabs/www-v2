@@ -31,6 +31,7 @@ const NavDropdown = ({
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const hasActiveItem = items.some((item) => isPathActive(pathname, item.path));
 
   useEffect(() => {
@@ -47,7 +48,13 @@ const NavDropdown = ({
     if (e.pointerType === 'mouse') setActive(id);
   };
   const onPointerLeave = (e: PointerEvent) => {
-    if (e.pointerType === 'mouse') setActive(null);
+    // Moving the mouse away must not dismiss a menu in use by the keyboard.
+    if (
+      e.pointerType === 'mouse' &&
+      !menuRef.current?.contains(document.activeElement)
+    ) {
+      setActive(null);
+    }
   };
 
   const focusItem = (index: number) => {
@@ -102,54 +109,57 @@ const NavDropdown = ({
         />
       </button>
 
-      <AnimatePresence>
-        {isActive && (
-          // pt-2 instead of a margin keeps the hover area continuous.
-          <m.div
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.15 }}
-            className="absolute top-full left-0 z-50 pt-2"
-          >
-            <ul
-              id={menuId}
-              role="menu"
-              className="w-56 rounded-md border border-gray-200 bg-white py-2 shadow-lg dark:border-gray-700 dark:bg-gray-800"
+      {/* Keep exiting links out of the tab order during the animation. */}
+      <div ref={menuRef} inert={!isActive} className="contents">
+        <AnimatePresence>
+          {isActive && (
+            // pt-2 instead of a margin keeps the hover area continuous.
+            <m.div
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.15 }}
+              className="absolute top-full left-0 z-50 pt-2"
             >
-              {items.map((item, index) => {
-                const active = isPathActive(pathname, item.path);
-                return (
-                  <li key={item.path} role="none">
-                    <Link
-                      role="menuitem"
-                      to={item.path}
-                      onClick={onNavigate}
-                      onKeyDown={(e) => {
-                        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-                          e.preventDefault();
-                          const delta = e.key === 'ArrowDown' ? 1 : -1;
-                          focusItem(
-                            (index + delta + items.length) % items.length,
-                          );
-                        }
-                      }}
-                      aria-current={active ? 'page' : undefined}
-                      className={`flex min-h-11 items-center px-4 text-sm transition-colors duration-150 hover:bg-gray-50 hover:text-brand-600 dark:hover:bg-gray-700 dark:hover:text-brand-300 ${
-                        active
-                          ? 'bg-brand-50 font-medium text-brand-700 dark:bg-gray-700 dark:text-brand-300'
-                          : 'text-gray-700 dark:text-gray-300'
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </m.div>
-        )}
-      </AnimatePresence>
+              <ul
+                id={menuId}
+                role="menu"
+                className="w-56 rounded-md border border-gray-200 bg-white py-2 shadow-lg dark:border-gray-700 dark:bg-gray-800"
+              >
+                {items.map((item, index) => {
+                  const active = isPathActive(pathname, item.path);
+                  return (
+                    <li key={item.path} role="none">
+                      <Link
+                        role="menuitem"
+                        to={item.path}
+                        onClick={onNavigate}
+                        onKeyDown={(e) => {
+                          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                            e.preventDefault();
+                            const delta = e.key === 'ArrowDown' ? 1 : -1;
+                            focusItem(
+                              (index + delta + items.length) % items.length,
+                            );
+                          }
+                        }}
+                        aria-current={active ? 'page' : undefined}
+                        className={`flex min-h-11 items-center px-4 text-sm transition-colors duration-150 hover:bg-gray-50 hover:text-brand-600 dark:hover:bg-gray-700 dark:hover:text-brand-300 ${
+                          active
+                            ? 'bg-brand-50 font-medium text-brand-700 dark:bg-gray-700 dark:text-brand-300'
+                            : 'text-gray-700 dark:text-gray-300'
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </m.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 };
